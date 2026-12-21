@@ -1,41 +1,22 @@
 # Test Plan
 
 > **Metadata**
-> - last-updated-by: (set on first update)
-> - last-verified-against-code: (set after test plan review)
+> - last-updated-by: bootstrap-project.md
+> - last-verified-against-code: 2026-12-21
 > - staleness-policy: re-verify if new features are added
 
-> **Overview:** Defines what needs to be tested and at what level. Referenced by `verify-work.md` during the quality gate. Updated as new features are added. Per engineering principles §19, coverage is expected across **all three tiers proportionally** - many unit tests, fewer integration tests, fewest e2e - not e2e-only or untested-only; this file must show that coverage, not just "tests exist."
+> **Overview:** Defines what needs to be tested and at what level across unit, integration, and contract tests.
 
 ---
 
 ## Unit Tests
+- Core business logic functions in modules (`ads`, `data-kit`, `payments`, `shared`).
+- Double-entry ledger calculation correctness.
+- Configuration validation schema rules.
 
-- [ ] [Module / function to test]
-- [ ] Service layer functions
-- [ ] Utility functions
-- [ ] Data transformation logic
-
----
+## Contract Tests
+- Adapter compliance test suites verifying that every stack adapter satisfies the core module contract.
 
 ## Integration Tests
-
-- [ ] API route responses (happy path)
-- [ ] API route error handling
-- [ ] Database CRUD operations
-- [ ] Authentication flow
-
----
-
-## End-to-End Tests
-
-- [ ] [Critical user flow 1]
-- [ ] [Critical user flow 2]
-
----
-
-## Performance Tests
-
-- [ ] API response time under normal load
-- [ ] Database query performance
-- [ ] Page load times (frontend)
+- Webhook signature validation and idempotency handling.
+- Storage interface persistence mocking.
