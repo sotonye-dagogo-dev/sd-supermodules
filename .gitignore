@@ -3,3 +3,4 @@ config.yaml
 stdout
 .continue
 ai-system-v1-backup/
+node_modules
