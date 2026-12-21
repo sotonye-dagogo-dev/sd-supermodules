@@ -2,8 +2,8 @@
 
 > **Metadata**
 >
-> - last-updated-by: pull-template-update (v4.2 upgrade)
-> - last-verified-against-code: (set on first run)
+> - last-updated-by: bootstrap-project.md
+> - last-verified-against-code: 2026-12-21
 > - installed-ai-system-version: 4.2.0
 > - staleness-policy: re-verify before trusting if project structure has changed
 
@@ -15,23 +15,26 @@
 
 | Field            | Value                             |
 | ---------------- | --------------------------------- |
-| Project Name     | [name]                            |
-| Type             | [e.g. Web App / API / Mobile App] |
-| Primary Language | [e.g. TypeScript]                 |
-| Frontend         | [e.g. Next.js 14]                 |
-| Backend          | [e.g. Node.js + Express]          |
-| Database         | [e.g. PostgreSQL]                 |
-| Styling          | [e.g. Tailwind CSS + Ant Design]  |
-| Deployment       | [e.g. Vercel + Railway]           |
-| Stack Packs      | [none / list installed packs]     |
+| Project Name     | sd-supermodules                   |
+| Type             | Monorepo of Reusable Modules      |
+| Primary Language | TypeScript                        |
+| Frontend         | Next.js / Angular (adapters)      |
+| Backend          | Node.js + HTTP API                |
+| Database         | Host-supplied storage interface   |
+| Styling          | Tailwind CSS                      |
+| Deployment       | Vercel / GitHub Actions           |
+| Stack Packs      | none                              |
 
 ---
 
 ## Key Modules
 
-| Module   | Location | Purpose        |
-| -------- | -------- | -------------- |
-| [module] | [path]   | [what it does] |
+| Module   | Location         | Purpose                                     |
+| -------- | ---------------- | ------------------------------------------- |
+| ads      | `modules/ads`    | Multi-source ad insertion and native ads    |
+| data-kit | `modules/data-kit`| Data profiling, cleaning, analysis, charts  |
+| payments | `modules/payments`| Provider-neutral payments and double-entry ledger |
+| shared   | `modules/shared`  | Shared core types, config, tokens, events   |
 
 ---
 
@@ -44,11 +47,11 @@ Start with: `ai-system/protocols/entry-protocol.md`
 Two catalogs worth knowing exist (read on demand, not up front):
 - Skills catalog: `ai-system/skills/README.md` (Tier 3 - load a skill's `SKILL.md` when its trigger matches)
 - Tool/resource registry: `ai-system/tools/registry.md` (Tier 3 - check before doing by hand what a registered tool does)
-- Program link (cross-project goals, Tier 3): [path or URL of the Program Hub repo - set at bootstrap; see `program-hub-kit/README.md`]
+- Program link (cross-project goals, Tier 3): [none set]
 - Live state & indexes: `ai-system/index/state.md` (check index files first before scanning source files)
 
 ---
 
 ## Active Development Focus
 
-[1–2 sentences about what is currently being built or fixed]
+Bootstrapping the `sd-supermodules` monorepo shared base, module PRDs (ads, data-kit, payments), and project documentation.
