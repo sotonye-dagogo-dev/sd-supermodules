@@ -3,4 +3,9 @@ config.yaml
 stdout
 .continue
 ai-system-v1-backup/
-node_modules
+node_modules/
+.DS_Store
+dist/
+.turbo/
+coverage/
+*.log
