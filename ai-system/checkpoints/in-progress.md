@@ -20,14 +20,19 @@
 cloud-session.md (bootstrap-project & plan-feature based on sd-supermodules Bootstrap Pack.md)
 
 ## Preflight Receipt
-
-- **Command:** cloud-session.md
-- **Tier files loaded:** ai-context.md, index/state.md, quality-gate.md, escalation-rules.md, sd-supermodules Bootstrap Pack.md
-- **Files read:**
+- Command: cloud-session.md (resuming bootstrap-project & plan-feature based on sd-supermodules Bootstrap Pack.md)
+- Tier files loaded: ai-context.md, index/state.md, quality-gate.md, escalation-rules.md, sd-supermodules Bootstrap Pack.md
+- Files read:
   - ai-context.md | # Project AI Context
   - ai-system/index/state.md | # Current Project State
   - ai-system/planning/sd-supermodules Bootstrap Pack.md | # sd-supermodules Bootstrap Pack
-- **Environment readiness:** headless yes | change tier 2 | restore npm install | test, lint, build
+  - ai-system/checkpoints/in-progress.md | # In-Progress Work
+  - ai-system/checkpoints/session-log.md | Development Checkpoints - Session Log
+  - ai-system/planning/task-queue.md | Development Task Queue
+- Environment readiness: headless yes | change tier 2 | restore npm install | test, lint, build
+- Scope boundaries: Pre-authorized: bootstrap monorepo, shared base, analysis files for myharvesthub, Crellab, Along, Transact Store, three module PRDs (ads, data-kit, payments), open questions. NOT authorized: destructive database ops, changing authentication mechanisms outside monorepo shared config.
+- Checkpoint cadence: every 3 steps.
+
 
 **Directive / Task:**
 Bootstrap sd-supermodules monorepo, create shared base, create analysis files for myharvesthub, Crellab, Along, Transact Store, create three module skeletons (ads, data-kit, payments), open questions.
@@ -62,4 +67,9 @@ _This file is overwritten on every new in-progress operation. Clear on clean com
 ## Runner Interruption (added by CI)
 - Tool: cline. Outcome: failure. Time: 2026-12-21T10:21:23Z.
 - Work in progress was saved on this branch as a WIP commit. Run: https://github.com/sotonye-dagogo-dev/sd-supermodules/actions/runs/50779112335
+- Resume with: Execute command: resume-session.md
+
+## Runner Interruption (added by CI)
+- Tool: cline. Outcome: failure. Time: 2026-12-21T10:30:30Z.
+- Work in progress was saved on this branch as a WIP commit. Run: https://github.com/sotonye-dagogo-dev/sd-supermodules/actions/runs/50780656608
 - Resume with: Execute command: resume-session.md
