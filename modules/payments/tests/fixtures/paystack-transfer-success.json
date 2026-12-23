@@ -1,0 +1,11 @@
+{
+  "event": "transfer.success",
+  "data": {
+    "id": 100002,
+    "reference": "SAMPLE_TRANSFER_001",
+    "transfer_code": "SAMPLE_TRF_001",
+    "amount": 250000,
+    "currency": "NGN",
+    "status": "success"
+  }
+}

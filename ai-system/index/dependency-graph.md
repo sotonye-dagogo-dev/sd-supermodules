@@ -1,8 +1,8 @@
 # Dependency Graph
 
 > **Metadata**
-> - last-updated-by: bootstrap-project.md
-> - last-verified-against-code: 2026-12-21
+> - last-updated-by: cloud-session (corrective directive)
+> - last-verified-against-code: 2026-12-23
 > - staleness-policy: auto-regenerable
 
 > **Overview:** Maps how modules depend on each other.
@@ -13,12 +13,31 @@
 
 ```
 Host Project
-  → Module Adapters (Next.js / Angular / HTTP API)
+  → Module Adapters (Next.js / Angular / HTTP API / CDN script)
       → Module Cores (Ads / Data Kit / Payments)
-          → Shared Base (Config, Tokens, Events, Ledger)
+          → Shared Base (Config, Tokens, Events, Ledger, Providers, Storage)
               → Host Storage & External Providers
 ```
 
+## Package Dependencies
+
+| Package | Depends on |
+| --- | --- |
+| `@sd-supermodules/shared` | none |
+| `@sd-supermodules/ads` | `@sd-supermodules/shared` |
+| `@sd-supermodules/payments` | `@sd-supermodules/shared` |
+| `@sd-supermodules/data-kit-client` | `@sd-supermodules/shared` |
+| `sd-supermodules-data-kit` (Python) | no runtime dependencies in v1 core |
+
 ## External Dependencies
-- `turbo`: Monorepo build and task runner (^1.10.0)
-- `typescript`: Type checking (^5.0.0)
+
+- `turbo`: monorepo build and task runner (2.11.17).
+- `typescript`: type checking (5.9.3).
+- `eslint`: lint (9.39.5).
+- `prettier`: format (3.10.3).
+- `vitest`: TypeScript tests (3.2.7).
+- `@changesets/cli`: versioning (2.31.1).
+- `ruff`: Python lint and format (0.17.8).
+- `pytest`: Python tests (9.2.0).
+- `actionlint`: workflow lint (downloaded on demand by `scripts/actionlint.sh`).
+- `gitleaks`: secret scan (8.24.3 in CI and pre-commit; not a package dependency).

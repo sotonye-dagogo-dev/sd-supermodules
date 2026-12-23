@@ -1,0 +1,28 @@
+{
+  "name": "@sd-supermodules/data-kit-client",
+  "version": "0.1.0",
+  "description": "TypeScript client for the sd-supermodules data kit.",
+  "type": "module",
+  "license": "MIT",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint src tests",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@sd-supermodules/shared": "0.1.0"
+  }
+}

@@ -1,0 +1,14 @@
+node_modules
+dist
+coverage
+.turbo
+package-lock.json
+ai-system
+analysis
+_central
+.github
+integrations
+CHANGELOG.md
+MIGRATION.md
+V2_TO_V3_MIGRATION.md
+V3_TO_V4_MIGRATION.md

@@ -1,25 +1,180 @@
 # File Summaries (Index-First Lookup)
 
 > **Metadata**
-> - last-updated-by: bootstrap-project.md
-> - last-verified-against-code: 2026-12-21
+> - last-updated-by: cloud-session (corrective directive)
+> - last-verified-against-code: 2026-12-23
 > - staleness-policy: auto-regenerable
 
 > **Overview:** 1-3 lines per source file.
 
 ---
 
-### modules/payments/PRD.md
-- **Purpose:** Provider-neutral payments and double-entry ledger module PRD.
-- **Exports:** n/a (PRD document)
-- **Last-changed:** 2026-12-21
+### modules/shared/src/config/loader.ts
+- **Purpose:** JSON Schema config loader with path errors, defaults, server config branding, and public config stripping.
+- **Exports:** `validateConfig`, `loadConfig`, `loadServerConfig`, `isServerConfig`, `toPublicConfig`, `ConfigValidationError`.
+- **Last-changed:** 2026-12-23
+
+### modules/shared/src/tokens/tokens.ts
+- **Purpose:** Default CSS token variables, token merge, CSS output, and Tailwind preset.
+- **Exports:** `DEFAULT_TOKENS`, `mergeTokens`, `renderTokensCss`, `buildTokensCss`, `createTailwindPreset`, `tailwindPreset`.
+- **Last-changed:** 2026-12-23
+
+### modules/shared/src/events/events.ts
+- **Purpose:** Versioned event contract and validation for ads, payments, and ledger events.
+- **Exports:** `EVENT_NAMES`, `createEvent`, `validateEvent`.
+- **Last-changed:** 2026-12-23
+
+### modules/shared/src/ledger/ledger.ts
+- **Purpose:** Double-entry ledger types, invariants, balance calculation, and append-only in-memory ledger.
+- **Exports:** `postLedgerTransaction`, `assertBalanced`, `computeBalance`, `Ledger`, `LedgerError`.
+- **Last-changed:** 2026-12-23
+
+### modules/shared/src/providers/provider.ts
+- **Purpose:** One provider adapter shape for ad, payment, and AI providers plus a fake provider.
+- **Exports:** `defineProvider`, `createFakeProvider`.
+- **Last-changed:** 2026-12-23
+
+### modules/shared/src/storage/interfaces.ts
+- **Purpose:** Repository interfaces for ledger, ads, and events storage.
+- **Exports:** `LedgerRepository`, `AdsRepository`, `EventsRepository`, `StorageAdapter`, and record types.
+- **Last-changed:** 2026-12-23
+
+### modules/shared/src/storage/memory.ts
+- **Purpose:** In-memory storage repositories for tests and local use.
+- **Exports:** `createMemoryStorage`, repository factory functions.
+- **Last-changed:** 2026-12-23
+
+### modules/shared/src/secrets/server-config.ts
+- **Purpose:** Server config helpers for provider secrets and public config export.
+- **Exports:** `createServerConfig`, `assertServerConfig`, `getProviderConfig`, `getProviderSecret`, `publicConfig`.
+- **Last-changed:** 2026-12-23
+
+### modules/shared/src/secrets/client-scan.ts
+- **Purpose:** Scan client source text for secret names and key formats.
+- **Exports:** `scanClientSource`, `isClientSecretSafe`.
+- **Last-changed:** 2026-12-23
+
+### modules/shared/src/contracts/provider-contract.ts
+- **Purpose:** Shared provider contract test suite.
+- **Exports:** `runProviderContract`.
+- **Last-changed:** 2026-12-23
+
+### modules/shared/src/contracts/storage-contract.ts
+- **Purpose:** Shared storage contract test suite.
+- **Exports:** `runStorageContract`.
+- **Last-changed:** 2026-12-23
+
+### modules/shared/migrations/sql/001_init.sql
+- **Purpose:** Reference SQL migration for ledger, ad slots, ads, ad events, and events tables.
+- **Exports:** n/a (SQL migration)
+- **Last-changed:** 2026-12-23
+
+### modules/shared/migrations/prisma/schema.prisma
+- **Purpose:** Reference Prisma schema for shared tables.
+- **Exports:** n/a (Prisma schema)
+- **Last-changed:** 2026-12-23
+
+### modules/ads/src/index.ts
+- **Purpose:** Ads package skeleton with slot descriptor and impression event.
+- **Exports:** `ADS_MODULE_VERSION`, `createAdSlot`, `createImpressionEvent`.
+- **Last-changed:** 2026-12-23
+
+### modules/payments/src/index.ts
+- **Purpose:** Payments package skeleton with custody rule and payment event helper.
+- **Exports:** `PAYMENTS_MODULE_VERSION`, `DEFAULT_CURRENCY`, `CUSTODY_RULE`, `createPaymentSucceededEvent`.
+- **Last-changed:** 2026-12-23
+
+### modules/payments/src/webhook.ts
+- **Purpose:** Webhook payload normalization, sanitized payload check, replay guard, and replay helper.
+- **Exports:** `parsePaystackWebhook`, `parseMonnifyWebhook`, `createWebhookReplayGuard`, `replayWebhooks`, `assertSanitizedPayload`.
+- **Last-changed:** 2026-12-23
+
+### modules/payments/tests/webhook-replay.test.ts
+- **Purpose:** Replay tests for sanitized Paystack and Monnify payload fixtures.
+- **Exports:** n/a (test file)
+- **Last-changed:** 2026-12-23
+
+### modules/data-kit/src/index.ts
+- **Purpose:** TypeScript client skeleton for the data kit.
+- **Exports:** `DATA_KIT_CLIENT_VERSION`, `createDataKitClient`.
+- **Last-changed:** 2026-12-23
+
+### modules/data-kit/core-py/src/sd_data_kit/profile.py
+- **Purpose:** Deterministic column and dataset profiling.
+- **Exports:** `ColumnProfile`, `DatasetProfile`, `profile_records`.
+- **Last-changed:** 2026-12-23
+
+### modules/data-kit/core-py/src/sd_data_kit/commentary.py
+- **Purpose:** Deterministic rule-based commentary from profile facts.
+- **Exports:** `generate_commentary`.
+- **Last-changed:** 2026-12-23
+
+### modules/data-kit/core-py/src/sd_data_kit/charts.py
+- **Purpose:** UI-agnostic bar chart spec builder.
+- **Exports:** `build_bar_chart_spec`.
+- **Last-changed:** 2026-12-23
+
+### modules/data-kit/core-py/tests/test_core.py
+- **Purpose:** Tests for profiling, deterministic commentary, and chart specs.
+- **Exports:** n/a (test file)
+- **Last-changed:** 2026-12-23
+
+### modules/data-kit/benchmarks/engine_benchmark.py
+- **Purpose:** Compare DuckDB, Polars, and pandas load, query, total time, and memory.
+- **Exports:** CLI script.
+- **Last-changed:** 2026-12-23
 
 ### modules/ads/PRD.md
-- **Purpose:** Multi-source ad insertion and native ads module PRD.
+- **Purpose:** Draft ads module PRD with version plan, capabilities, stack rows, readiness checklist, and evidence.
 - **Exports:** n/a (PRD document)
-- **Last-changed:** 2026-12-21
+- **Last-changed:** 2026-12-23
 
 ### modules/data-kit/PRD.md
-- **Purpose:** Data analysis kit and profiling module PRD.
+- **Purpose:** Draft data kit PRD with tiers, benchmark results, delivery list, and evidence.
 - **Exports:** n/a (PRD document)
-- **Last-changed:** 2026-12-21
+- **Last-changed:** 2026-12-23
+
+### modules/payments/PRD.md
+- **Purpose:** Draft payments PRD with custody rule, version plan, webhook replay tests, and parity list.
+- **Exports:** n/a (PRD document)
+- **Last-changed:** 2026-12-23
+
+### scripts/check-writing.mjs
+- **Purpose:** Check docs for em dashes and complex words.
+- **Exports:** CLI script.
+- **Last-changed:** 2026-12-23
+
+### scripts/check-client-secrets.mjs
+- **Purpose:** Block secret names and key formats in client code.
+- **Exports:** CLI script.
+- **Last-changed:** 2026-12-23
+
+### scripts/actionlint.sh
+- **Purpose:** Run actionlint on `ci/` and `.github/workflows/`.
+- **Exports:** shell script.
+- **Last-changed:** 2026-12-23
+
+### scripts/release-dry-run.mjs
+- **Purpose:** Run Changesets status and npm pack dry run.
+- **Exports:** CLI script.
+- **Last-changed:** 2026-12-23
+
+### scripts/setup-hooks.mjs
+- **Purpose:** Set git hooks path to `.githooks` outside CI.
+- **Exports:** CLI script.
+- **Last-changed:** 2026-12-23
+
+### docs/adoption.md
+- **Purpose:** Host adoption guide with config, migrations, and Renovate example.
+- **Exports:** n/a (guide)
+- **Last-changed:** 2026-12-23
+
+### docs/status.md
+- **Purpose:** Current done, open, owner needs, and QA status.
+- **Exports:** n/a (status document)
+- **Last-changed:** 2026-12-23
+
+### ci/ci.yml and ci/release.yml
+- **Purpose:** CI and release workflow templates for owner copy into `.github/workflows/`.
+- **Exports:** n/a (workflow templates)
+- **Last-changed:** 2026-12-23
