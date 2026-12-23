@@ -1,8 +1,8 @@
 # Project Plan
 
 > **Metadata**
-> - last-updated-by: bootstrap-project.md
-> - last-verified-against-code: 2026-12-21
+> - last-updated-by: cloud-session (corrective directive)
+> - last-verified-against-code: 2026-12-23
 > - staleness-policy: re-verify if project scope or phase changes
 
 > **Overview:** High-level feature checklist organized by development phase for `sd-supermodules`.
@@ -12,14 +12,23 @@
 ## Phase 1 - Foundation & Bootstrap
 - [x] Repository structure and monorepo conventions established
 - [x] AI system v4 integration and project bootstrap completed
-- [x] Module PRDs created for ads, data-kit, and payments
-- [ ] Shared base implementation (config, tokens, events, ledger contract)
+- [x] Module PRDs created for ads, data-kit, and payments, then rewritten as complete drafts
+- [x] Shared base implementation: config, tokens, events, ledger contract, provider interface, storage interface, secret rules, contract harness
+- [x] Tooling, package skeletons, Python core skeleton, Changesets, and CI templates
+- [x] Evidence-based analysis for Along, Crellab, myharvesthub, and Transact Store access list
+- [x] Open questions updated
 
 ## Phase 2 - Core Modules
-- [ ] Payments module v1 (double-entry ledger, Paystack adapter, webhooks)
-- [ ] Ads module v1 (slots, AdSense, Ad Manager, house ads)
-- [ ] Data-kit v1 (load, clean, profile, chart, rule-based commentary)
+- [ ] Payments v1: Paystack adapter, bank transfer flow, webhooks, ledger, wallets, reconciliation, checkout and wallet UI
+- [ ] Ads v1: fill engine, AdSense, Ad Manager, house ads, tracking, consent, labels, dashboard, adapters
+- [ ] Data-kit v1: load, clean, profile, chart, deterministic commentary, export, CLI, HTTP API, TS client, row scoping
+- [ ] Ads v2: self-serve native ads, advertiser accounts, campaigns, moderation, budgets, targeting, reports, payments link
 
 ## Phase 3 - Host Integration & Pilot Adoption
-- [ ] Pilot adoption in Crellab (payments) and Along (ads)
-- [ ] Contract test suite for adapters
+- [ ] Copy `ci/` workflows into `.github/workflows/` as an owner action
+- [ ] Pilot adoption in Crellab (payments, test mode) and Along (ads)
+- [ ] myharvesthub adoption after the parity test list passes
+- [ ] Transact Store analysis after repository access
+- [ ] Data-kit v2 event sources, scheduled reports, dashboard, Angular and web components
+- [ ] Data-kit v3 enhanced tier with optional AI and RAG, generated query display
+- [ ] Payments v2: Moniepoint live after owner confirmation, subscriptions, split payments, payouts

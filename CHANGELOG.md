@@ -2,6 +2,19 @@
 
 Semantic versioning. Each release lists changes for projects bootstrapped from an earlier template version.
 
+## [4.2.1] - 2026-12-23
+
+Repository corrective pass for `sd-supermodules`.
+
+- Framework metadata moves to 4.2.1 in `VERSION` and `ai-context.md`.
+- The upstream `ai-system-template` main branch reported 4.2.0 at run time.
+  The owner should confirm the 4.2.1 source before the next template pull.
+- Migration notes move from the repo root to `ai-system/migrations/`.
+- Project context adds a rule that forbids secrets and attack details in this repo.
+- Test results and QA facts are recorded under `ai-system/testing/`.
+- CI workflow definitions are staged under `ci/` because agent runners do not
+  commit files under `.github/workflows/`.
+
 ## [Unreleased]
 
 ## [4.2.0] - Design flow integration

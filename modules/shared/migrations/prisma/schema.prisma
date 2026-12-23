@@ -1,0 +1,107 @@
+// Reference Prisma schema for sd-supermodules shared tables.
+// The module owns no database. The host merges these models and runs migrations.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model LedgerAccount {
+  id        String   @id
+  name      String
+  type      String
+  currency  String   @db.Char(3)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  entries LedgerEntry[]
+
+  @@map("ledger_accounts")
+}
+
+model LedgerTransaction {
+  id        String   @id
+  currency  String   @db.Char(3)
+  memo      String?
+  postedAt  DateTime @map("posted_at")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  entries LedgerEntry[]
+
+  @@map("ledger_transactions")
+}
+
+model LedgerEntry {
+  id            String   @id
+  transactionId String   @map("transaction_id")
+  accountId     String   @map("account_id")
+  direction     String
+  amount        BigInt
+  currency      String   @db.Char(3)
+  postedAt      DateTime @map("posted_at")
+  memo          String?
+
+  transaction LedgerTransaction @relation(fields: [transactionId], references: [id])
+  account     LedgerAccount     @relation(fields: [accountId], references: [id])
+
+  @@index([accountId, postedAt])
+  @@map("ledger_entries")
+}
+
+model AdSlot {
+  id        String   @id
+  placement String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  ads    Ad[]
+  events AdEvent[]
+
+  @@map("ad_slots")
+}
+
+model Ad {
+  id          String    @id
+  slotId      String    @map("slot_id")
+  provider    String
+  status      String
+  startsAt    DateTime  @map("starts_at")
+  endsAt      DateTime? @map("ends_at")
+  creativeUrl String?   @map("creative_url")
+  targetUrl   String?   @map("target_url")
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  slot   AdSlot    @relation(fields: [slotId], references: [id])
+  events AdEvent[]
+
+  @@index([slotId, status, startsAt])
+  @@map("ads")
+}
+
+model AdEvent {
+  id         String   @id
+  adId       String   @map("ad_id")
+  slotId     String   @map("slot_id")
+  type       String
+  occurredAt DateTime @map("occurred_at")
+
+  ad   Ad     @relation(fields: [adId], references: [id])
+  slot AdSlot @relation(fields: [slotId], references: [id])
+
+  @@index([adId, occurredAt])
+  @@map("ad_events")
+}
+
+model Event {
+  id         String   @id
+  name       String
+  version    Int      @default(1)
+  source     String
+  occurredAt DateTime @map("occurred_at")
+  payload    Json
+
+  @@index([name, occurredAt])
+  @@map("events")
+}

@@ -1,0 +1,15 @@
+{
+  "eventType": "SUCCESSFUL_TRANSACTION",
+  "eventData": {
+    "transactionReference": "SAMPLE_MONNIFY_REF_001",
+    "amountPaid": 5000.5,
+    "currency": "NGN",
+    "paymentStatus": "PAID",
+    "metaData": {
+      "purpose": "WALLET_TOPUP",
+      "provider": "MONNIFY",
+      "testMode": true,
+      "userId": "sample-user-1"
+    }
+  }
+}

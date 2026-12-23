@@ -1,63 +1,319 @@
 # Payment Processing Kit PRD
-Status: reviewed
-Version: 1.0.0
-Last updated: 2026-12-21
+
+Status: draft
+Version: 0.1.0
+Last updated: 2026-12-23
 
 ## 1. Purpose
-A provider-neutral payments layer with wallets and a double-entry ledger.
+
+The payments kit gives host projects one provider-neutral API for payments, wallets, and reconciliation. It uses a double-entry ledger and typed events. The provider holds the money. The kit keeps the ledger only.
 
 ## 2. Users and host projects
-Projects requiring payment collection and wallet balances. Pilot project: Crellab.
+
+- Host projects that collect payments, run wallets, or manage marketplace commissions.
+- Product teams that need one payment flow across provider adapters.
+- First pilot: Crellab.
+- Second adopter: myharvesthub, after the parity tests in section 15 pass.
+- Later adopters: Transact Store and other hosts.
 
 ## 3. Goals and non-goals
-Goals: Paystack integration, double-entry ledger, wallets, and webhook hardening.
-Non-goals: Holding customer funds directly.
+
+Goals:
+
+- Provide one provider interface for payment adapters.
+- Ship a Paystack adapter and a bank transfer fallback in v1.
+- Verify webhooks, reject replayed events, and keep a replay log.
+- Keep all money as integers in minor units.
+- Keep an append-only double-entry ledger. Debits equal credits. A balance equals the sum of entries.
+- Support wallets, holds, escrow, fees, commissions, and multi-currency with NGN as the default.
+- Run reconciliation against provider records.
+- Ship checkout and wallet UI.
+- Keep provider secrets in server config only.
+
+Non-goals:
+
+- The kit does not hold customer funds.
+- The kit does not store card data.
+- The kit does not own a database.
+- The kit does not replace provider compliance duties.
+
+### Custody rule
+
+**The provider holds the money and the kit keeps the ledger.**
+
+Do not add a design that moves custody into the kit. Flag any design that adds stored value, pooled customer balances, interest, or direct fund holding. A custody drift is a release blocker.
+
+### Version plan
+
+| Version | Scope                                                                                                                                                                                                                                                 |
+| ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| v1      | Paystack adapter, bank transfer fallback, webhook verification and replay protection, double-entry ledger, wallets, holds and escrow, multi-currency with NGN default, fee and commission rules, reconciliation, checkout UI, wallet UI, rate limits. |
+| v2      | Moniepoint live after owner confirmation, subscriptions, split payments, payouts. Moniepoint stays test mode only until the owner confirms a live transaction.                                                                                        |
+| Later   | Flutterwave and Stripe adapters, advanced escrow, reporting through the data kit.                                                                                                                                                                     |
 
 ## 4. Capabilities
-| capability | version | priority | notes |
-| --- | --- | --- | --- |
-| Double-entry ledger | v1 | High | Immutable audit trail |
-| Paystack checkout | v1 | High | One-time charge & bank transfer |
-| Wallets & balances | v1 | High | Top-up, spend, transfer |
-| Webhook idempotency | v1 | High | Signature check & replay log |
+
+| capability                          | version | priority | notes                                                         |
+| ----------------------------------- | ------- | -------- | ------------------------------------------------------------- |
+| Paystack adapter                    | v1      | High     | Initialize, verify, and handle Paystack events.               |
+| Bank transfer fallback              | v1      | High     | Proof upload and owner review flow.                           |
+| Webhook verification and replay log | v1      | High     | Signature check and idempotent replay guard.                  |
+| Double-entry ledger                 | v1      | High     | Append-only entries. Debits equal credits.                    |
+| Wallets and balances                | v1      | High     | User, merchant, and platform wallets derive from the ledger.  |
+| Holds and escrow                    | v1      | High     | Hold then release or reverse for marketplace jobs.            |
+| Multi-currency                      | v1      | High     | NGN is the default. Currency code is required on each entry.  |
+| Fee and commission rules            | v1      | High     | Rules live in config and post ledger entries.                 |
+| Reconciliation job                  | v1      | High     | Compare ledger entries with provider records.                 |
+| Checkout UI                         | v1      | High     | Card, wallet, and bank transfer fallback states.              |
+| Wallet UI                           | v1      | Medium   | Top-up, spend, transfer, and history views.                   |
+| Rate limits                         | v1      | Medium   | Protect payment and webhook routes.                           |
+| Provider contract tests             | v1      | High     | Every adapter passes the shared suite.                        |
+| Webhook replay tests                | v1      | High     | Sanitized fixture replays cover duplicate and ignored events. |
+| Moniepoint test-mode adapter        | v1      | Medium   | Test mode only. No live use.                                  |
+| Moniepoint live enablement          | v2      | Medium   | Only after the owner confirms a live transaction.             |
+| Subscriptions                       | v2      | Medium   | Recurring charges through a provider adapter.                 |
+| Split payments                      | v2      | Medium   | Marketplace commission and seller share.                      |
+| Payouts                             | v2      | Medium   | Provider-backed payouts with audit records.                   |
+| Flutterwave adapter                 | Later   | Low      | Behind the same provider interface.                           |
+| Stripe adapter                      | Later   | Low      | Behind the same provider interface.                           |
+| Advanced escrow                     | Later   | Medium   | More hold rules and dispute states.                           |
+| Reporting through data kit          | Later   | Low      | Read-only ledger and payment reports.                         |
 
 ## 5. Architecture
-Core ledger logic in TypeScript with pluggable provider adapters.
+
+- Core logic is in TypeScript under `modules/payments`.
+- Provider adapters use the shared provider interface in `modules/shared/src/providers/provider.ts`. Status: `verified-in-code`.
+- Ledger types and invariants live in `modules/shared/src/ledger/ledger.ts`. Status: `verified-in-code`.
+- Storage interfaces live in `modules/shared/src/storage/interfaces.ts`. Status: `verified-in-code`.
+- Event types live in `modules/shared/src/events/events.ts`. Status: `verified-in-code`.
+- Server config and secret access live in `modules/shared/src/secrets/server-config.ts`. Status: `verified-in-code`.
+- The current payments skeleton in `modules/payments/src/index.ts` states the custody rule and builds a versioned payment success event. Status: `verified-in-code`.
+- Webhook parsing and replay helpers live in `modules/payments/src/webhook.ts`. Status: `verified-in-code`.
+- Sanitized webhook fixtures and replay tests live in `modules/payments/tests/fixtures/` and `modules/payments/tests/webhook-replay.test.ts`. Status: `verified-in-code`.
+- Reference SQL and Prisma migrations for the ledger, ads, and events live in `modules/shared/migrations/`. Status: `verified-in-code`.
+- The module owns no database. The host runs migrations. Payment, wallet, hold, and replay-log tables need a host migration before v1 release.
+- The checkout UI and wallet UI wrap the core. They use tokens and contain no provider logic.
+
+Reference design inputs:
+
+- Use the myharvesthub flow and webhook behavior as the live behavior baseline. Owner-confirmed for live use.
+- Use the Crellab config structure as an input for config shape. It is test mode only.
 
 ## 6. Config
-Config schema for provider keys, webhook secrets, and commission rules.
+
+- Shared config schema and loader are in `modules/shared/src/config/schema.ts` and `modules/shared/src/config/loader.ts`. Status: `verified-in-code`.
+- Default currency is NGN.
+- Default state disables no-name network calls until the host supplies server provider settings.
+- Provider settings enter through one server config object only.
+- Client code gets public values through `publicConfig`.
+- Host config sets currency, fee rules, commission rules, and provider order.
+- Example:
+
+```ts
+import { createServerConfig } from "@sd-supermodules/shared";
+
+const serverConfig = createServerConfig({
+  currency: "NGN",
+  providers: {
+    paystack: { testMode: true },
+  },
+});
+```
+
+- Fee and commission rules use integer basis points or fixed minor units. Never use floating point money.
+- A provider with no complete server settings is unavailable. The host decides whether to show the bank transfer fallback.
 
 ## 7. Theming and UI
-Checkout and wallet UI components styled with design tokens.
+
+- Checkout and wallet UI use CSS variables from `@sd-supermodules/shared`.
+- Hosts override token values through config. Class names do not change.
+- Components include a checkout summary, payment method selector, bank transfer proof form, wallet balance card, and transaction list.
+- UI states cover loading, empty, pending, success, failure, and retry.
+- Bank transfer proof state shows pending, verified, or rejected in clear words.
+- Card data fields are provider-hosted or provider-supplied. The kit does not store card data.
+- Accessibility: form labels, focus order, error text tied to fields, and color contrast.
 
 ## 8. Stack support
-| stack | adapter | status | owner of tests |
-| --- | --- | --- | --- |
-| TypeScript / Node.js | node-adapter | building | sd-supermodules team |
+
+| stack                | adapter      | status            | owner of tests       |
+| -------------------- | ------------ | ----------------- | -------------------- |
+| TypeScript / Node.js | node-adapter | building for v1   | sd-supermodules team |
+| Next.js UI           | nextjs-ui    | planned for v1    | sd-supermodules team |
+| Angular UI           | angular-ui   | planned for later | sd-supermodules team |
+| HTTP API             | http-api     | planned for v1    | sd-supermodules team |
 
 ## 9. Data and events
-Emits payment success and ledger transaction events. Host stores ledger entries through storage interface.
+
+Events emitted:
+
+- `payment.succeeded` with payment id, provider, reference, amount, currency, and optional customer id.
+- `payment.failed` with payment id, provider, reference, amount, currency, and optional reason.
+- `ledger.entry.posted` with transaction id, entry id, account id, direction, amount, and currency.
+- Event names and payload rules are in the shared event contract. Status: `verified-in-code`.
+
+Events consumed:
+
+- None in v1.
+- v2 subscriptions may consume host billing events.
+
+Data the host must store:
+
+- Ledger accounts, transactions, and entries.
+- Payments and provider references.
+- Wallets, holds, and escrow states.
+- Webhook replay log and receipt times.
+- Bank transfer proof records and review history.
+- Reconciliation results.
+
+Storage uses the shared repository interfaces. The host runs the migrations.
 
 ## 10. Security and compliance
-Store money as integers. Webhook signature verification and idempotency keys.
+
+Threats and rules:
+
+- Verify every webhook signature before parsing or acting. Status: implemented principle in the shared webhook helper contract; provider crypto verification is a v1 adapter task.
+- Reject replayed events with an idempotency key. Status: `createWebhookReplayGuard` in `modules/payments/src/webhook.ts`. Status: `verified-in-code`.
+- Store money as integer minor units. Status: `verified-in-code` in the shared ledger.
+- Keep the ledger append-only. There are no update or delete methods. Status: `verified-in-code`.
+- Keep a replay log and audit trail.
+- Apply rate limits to payment and webhook routes.
+- Never write secrets, key names, key values, or live weakness details in this repo or in client code.
+- Use the server config object for provider settings. Status: `verified-in-code`.
+- Run the client secret scan before commit. Status: `verified-in-code` in `scripts/check-client-secrets.mjs`.
+- Do not store card data in the kit.
+- Use provider-hosted payment pages or tokenization. Keep the kit out of card data scope.
+- Reconciliation compares provider records with ledger entries and flags differences.
+- Webhook test fixtures contain sanitized shapes only. No live authorization data or secrets.
+- **Custody check:** any design that holds customer funds, pools balances, or offers stored value is out of scope. Flag it in review.
+- Legal points to check: provider terms, NDPR and GDPR, KYC and AML duties, consumer refund rules, and tax reporting.
 
 ## 11. Quality bar
-Unit and integration test coverage >= 90%. Strict ledger invariant checks.
+
+- Unit and integration coverage of 90 percent or more for ledger, wallet, webhook, and provider code.
+- Strict ledger invariant tests: debits equal credits, integer minor units, append-only entries, balance equals sum of entries.
+- Provider contract tests for every adapter.
+- Webhook replay tests from sanitized real payload shapes. Status: `verified-in-code` in `modules/payments/tests/webhook-replay.test.ts`.
+- Replay tests prove duplicate events do not post twice and unknown events are ignored safely.
+- Reconciliation tests cover matching totals, missing entries, and amount mismatch.
+- Checkout and wallet UI tests cover loading, empty, error, success, and retry states.
+- Accessibility checks for forms, labels, focus, and contrast.
+- Performance target: webhook handling returns within 5 seconds without blocking on long reconciliation work.
 
 ## 12. Docs
-Quick start guide, webhook configuration, and payment flow examples.
+
+- `modules/payments/README.md`: package overview, custody rule, and provider status.
+- `docs/adoption.md`: host install, config, and migration steps.
+- Quick start guide for Paystack checkout.
+- Webhook configuration and replay guide.
+- Payment flow examples for card, wallet, bank transfer fallback, hold, and release.
+- Ledger and reporting reference.
+- Checkout and wallet UI guide.
+- PRD at `modules/payments/PRD.md`.
 
 ## 13. Milestones
-Milestone 1: Ledger core and Paystack checkout. Milestone 2: Wallets and reconciliation.
+
+| Milestone | scope                                                               | exit check                                                                                             |
+| --------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| M1        | Ledger, wallet, hold, fee, and commission core                      | Ledger invariant tests pass. Storage contract tests pass.                                              |
+| M2        | Paystack adapter, bank transfer fallback, webhook verify and replay | Provider contract tests pass. Webhook replay tests pass.                                               |
+| M3        | Reconciliation, checkout UI, wallet UI, rate limits                 | Reconciliation tests pass. UI state tests and accessibility checks pass.                               |
+| M4        | v2 Moniepoint live, subscriptions, split payments, payouts          | Moniepoint live test passes only after owner confirmation. Subscription, split, and payout tests pass. |
 
 ## 14. Reference code
-myharvesthub Paystack live implementation and Crellab config structure. Status: proven in production (myharvesthub).
+
+### myharvesthub
+
+Owner-confirmed facts: myharvesthub uses Paystack in live mode with a bank transfer fallback. It works in real use. Status: `owner-confirmed`.
+
+Code evidence:
+
+- Repo `sotonye-dagogo-dev/harvesthub-reboot`: `lib/config/payments.ts` `getPaymentProcessingRuntimeConfig` line 25 and `bankTransferFallbackEnabled` line 52. Status: `verified-in-code`.
+- Repo `sotonye-dagogo-dev/harvesthub-reboot`: `lib/services/payments.ts` `isGatewayReady` line 98, `initializePayment` line 338, and `verifyPayment` line 374. Status: `verified-in-code`.
+- Repo `sotonye-dagogo-dev/harvesthub-reboot`: `app/api/payments/webhook/route.ts` `POST` line 363. It checks the signature at line 385, uses the replay guard at line 414, and calls reconciliation at lines 462 and 470. Status: `verified-in-code`.
+- Repo `sotonye-dagogo-dev/harvesthub-reboot`: `app/api/orders/[id]/proof-of-payment/route.ts` `POST` line 10 creates a proof with status `PENDING` at line 53. Status: `verified-in-code`.
+- Repo `sotonye-dagogo-dev/harvesthub-reboot`: `app/api/orders/[id]/proof-of-payment/acknowledge/route.ts` `POST` line 10 sets `PAYMENT_VERIFIED` at line 59. Status: `verified-in-code`.
+- Repo `sotonye-dagogo-dev/harvesthub-reboot`: `app/checkout/page.tsx` defines `PaymentMethod` line 45 with `BANK_TRANSFER_PROOF` and reads `bankTransferFallbackEnabled` line 291. Status: `verified-in-code`.
+- Repo `sotonye-dagogo-dev/harvesthub-reboot`: `lib/services/orderLifecycle.ts` `releaseOrderSettlement` line 237. Status: `verified-in-code`.
+
+### Crellab
+
+Owner-confirmed facts: Crellab has Paystack and Moniepoint connected in test mode. Status: `owner-confirmed`. Both stay test mode only. Status: `owner-confirmed`.
+
+Code evidence:
+
+- Repo `sotonye-dagogo-dev/crelab`: `config/platform.config.ts` `DEFAULT_CONFIG` line 3 has provider selection and test mode flags at lines 50 to 54. Status: `verified-in-code`.
+- Repo `sotonye-dagogo-dev/crelab`: `lib/payments/paystack.ts` `paystackAdapter` line 52. Status: `verified-in-code`.
+- Repo `sotonye-dagogo-dev/crelab`: `lib/payments/monnify.ts` `monnifyAdapter` line 421, `nairaToKobo` line 92, and `koboToNaira` line 99. Status: `verified-in-code`.
+- Repo `sotonye-dagogo-dev/crelab`: `services/WalletService.ts` `WalletService` line 94 and `services/EscrowService.ts` `EscrowService` line 245. Status: `verified-in-code`.
+- Repo `sotonye-dagogo-dev/crelab`: `app/api/webhooks/paystack/route.ts` `POST` line 13 handles `charge.success`, transfer events, and dedicated account events. Status: `verified-in-code`.
+- Repo `sotonye-dagogo-dev/crelab`: `app/api/webhooks/monnify/route.ts` `POST` line 26 handles `SUCCESSFUL_TRANSACTION` at line 63. Status: `verified-in-code`.
+- Provider name note: the inspected code names the second provider `Monnify`. The owner refers to `Moniepoint`. Status of the link between the two names: `unverified`. See `analysis/open-questions.md` item 5.
+- Moniepoint is test mode only until the owner confirms a live transaction. Status: `owner-confirmed` for test mode.
+
+### Transact Store
+
+Repository access is missing. Status: `unverified`.
 
 ## 15. Adoption plan
-Crellab first. Then myharvesthub after parity tests pass.
+
+### Crellab first
+
+1. Add one server config object for provider settings.
+2. Run provider contract tests in test mode.
+3. Map wallet and escrow flows to the shared ledger and storage interfaces.
+4. Run webhook replay tests with sanitized samples.
+5. Keep both providers in test mode until the owner confirms a live transaction.
+6. Confirm the Monnify or Moniepoint name before live use.
+
+### myharvesthub second
+
+Keep the current live flow until every parity test passes. The owner must sign off before cutover.
+
+Parity test list:
+
+1. Paystack initialize sends amount in minor units and returns a reference.
+2. Payment verify success updates payment and order state once.
+3. Webhook signature check accepts valid and rejects invalid signatures.
+4. Replaying the same webhook reference drops the duplicate and posts no second ledger entry.
+5. Repeated order state updates do not duplicate status history.
+6. The webhook handles `charge.success` and ignores other event types as before.
+7. Runtime config marks the gateway not ready when settings are missing.
+8. The bank transfer fallback flag controls checkout method visibility.
+9. Proof upload is accepted only for bank transfer orders and starts as `PENDING`.
+10. Proof acknowledge verified sets payment verified once and appends history once.
+11. Proof acknowledge rejected records rejection and blocks repeat review.
+12. Rejecting a proof does not set payment verified.
+13. Checkout method selection matches current card, wallet, and fallback behavior.
+14. Ledger debits equal credits for each payment flow.
+15. Wallet balance equals the sum of ledger entries.
+16. Payout hold and commission references match `releaseOrderSettlement` behavior.
+17. Reconciliation reports match and mismatch cases in minor units.
+18. Error paths cover missing reference, bad payload, duplicate proof action, and provider failure.
+19. Checkout and wallet UI states match current success, pending, failure, and retry views.
+20. Sanitized fixtures match the live payload shapes in the host before cutover.
+
+### Later hosts
+
+1. Transact Store after repository access and a stack review.
+2. Other hosts after provider contract tests and security review.
 
 ## 16. Risks and open questions
-Linked to analysis/open-questions.md.
+
+- Custody drift is a release blocker. Flag any design that holds funds or pools balances.
+- Moniepoint live access needs owner confirmation. See `analysis/open-questions.md` item 5.
+- The provider name differs between the owner statement and Crellab code. See `analysis/open-questions.md` item 5.
+- Real sanitized webhook payload shapes need owner confirmation. Add a new sample if code shapes differ.
+- myharvesthub repo mapping needs owner confirmation. See `analysis/open-questions.md` item 10.
+- Design system source is unknown. See `analysis/open-questions.md` item 1.
+- Package scope and name need owner approval. See `analysis/open-questions.md` item 3.
+- Copyright holder needs owner confirmation. See `analysis/open-questions.md` item 2.
+- Provider terms, KYC and AML rules, and data protection duties need legal review.
+- Reconciliation must use provider records. A ledger-only check can hide provider differences.
+- A live cutover without parity tests can break real orders. Keep the old flow until all parity tests pass.
 
 ## 17. Change log
-2026-12-21 | Initial draft | Created from concept patch.
+
+| Date       | Change              | Reason                                                                                                                                                        |
+| ---------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-21 | Initial draft       | Created from concept patch.                                                                                                                                   |
+| 2026-12-23 | Draft 0.1.0 rewrite | Added version plan, multi-currency, holds and escrow, fee rules, custody rule, sanitized webhook replay tests, evidence labels, and myharvesthub parity list. |

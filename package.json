@@ -1,16 +1,53 @@
 {
   "name": "sd-supermodules",
   "private": true,
+  "version": "0.1.0",
+  "packageManager": "npm@11.21.3",
+  "engines": {
+    "node": ">=20",
+    "npm": ">=10"
+  },
   "workspaces": [
     "modules/*"
   ],
   "scripts": {
     "build": "turbo run build",
-    "test": "turbo run test",
-    "lint": "turbo run lint"
+    "typecheck": "turbo run typecheck",
+    "lint": "turbo run lint && npm run lint:python && npm run check:writing && npm run check:client-secrets",
+    "test": "turbo run test && npm run test:python",
+    "test:contract": "turbo run test:contract",
+    "test:python": "python3 -m pytest modules/data-kit/core-py",
+    "lint:python": "python3 -m ruff check modules/data-kit/core-py modules/data-kit/benchmarks",
+    "format:python": "python3 -m ruff format --check modules/data-kit/core-py modules/data-kit/benchmarks",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check:writing": "node scripts/check-writing.mjs",
+    "check:client-secrets": "node scripts/check-client-secrets.mjs",
+    "secrets:scan": "gitleaks detect --source . --no-git --redact",
+    "secrets:scan:history": "gitleaks git --redact",
+    "lint:workflows": "bash scripts/actionlint.sh",
+    "changeset": "changeset",
+    "version-packages": "changeset version",
+    "release:dry": "node scripts/release-dry-run.mjs",
+    "prepare": "node scripts/setup-hooks.mjs"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,js,mjs,json,yml,yaml,md}": "prettier --write",
+    "*.{ts,tsx,js,mjs}": "eslint --fix"
   },
   "devDependencies": {
-    "turbo": "^1.10.0",
-    "typescript": "^5.0.0"
+    "@changesets/cli": "^2.31.1",
+    "@eslint/js": "^9.39.5",
+    "@types/node": "^24.0.0",
+    "@vitest/coverage-v8": "^3.2.7",
+    "eslint": "^9.39.5",
+    "eslint-config-prettier": "^10.1.8",
+    "globals": "^16.4.0",
+    "lint-staged": "^17.7.1",
+    "prettier": "^3.10.3",
+    "turbo": "^2.11.17",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.46.4",
+    "vitest": "^3.2.7"
   }
 }

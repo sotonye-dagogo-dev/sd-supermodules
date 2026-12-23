@@ -1,0 +1,16 @@
+{
+  "event": "charge.success",
+  "data": {
+    "id": 100001,
+    "reference": "SAMPLE_REF_001",
+    "amount": 500000,
+    "currency": "NGN",
+    "status": "success",
+    "metadata": {
+      "purpose": "WALLET_TOPUP",
+      "provider": "PAYSTACK",
+      "testMode": true,
+      "userId": "sample-user-1"
+    }
+  }
+}

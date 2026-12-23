@@ -2,8 +2,8 @@
 
 > **Metadata**
 >
-> - last-updated-by: v4.1.0 (template)
-> - last-verified-against-code: (set on first run)
+> - last-updated-by: cloud-session (corrective directive)
+> - last-verified-against-code: 2026-12-23
 > - staleness-policy: re-verify when scripts, runtime versions, or CI steps change
 
 > **Overview:** Project facts for checking work. Agents read this file first (see `protocols/environment-readiness.md`). Fill what you know. An agent fills the rest by detection and writes it back here. Keep each cell short.
@@ -14,10 +14,10 @@
 
 | Item | Value |
 | ---- | ----- |
-| Stack | (for example: Node 20, Angular 18) |
-| Package manager | (auto-detect if empty) |
-| Runtime version | (read from `.nvmrc`, `engines`, or `.tool-versions`) |
-| Restore command (from lockfile) | (auto-detect if empty) |
+| Stack | Node 24.24.0, TypeScript 5.9.3, Turbo 2.11.17, Python 3.14.4 |
+| Package manager | npm 11.21.3 |
+| Runtime version | Node >=20, npm >=10, Python >=3.11 |
+| Restore command (from lockfile) | `npm ci`; Python test tools: `python3 -m pip install pytest ruff` |
 | Secrets or variables the tests need | none |
 | Services the integration tests need | none |
 
@@ -25,17 +25,26 @@
 
 | Gate | Command | Required for tiers | Typical time | Notes |
 | ---- | ------- | ------------------ | ------------ | ----- |
-| lint | | 1, 2, 3 | | |
-| typecheck | | 2, 3 | | |
-| build | | 2, 3 | | |
-| unit tests | | 2, 3 | | How to run only changed tests, if the tool can |
-| integration tests | | 3 | | Needs: |
-| end-to-end tests | | 3 | | Run only if it works headless |
+| lint | `npm run lint` | 1, 2, 3 | 3 s | Runs ESLint, Ruff, writing check, and client secret check. |
+| typecheck | `npm run typecheck` | 2, 3 | 2 s | Runs `tsc --noEmit` in all packages. |
+| build | `npm run build` | 2, 3 | 2 s | Runs `tsc` in all packages. |
+| unit tests | `npm run test` | 2, 3 | 3 s | Runs Vitest in all packages and pytest for Python. |
+| contract tests | `npm run test:contract` | 2, 3 | 1 s | Runs provider and storage contract suites. |
+| format check | `npm run format:check && npm run format:python` | 1, 2, 3 | 2 s | Prettier and Ruff format checks. |
+| workflow lint | `npm run lint:workflows` | 2, 3 | 1 s | Downloads actionlint to `/tmp/opencode/bin` if missing. Lints `ci/` and `.github/workflows/`. |
+| secret scan | `gitleaks git --redact --no-banner` | 2, 3 | 1 s | Gitleaks must be on PATH. CI installs v8.24.3. |
+| worktree secret scan | `gitleaks detect --source . --no-git --redact` | 1, 2, 3 | 1 s | Same gitleaks binary. |
+| release dry run | `npm run release:dry` | 3 | 3 s | Runs Changesets status and `npm pack --dry-run`. No publish. |
 
 ## Headless notes
 
-- (Anything a session on a clean machine must know: extra setup, known slow steps, flaky tests.)
+- `npm ci` runs the `prepare` script. It skips git hook setup when `CI=true`.
+- The pre-commit hook requires `gitleaks` on PATH. It sets `core.hooksPath` to `.githooks`.
+- `scripts/actionlint.sh` downloads actionlint to `/tmp/opencode/bin` when no binary is found.
+- Gitleaks is not in the base image. Download it to `/tmp/opencode/bin` or use the CI job.
+- Python benchmark extras are `duckdb`, `polars`, and `pandas`. They are not needed for unit tests.
+- The data-kit benchmark script is `modules/data-kit/benchmarks/engine_benchmark.py`.
 
 ## Last verified
 
-- (date, session, what was run, result)
+- 2026-12-23, cloud-session corrective directive: `npm ci`, build, typecheck, lint, format checks, tests, contract tests, workflow lint, gitleaks history and worktree scan, and release dry run all passed.

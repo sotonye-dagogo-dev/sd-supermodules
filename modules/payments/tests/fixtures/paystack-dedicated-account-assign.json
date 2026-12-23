@@ -1,0 +1,9 @@
+{
+  "event": "dedicatedaccount.assign.success",
+  "data": {
+    "id": 100003,
+    "account_reference": "SAMPLE_ACCOUNT_REF_001",
+    "currency": "NGN",
+    "status": "success"
+  }
+}
