@@ -1,8 +1,8 @@
 # Lessons Learned
 
 > **Metadata**
-> - last-updated-by: cloud-session (corrective directive)
-> - last-verified-against-code: 2026-12-23
+> - last-updated-by: cloud-session (sync-context and update-ai-system)
+> - last-verified-against-code: 2026-12-25
 > - staleness-policy: each entry has its own staleness - check supersedes links
 
 > **Overview:** Practical knowledge accumulated during development - things that worked well, things that didn't, and patterns worth repeating. Different from `repair-system.md` (tracks errors); this file tracks development process insights and architectural wisdom. Uses supersedes/superseded-by links for evolving practices.
@@ -55,6 +55,20 @@ Stage workflow templates under `ci/` and document the owner copy step. Run actio
 
 **Apply When:**
 A task in this runner needs workflow changes under `.github/workflows/`.
+
+**Supersedes:** None
+**Superseded by:** None
+
+## [Writing checker scans removed ci folder]
+
+**Context:**
+The owner copied workflows to `.github/workflows/` and removed the `ci/` staging folder. `scripts/check-writing.mjs` still calls `readdirSync(join(root, "ci"))` and fails with ENOENT. This blocks `npm run lint`.
+
+**What We Learned:**
+A checker must skip missing optional folders. `scripts/actionlint.sh` already checks if `ci/` exists. `scripts/check-writing.mjs` must do the same.
+
+**Apply When:**
+A workflow staging folder is removed or a checker scans optional paths.
 
 **Supersedes:** None
 **Superseded by:** None

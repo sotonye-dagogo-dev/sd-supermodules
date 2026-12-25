@@ -2,7 +2,7 @@
 
 > **Metadata**
 >
-> - last-updated-by: v4.2.0 (design sources)
+> - last-updated-by: v4.2.1 (runner browser awareness)
 > - last-verified-against-code: (set on first run)
 > - staleness-policy: append-only; re-verify a row only when the resource is adopted or referenced
 
@@ -16,6 +16,7 @@ Columns: `Resource | Source link | Category | What it does (1 line) | Verdict (a
 
 | Resource | Source link | Category | What it does | Verdict | Why | Action taken |
 |---|---|---|---|---|---|---|
+| Playwright MCP (`microsoft/playwright-mcp`) | https://github.com/microsoft/playwright-mcp | MCP - browser | Runs browser navigation and UI checks in a headless runner session | adopt (runner-started) | Gives the UI quality gate a live browser without installing it in projects | Runner-started by CI setup, not project-installed |
 | marketingskills (`coreyhaines31`) | https://github.com/coreyhaines31/marketingskills | Repo - Agent Skills reference | Marketing-domain agent skills using the Agent Skills spec (`SKILL.md` + `references/` + `evals/`) | adopt (structure only) | Structure is domain-agnostic and well-shaped; domain content is not ours | Basis for the whole `skills/` subsystem and this registry's shape |
 | pdf-inspector (`firecrawl`) | https://github.com/firecrawl/pdf-inspector | Repo - library | Classifies PDFs (text / scanned / mixed), extracts position-aware text, converts to Markdown | adopt (approach) | Adopt the classify-then-extract approach, not necessarily the Rust crate | Backs PDF handling in the design-asset viewer and the `pdf-html-asset-inspection` skill |
 | ai-agents-for-beginners (`microsoft`) | https://github.com/microsoft/ai-agents-for-beginners | Repo - course | 18-module curriculum: tool use, agentic patterns, agentic RAG, planning, multi-agent, memory, browser-use, securing agents | reference-only | Learning reference, not a drop-in artifact; no content copied | Informed browsing capability, closing-turn reporting, and compliance awareness conceptually |

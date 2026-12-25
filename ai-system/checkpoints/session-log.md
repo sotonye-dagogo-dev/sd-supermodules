@@ -154,3 +154,109 @@ Upstream ai-system 4.2.1 is not published. `.github/workflows/` needs owner copy
 - Stopped: no hard stop hit. Upstream version gap and workflow path rule handled with safe defaults and flags.
 - Remaining work: owner copy of workflows, owner answers in `analysis/open-questions.md`, and Phase 2 module builds.
 - Decisions to review: local 4.2.1 metadata bump, `@sd-supermodules` package names, workflow template location, and Monnify or Moniepoint provider name.
+
+---
+
+## Session 7 - 2026-12-25
+
+### pull-template-update.md
+
+**Completed:**
+Compared local `ai-system` `4.2.1` against upstream `Sotonye0808/ai-system-template` `4.2.1`. Upstream now has the real `4.2.1` patch: runner browser awareness. Applied the pre-approved proposal to framework files only.
+
+**Proposal Classification:**
+- `merge-clean`: `ai-system/protocols/ui-quality-gate.md` (metadata and live-mode browser check), `ai-system/tools/registry.md` (metadata and Playwright MCP row), `CHANGELOG.md` `4.2.1` section.
+- Already equal: `VERSION` and `installed-ai-system-version` in `ai-context.md` (`4.2.1`).
+- `preserve-local`: `ai-context.md`, project docs, `planning/`, `memory/`, `checkpoints/`, `testing/`, `summaries/`, `index/`, `repair-system.md`, `project-context.md`, `design-system.md`, `system-architecture.md`, `migrations/`, and project-only planning files.
+- No template file was silently overwritten. No new upstream template folder was missing.
+
+**Chain Ledger:**
+- chain: pull-template-update.md -> None | ran
+
+### plan-feature.md
+
+**Completed:**
+Planned `ai-system/planning/sd-supermodules Directive Set Fixes and Build Slice 1.md` without code changes. Created `ai-system/planning/directive-set-slice-1-plan.md` with impact analysis, selected modules, architecture doc updates, UI gate mode, risks, QA plan, and dependency order. Appended sized tasks 0.1 to 0.D, A1 to A.D, B1 to B.D, and C1 to C.D to `ai-system/planning/task-queue.md`. Updated the `last-synced` marker to 2026-12-25.
+
+**Tasks Added and Why:**
+- Directive 0 tasks 0.1 to 0.8 and 0.D: fix framework version, default theme, token aliases and discovery, both Tailwind outputs, provider name docs, ads reference base, Transact Store skip, open question cleanup, and QA.
+- Directive A tasks A1 to A12 and A.D: payments v1 money, providers, webhooks, ledger, wallets, holds, bank transfer, reconciliation, checkout, storage, config, adapters, UI, parity, and QA.
+- Directive B tasks B1 to B12 and B.D: ads v1 slot contract, fill engine, providers, renderers, consent, tracking, controls, API and CDN, storage, admin, readiness, pilot guide, and QA.
+- Directive C tasks C1 to C11 and C.D: data-kit v1 engine boundary, loaders, profiler, pipeline, charts, commentary, no-network test, exports, CLI, HTTP API, TypeScript client, docs, and QA.
+- Task 0.1 is marked complete after the template update closed the framework version question.
+
+**UI Gate Mode:**
+Static. `detect_environment` reports no browser in this runner.
+
+**Assumptions Made:**
+- Upstream `4.2.1` is the real framework source.
+- Directive 0 runs first, then A, B, and C run in parallel.
+- The module default theme is a fallback. Host tokens win.
+
+**Chain Ledger:**
+- chain: plan-feature.md -> checkpoints/session-log.md | ran
+
+### sync-context.md
+
+**Completed:**
+Refreshed `index/state.md`, `index/repo-map.md`, and `index/file-summaries.md` for the current commit, the new plan file, the removed `ci/` folder, and `.github/workflows/`. Updated `system-architecture.md` CI flow, `testing/qa-profile.md`, `testing/test-results.md`, `analysis/open-questions.md`, `modules/payments/PRD.md` item reference, and `docs/status.md`. Verified task-queue mutation has trace in this session log and checkpoint.
+
+**Flags:**
+- `scripts/check-writing.mjs` fails when `ci/` is absent. This blocks `npm run lint`. The doc sync records the issue and does not edit code.
+- `.github/workflows/` now holds the owner-copied workflows. Old `ci/` references are removed from active docs.
+
+**QA Gates:**
+- Install: passed (`npm ci`, no tracked change).
+- Build: passed (4 packages).
+- Typecheck: passed (4 packages).
+- Unit tests: passed (41 TypeScript, 4 Python after installing pytest).
+- Contract tests: passed (3).
+- Format check: passed (Prettier and Ruff).
+- Ruff lint: passed.
+- Writing check: passed when run with a temporary empty `ci/` folder.
+- Lint: blocked. `npm run lint` runs ESLint and Ruff then fails in `scripts/check-writing.mjs` on missing `ci/` (ENOENT).
+- Workflow lint: passed.
+- Secret scans: passed (worktree and git history, gitleaks 8.24.3).
+- Release dry run: passed.
+- UI quality gate: not-applicable (docs only, no UI files).
+
+**Chain Ledger:**
+- chain: sync-context.md -> checkpoints/in-progress.md | ran
+
+### update-ai-system.md
+
+**Completed:**
+Deep sync of all `ai-system/` docs against repo state. Regenerated all four index files. Updated `system-architecture.md`, task queue planning trace, `summaries/dev-history.md`, `memory/lessons-learned.md`, freshness headers, QA profile, test results, and status docs.
+
+**Architecture Drift:**
+- `scripts/check-writing.mjs` still scans removed `ci/` folder. Flagged for owner review. No code changed.
+
+**Repair Seeds:**
+None proposed. `repair-system.md` has no new resolved fix entries in this session.
+
+**Chain Ledger:**
+- chain: update-ai-system.md -> None | ran
+
+### cloud-session.md Handoff
+
+**Attempted:**
+Template update, directive set planning, mandatory sync-context, and update-ai-system.
+
+**Completed:**
+Applied real upstream `4.2.1` patch. Created directive set slice 1 plan. Updated task queue with sized tasks. Refreshed indexes, QA profile, test results, status, open questions, dev history, and lessons.
+
+**Stopped:**
+No hard stop condition hit. The only failed gate is `npm run lint` because `scripts/check-writing.mjs` expects removed `ci/`. Fix is outside this planning and template-update scope.
+
+**Remaining Work:**
+Run Directive 0 fixes, then start Directives A, B, and C after Directive 0 merges. Patch `scripts/check-writing.mjs` path guard. Answer owner open questions.
+
+**Decisions to Review:**
+- Applied upstream `4.2.1` content as the real version source.
+- Updated open questions item numbering for the resolved framework item.
+- Left `scripts/check-writing.mjs` unchanged and flagged the lint blocker.
+- Static UI gate mode because no browser is available.
+
+**Chain Ledger:**
+- chain: cloud-session.md -> sync-context.md | ran
+- chain: cloud-session.md -> update-ai-system.md | ran
