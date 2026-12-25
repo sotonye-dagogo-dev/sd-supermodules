@@ -1,7 +1,7 @@
 # UI Quality Gate Protocol
 
 > **Metadata**
-> - last-updated-by: v4.2.0 (design integration)
+> - last-updated-by: v4.2.1 (runner browser awareness)
 > - last-verified-against-code: (set on first run)
 > - staleness-policy: re-verify when the UI tooling or the design pack changes
 
@@ -23,7 +23,7 @@ The gate runs when the change set includes at least one UI file:
 
 | Mode | When | What runs |
 |------|------|-----------|
-| **live** | A browser tool is registered in `tools/registry.md` and reachable in this session | Rendered checks: real contrast sampling, scroll width at breakpoints, fold position, focus order in the running page |
+| **live** | A browser tool is registered in `tools/registry.md` and reachable in this session, or `detect_environment` reports `browser.available: true` | Rendered checks: real contrast sampling, scroll width at breakpoints, fold position, focus order in the running page |
 | **static** | No browser tool exists, or the live check cannot run | Source-based checks: contrast math from declared colors, token use, focus order in markup, reduced-motion presence, responsive rules |
 
 Rules that hold in both modes:

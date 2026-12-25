@@ -1,9 +1,9 @@
 # Development Task Queue
 
 > **Metadata**
-> - last-updated-by: cloud-session (corrective directive)
-> - last-verified-against-code: 2026-12-23
-> - last-synced: 2026-12-23
+> - last-updated-by: cloud-session (plan-feature for directive set)
+> - last-verified-against-code: 2026-12-25
+> - last-synced: 2026-12-25
 > - staleness-policy: re-verify before each session
 
 > **Overview:** Sprint-level task queue.
@@ -28,9 +28,74 @@
 
 ---
 
+## Directive Set Slice 1 Tasks
+
+Plan details, file lists, risks, and QA plan: `ai-system/planning/directive-set-slice-1-plan.md`.
+Run Directive 0 first. Start A, B, and C after Directive 0 merges.
+
+| Id | Size | Task | Depends on | Status |
+| --- | --- | --- | --- | --- |
+| 0.1 | [XS] | Confirm framework `4.2.1` content and record result | none | [x] |
+| 0.2 | [L] | Build default theme with light and dark modes and contrast notes | 0.1 | [ ] |
+| 0.3 | [L] | Add host token aliases, runtime discovery, and alias warning | 0.2 | [ ] |
+| 0.4 | [M] | Add Tailwind v4 `@theme` output, keep v3 preset, add tests and adoption guide | 0.2 | [ ] |
+| 0.5 | [S] | Rename payments provider docs to adapter id `monnify` with label `Moniepoint (Monnify)` | 0.1 | [ ] |
+| 0.6 | [S] | Update ads PRD reference base for myharvesthub, Along, and Transact Store | 0.1 | [ ] |
+| 0.7 | [S] | Mark Transact Store analysis skipped and update adoption order in three PRDs | 0.1 | [ ] |
+| 0.8 | [S] | Clean up open questions to the directive list | 0.5, 0.6, 0.7 | [ ] |
+| 0.D | [S] | Run Directive 0 QA and update status | 0.2 to 0.8 | [ ] |
+| A1 | [M] | Payments money module in integer minor units | 0 | [ ] |
+| A2a | [M] | Paystack provider adapter and contract tests | A1 | [ ] |
+| A2b | [M] | Monnify test-mode provider adapter and contract tests | A1 | [ ] |
+| A3 | [L] | Webhook pipeline, retry, replay guard, and fixtures | A1, A2a, A2b | [ ] |
+| A4a | [L] | Ledger service, chart of accounts, and wallet operations | A1 | [ ] |
+| A4b | [L] | Holds, escrow, fee rules, and overdraft control | A4a | [ ] |
+| A4c | [M] | Ledger invariant test suite | A4a, A4b | [ ] |
+| A5 | [M] | Bank transfer fallback state machine | A4a | [ ] |
+| A6 | [M] | Reconciliation job and mismatch report | A4a, A4c | [ ] |
+| A7 | [M] | Checkout service entry point | A2a, A2b, A3, A4b, A5, A9 | [ ] |
+| A8 | [L] | Payments storage repositories and reference SQL and Prisma migrations | A4a, A5 | [ ] |
+| A9 | [M] | Payments config section in shared schema | A1, A4b | [ ] |
+| A10 | [M] | Payments HTTP handler set and Next.js adapter | A3, A7, A8, A9 | [ ] |
+| A11a | [S] | Checkout and wallet UI spec | A7, A9 | [ ] |
+| A11b | [L] | Checkout and wallet React components using shared tokens | A1 to A10, A11a | [ ] |
+| A12 | [M] | Payments parity test list and PRD disagreement log | A7, A10, A11b | [ ] |
+| A.D | [S] | Run Directive A QA and update status | A1 to A12 | [ ] |
+| B1 | [S] | Ads slot contract JSON Schema | 0 | [ ] |
+| B2 | [M] | Ads fill engine with waterfall order and timeouts | B1 | [ ] |
+| B3a | [M] | House ads provider and contract tests | B1 | [ ] |
+| B3b | [M] | AdSense and Ad Manager providers with consent gate | B1, B5 | [ ] |
+| B3c | [S] | Fake ads provider for tests | B1 | [ ] |
+| B4 | [L] | Native React renderers for five placement types | B1, B3a | [ ] |
+| B5 | [M] | Consent gate, Along cookie adapter, and GDPR and NDPR notes | B1 | [ ] |
+| B6 | [M] | Impression and click tracking with dedupe and batching | B1, B2 | [ ] |
+| B7 | [M] | Frequency caps, targeting, and ad-block fallback | B2, B6 | [ ] |
+| B8 | [L] | Ads HTTP API, CDN script, and Next.js adapter | B2, B6, B7 | [ ] |
+| B9 | [M] | Ads storage repositories and reference migrations | B1, B6, B7 | [ ] |
+| B10 | [L] | Ads basic admin pages with host role guard | B8, B9 | [ ] |
+| B11 | [S] | Ads revenue readiness doc | B1 | [ ] |
+| B12 | [S] | Along pilot guide | B8 | [ ] |
+| B.D | [S] | Run Directive B QA and update status | B1 to B12 | [ ] |
+| C1 | [M] | Data-kit engine boundary and benchmark rerun if engine changes | 0 | [ ] |
+| C2 | [L] | Data-kit loaders with streaming, encoding, and size limits | C1 | [ ] |
+| C3 | [M] | Data-kit profiler and typed JSON report | C1 | [ ] |
+| C4 | [L] | Data-kit cleaning and transform pipeline with dry run | C1 | [ ] |
+| C5 | [M] | Data-kit chart specs and auto-suggest | C3 | [ ] |
+| C6 | [L] | Rule-based commentary engine with data templates | C3, C4 | [ ] |
+| C6t | [S] | Data-kit no-network and no-AI proof test | C6 | [ ] |
+| C7 | [M] | Data-kit CSV, Excel, and HTML report exports | C3, C4, C5, C6 | [ ] |
+| C8 | [M] | Data-kit CLI commands `profile`, `clean`, `report`, `suggest-charts` | C1 to C7 | [ ] |
+| C9 | [L] | Data-kit HTTP API with OpenAPI, upload limits, and row scope hook | C1 to C7 | [ ] |
+| C10 | [M] | Generated TypeScript client with mock server tests | C9 | [ ] |
+| C11 | [M] | Data-kit docs and three sample datasets | C8, C9, C10 | [ ] |
+| C.D | [S] | Run Directive C QA and update status | C1 to C11 | [ ] |
+
+---
+
 ## Completed This Sprint
 
 | Task | Completed |
 |------|-----------|
 | Bootstrap project and create module PRDs | 2026-12-21 |
 | Corrective directive Tasks 0 to 6 and `docs/status.md` | 2026-12-23 |
+| Template update to real upstream `4.2.1` and directive set slice 1 plan | 2026-12-25 |

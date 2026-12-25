@@ -2,8 +2,8 @@
 
 > **Metadata**
 >
-> - last-updated-by: cloud-session (corrective directive)
-> - last-verified-against-code: 2026-12-23
+> - last-updated-by: cloud-session (sync-context and update-ai-system)
+> - last-verified-against-code: 2026-12-25
 > - staleness-policy: historical entries do not go stale
 
 > **Overview:** Chronological log of completed development work. Each sprint ends with a summary entry. Agents add entries after completing tasks. Useful for understanding what has been built, when decisions were made, and what patterns have emerged.
@@ -80,3 +80,26 @@ Completed the corrective directive for hygiene, tooling, shared base, evidence-b
 
 **Next Sprint Focus:**
 Owner copy of CI workflows, Transact Store access, and Phase 2 module builds.
+
+---
+
+## [2026-12-25] - Template Update and Directive Set Plan
+
+**Summary:**
+Applied the real upstream `ai-system` `4.2.1` patch and prepared the plan for the directive set fixes and slice 1 builds. Verified all local gates that can run in the headless runner.
+
+**Completed:**
+
+- Applied upstream `4.2.1` changes to `ai-system/protocols/ui-quality-gate.md`, `ai-system/tools/registry.md`, and the `CHANGELOG.md` entry.
+- Wrote the planning artifact `ai-system/planning/directive-set-slice-1-plan.md`.
+- Appended sized tasks for Directive 0, A, B, and C to `ai-system/planning/task-queue.md`.
+- Refreshed the index files, QA profile, test results, and status docs for the removed `ci/` folder and the new plan.
+
+**Key Changes:**
+
+- Frameworks docs now match real upstream `4.2.1` content.
+- Directive 0 runs first, then payments, ads, and data-kit v1 builds run in parallel.
+- `scripts/check-writing.mjs` fails when `ci/` is absent. The fix is open for owner review.
+
+**Next Sprint Focus:**
+Run Directive 0 fixes, then start Directives A, B, and C.

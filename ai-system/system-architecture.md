@@ -1,8 +1,8 @@
 # System Architecture
 
 > **Metadata**
-> - last-updated-by: cloud-session (corrective directive)
-> - last-verified-against-code: 2026-12-23
+> - last-updated-by: cloud-session (sync-context and update-ai-system)
+> - last-verified-against-code: 2026-12-25
 > - staleness-policy: re-verify before trusting if any architecture-affecting commits have been made since last-verified-against-code
 
 > **Overview:** How the system is structured - layers, modules, data flow, and configuration. Agents designing or changing structure must read this first.
@@ -48,7 +48,7 @@ Host project supplies server settings through the branded server config object. 
 
 ### CI and Release Flow
 
-GitHub workflow templates are staged under `ci/ci.yml` and `ci/release.yml`. The owner copies them to `.github/workflows/` because agent runners do not commit that path. CI runs Node and Python jobs, contract tests, secret scan, workflow lint, and the writing check. Release runs Changesets in dry-run mode until the owner enables publish.
+The owner copied the CI and release workflow templates from the old `ci/` folder into `.github/workflows/` and removed `ci/`. CI runs Node and Python jobs, contract tests, secret scan, workflow lint, and the writing check. Release runs Changesets in dry-run mode until the owner enables publish. `scripts/check-writing.mjs` still expects `ci/` and fails when the folder is absent.
 
 ---
 

@@ -1,8 +1,8 @@
 # Test Results
 
 > **Metadata**
-> - last-updated-by: cloud-session (corrective directive)
-> - last-verified-against-code: 2026-12-23
+> - last-updated-by: cloud-session (template update and directive plan)
+> - last-verified-against-code: 2026-12-25
 > - staleness-policy: overwritten on every test run - always current
 
 > **Overview:** Latest test run results. Updated by agents after running tests. Gives a quick snapshot of current project health.
@@ -11,8 +11,8 @@
 
 ## Last Run
 
-**Date:** 2026-12-23
-**Run by:** cloud-session (corrective directive)
+**Date:** 2026-12-25
+**Run by:** cloud-session (template update and directive plan)
 
 **Results:**
 
@@ -24,16 +24,15 @@
 | Workflow lint | 1 | 0 | 0 |
 | Secret scan history | 1 | 0 | 0 |
 | Secret scan worktree | 1 | 0 | 0 |
-| Engine benchmark | 9 | 0 | 0 |
+| Release dry run | 1 | 0 | 0 |
+| Writing check | 1 | 0 | 0 |
 
 Notes:
-- TypeScript unit counts: shared 27, ads 3, payments 9, data-kit-client 2.
-- Contract tests are also inside the shared 27 count and ran again through `test:contract`.
-- Engine benchmark rows: 3 sizes times 3 engines.
-- `npm ci`, build, typecheck, lint, format checks, writing check, client secret check, and release dry run passed.
-- Build, lint, test, and contract tasks ran real work in all four TypeScript packages. Python lint and tests ran in `modules/data-kit/core-py`.
+- `npm ci`, build, typecheck, format checks, TypeScript tests, contract tests, Ruff lint, Ruff format check, pytest, workflow lint, gitleaks history and worktree scans, and release dry run passed.
+- The writing check passed when run with a temporary empty `ci/` folder. `npm run lint` fails in `scripts/check-writing.mjs` because the repo no longer has a `ci/` folder.
+- `npm run test` exits non-zero because `npm run test:python` first failed before pytest was installed. pytest passed after install.
 
-**Overall Status:** Passing
+**Overall Status:** Passing with one known lint script path issue.
 
 ---
 
@@ -41,7 +40,7 @@ Notes:
 
 | Test | Error | Status | Assigned To |
 | --- | --- | --- | --- |
-| None | None | - | - |
+| `npm run lint` writing check | `ENOENT` for missing `ci/` folder in `scripts/check-writing.mjs` | Open | ai-system |
 
 ---
 
@@ -50,3 +49,4 @@ Notes:
 | Date | Passed | Failed | Notes |
 | --- | ---: | ---: | --- |
 | 2026-12-23 | 60 | 0 | Corrective directive full QA run. |
+| 2026-12-25 | 53 | 1 | Template update and directive plan. Writing checker fails on removed `ci/` path. |

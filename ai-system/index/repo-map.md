@@ -1,8 +1,8 @@
 # Repository Map
 
 > **Metadata**
-> - last-updated-by: cloud-session (corrective directive)
-> - last-verified-against-code: 2026-12-23
+> - last-updated-by: cloud-session (sync-context and update-ai-system)
+> - last-verified-against-code: 2026-12-25
 > - staleness-policy: auto-regenerable
 
 > **Overview:** One line per directory and key file.
@@ -13,7 +13,7 @@
 | --- | --- | --- |
 | `ai-context.md` | 30-second project orientation | `ai-system` |
 | `analysis/` | Evidence-based host repo analysis and open questions | `ai-system` |
-| `ci/` | CI and release workflow templates for owner copy into `.github/workflows/` | `ai-system` |
+| `.github/workflows/` | CI, release, and agent runner workflows copied by the owner | `ai-system` |
 | `docs/adoption.md` | Host install, config, migrations, and Renovate example | `shared` |
 | `docs/status.md` | Current done, open, owner needs, and QA status | `ai-system` |
 | `modules/ads/` | Ads package, PRD, tests, and README | `ads` |
@@ -25,5 +25,6 @@
 | `ai-system/testing/qa-profile.md` | Environment and gate facts | `ai-system` |
 | `ai-system/testing/test-results.md` | Latest test run snapshot | `ai-system` |
 | `ai-system/index/state.md` | Current project state | `ai-system` |
+| `ai-system/planning/directive-set-slice-1-plan.md` | Plan for the directive set fixes and slice 1 builds | `ai-system` |
 | `ai-system/system-architecture.md` | System architecture and layers | `ai-system` |
 | `ai-system/project-context.md` | Project goals and constraints | `ai-system` |

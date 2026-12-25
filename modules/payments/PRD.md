@@ -303,7 +303,7 @@ Parity test list:
 - Moniepoint live access needs owner confirmation. See `analysis/open-questions.md` item 5.
 - The provider name differs between the owner statement and Crellab code. See `analysis/open-questions.md` item 5.
 - Real sanitized webhook payload shapes need owner confirmation. Add a new sample if code shapes differ.
-- myharvesthub repo mapping needs owner confirmation. See `analysis/open-questions.md` item 10.
+- myharvesthub repo mapping needs owner confirmation. See `analysis/open-questions.md` item 9.
 - Design system source is unknown. See `analysis/open-questions.md` item 1.
 - Package scope and name need owner approval. See `analysis/open-questions.md` item 3.
 - Copyright holder needs owner confirmation. See `analysis/open-questions.md` item 2.

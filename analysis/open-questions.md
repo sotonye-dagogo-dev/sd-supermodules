@@ -1,6 +1,6 @@
 # Open Questions and Flags
 
-Last updated: 2026-12-23.
+Last updated: 2026-12-25.
 
 ## Resolved
 
@@ -8,6 +8,8 @@ Last updated: 2026-12-23.
    Resolution: keys enter through one server-side config object. They never enter client code. See `modules/shared/src/secrets/server-config.ts`.
 2. **Database schema ownership.** How do hosts run module migrations?
    Resolution: the module owns no database. It ships reference SQL and Prisma migrations. The host runs them. See `modules/shared/migrations/`.
+3. **Framework update 4.2.1.** Is there a real upstream `4.2.1` release?
+   Resolution: Upstream published `4.2.1` with runner browser awareness. Applied on 2026-12-25 with `pull-template-update.md`. See `CHANGELOG.md`.
 
 ## Open for the owner
 
@@ -23,10 +25,8 @@ Last updated: 2026-12-23.
 6. **AdSense approval and policy pages.** Which host projects have AdSense approval, and which privacy and consent pages exist?
 7. **Analysis repository access.** Which analysis repos could not be read, and what access do you need?
    `Transact Store` was not found in the public accounts. See `analysis/Transact-Store.md`.
-8. **Framework update 4.2.1.** Upstream `ai-system-template` main still reports 4.2.0.
-   The repo metadata now reports 4.2.1 as a local corrective update. Please confirm the 4.2.1 source.
-9. **CI workflow copy.** Agent runners do not commit `.github/workflows/`.
-   Workflow definitions are staged under `ci/`. Copy them to `.github/workflows/` and confirm the branch protection rules.
-10. **myharvesthub repo mapping.** Is `sotonye-dagogo-dev/harvesthub-reboot` the canonical myharvesthub repo?
-11. **Sanitized webhook payloads.** Can the owner provide sanitized real webhook payload samples from myharvesthub and Crellab?
+8. **CI workflow copy.** Agent runners do not commit `.github/workflows/`.
+   The owner copied the workflow files into `.github/workflows/` and removed `ci/`. `scripts/check-writing.mjs` still expects `ci/` and needs a path guard.
+9. **myharvesthub repo mapping.** Is `sotonye-dagogo-dev/harvesthub-reboot` the canonical myharvesthub repo?
+10. **Sanitized webhook payloads.** Can the owner provide sanitized real webhook payload samples from myharvesthub and Crellab?
    The repo uses sanitized shapes from inspected code paths. Replace them with real sanitized samples if fields differ.

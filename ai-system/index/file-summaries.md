@@ -1,13 +1,23 @@
 # File Summaries (Index-First Lookup)
 
 > **Metadata**
-> - last-updated-by: cloud-session (corrective directive)
-> - last-verified-against-code: 2026-12-23
+> - last-updated-by: cloud-session (sync-context and update-ai-system)
+> - last-verified-against-code: 2026-12-25
 > - staleness-policy: auto-regenerable
 
 > **Overview:** 1-3 lines per source file.
 
 ---
+
+### modules/shared/src/adapters/node.ts
+- **Purpose:** Node adapter that passes the provider and storage contract suites.
+- **Exports:** `createNodeAdapter`.
+- **Last-changed:** 2026-12-23
+
+### modules/shared/src/config/schema.ts
+- **Purpose:** JSON Schema definitions for shared config, server config, and provider server settings.
+- **Exports:** `sharedConfigSchema`, `serverConfigSchema`, `SharedConfig`, `ServerConfig`.
+- **Last-changed:** 2026-12-23
 
 ### modules/shared/src/config/loader.ts
 - **Purpose:** JSON Schema config loader with path errors, defaults, server config branding, and public config stripping.
@@ -94,6 +104,16 @@
 - **Exports:** n/a (test file)
 - **Last-changed:** 2026-12-23
 
+### modules/payments/tests/fixtures/
+- **Purpose:** Sanitized Paystack and Monnify webhook payload fixtures for replay tests.
+- **Exports:** n/a (JSON fixtures)
+- **Last-changed:** 2026-12-23
+
+### modules/payments/tests/index.test.ts
+- **Purpose:** Payments skeleton tests for version, custody rule, and event helper.
+- **Exports:** n/a (test file)
+- **Last-changed:** 2026-12-23
+
 ### modules/data-kit/src/index.ts
 - **Purpose:** TypeScript client skeleton for the data kit.
 - **Exports:** `DATA_KIT_CLIENT_VERSION`, `createDataKitClient`.
@@ -174,7 +194,12 @@
 - **Exports:** n/a (status document)
 - **Last-changed:** 2026-12-23
 
-### ci/ci.yml and ci/release.yml
-- **Purpose:** CI and release workflow templates for owner copy into `.github/workflows/`.
-- **Exports:** n/a (workflow templates)
-- **Last-changed:** 2026-12-23
+### .github/workflows/ci.yml and .github/workflows/release.yml
+- **Purpose:** CI and release workflows copied by the owner from the old `ci/` staging folder.
+- **Exports:** n/a (workflow files)
+- **Last-changed:** 2026-12-25
+
+### ai-system/planning/directive-set-slice-1-plan.md
+- **Purpose:** Planning output for the directive set fixes and slice 1 builds.
+- **Exports:** n/a (planning document)
+- **Last-changed:** 2026-12-25
