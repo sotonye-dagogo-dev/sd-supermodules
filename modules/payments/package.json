@@ -10,10 +10,16 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
-    }
+    },
+    "./ui": {
+      "types": "./dist/ui/index.d.ts",
+      "import": "./dist/ui/index.js"
+    },
+    "./styles/payments.css": "./styles/payments.css"
   },
   "files": [
     "dist",
+    "styles",
     "README.md"
   ],
   "scripts": {
@@ -23,6 +29,12 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@sd-supermodules/shared": "0.1.0"
+    "@sd-supermodules/shared": "0.1.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0"
   }
 }

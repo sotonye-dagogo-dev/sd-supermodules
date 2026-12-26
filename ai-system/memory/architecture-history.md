@@ -1,7 +1,7 @@
 # Architecture History
 
 > **Metadata**
-> - last-updated-by: cloud-session (execute-feature A2a and A2b)
+> - last-updated-by: cloud-session (execute-feature A3 to A.D)
 > - last-verified-against-code: 2026-12-26
 > - staleness-policy: historical entries do not go stale - only the current architecture (in system-architecture.md) needs re-verification
 
@@ -48,3 +48,17 @@ Host repos need one provider shape and consistent failure handling. Test mode on
 - Task A3 can build the webhook pipeline on these signature checks and parsers.
 - Task A9 should replace the temporary Monnify metadata fields for secret key and contract code with shared payments config.
 - Provider adapters call money helpers for all unit conversion and never log or return provider credentials.
+
+### 2026-12-26 - Payments v1 core, adapters, UI, and migrations
+
+**State:**
+The payments module now has a provider-neutral v1 core on top of the shared config, ledger, event, provider, and storage contracts. It includes `LedgerService` and wallet operations, holds and escrow, fee and commission rules, a webhook pipeline with replay log and retry backoff, `BankTransferService`, `reconcilePayments`, `CheckoutService`, storage repositories with an in-memory adapter, reference SQL and Prisma migrations, shared `payments` config, framework-neutral HTTP handlers, a Next.js Request and Response adapter, React UI components with token CSS, and parity docs. The provider holds the money and the kit keeps the ledger.
+
+**Rationale:**
+Hosts need one payments core without database, secret, or custody ownership. Idempotency keys and replay guards keep webhook and ledger operations safe under retries. Reference migrations and storage interfaces let hosts use their own database tools. Static UI checks and token-only CSS keep the UI portable while a browser is unavailable.
+
+**Implications:**
+- Payments code depends on the shared ledger and config contracts. Hosts must apply the reference migrations.
+- Monnify stays test mode only. No Angular adapter exists in this slice.
+- React 19 and React DOM 19 are payments workspace dependencies for UI builds and render tests.
+- Live browser UI verification remains open until a browser is available.

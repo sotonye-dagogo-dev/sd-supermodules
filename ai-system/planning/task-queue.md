@@ -1,7 +1,7 @@
 # Development Task Queue
 
 > **Metadata**
-> - last-updated-by: cloud-session (execute-feature A2a and A2b)
+> - last-updated-by: cloud-session (execute-feature A3 to A.D)
 > - last-verified-against-code: 2026-12-26
 > - last-synced: 2026-12-26
 > - staleness-policy: re-verify before each session
@@ -24,14 +24,14 @@
 | [L] | Apply host migrations for payments, wallets, holds, and replay log in host projects | [ ] |
 | [L] | Build ads v1 fill engine, AdSense, Ad Manager, tracking, consent, dashboard, and adapters | [ ] |
 | [L] | Build data-kit v1 CLI, HTTP API, pipeline, exports, and row scoping | [ ] |
-| [L] | Build payments v1 Paystack adapter, bank transfer flow, wallets, reconciliation, and UI | [ ] |
+| [L] | Build payments v1 Paystack adapter, bank transfer flow, wallets, reconciliation, and UI | [x] |
 
 ---
 
 ## Directive Set Slice 1 Tasks
 
 Plan details, file lists, risks, and QA plan: `ai-system/planning/directive-set-slice-1-plan.md`.
-Directive 0 merged. Tasks A1, A2a, and A2b are complete. Next are A3 and A4a.
+Directive 0 merged. Tasks A1 to A.D are complete. Next are Directive B and Directive C tasks.
 
 | Id | Size | Task | Depends on | Status |
 | --- | --- | --- | --- | --- |
@@ -47,20 +47,20 @@ Directive 0 merged. Tasks A1, A2a, and A2b are complete. Next are A3 and A4a.
 | A1 | [M] | Payments money module in integer minor units | 0 | [x] |
 | A2a | [M] | Paystack provider adapter and contract tests | A1 | [x] |
 | A2b | [M] | Monnify test-mode provider adapter and contract tests | A1 | [x] |
-| A3 | [L] | Webhook pipeline, retry, replay guard, and fixtures | A1, A2a, A2b | [ ] |
-| A4a | [L] | Ledger service, chart of accounts, and wallet operations | A1 | [ ] |
-| A4b | [L] | Holds, escrow, fee rules, and overdraft control | A4a | [ ] |
-| A4c | [M] | Ledger invariant test suite | A4a, A4b | [ ] |
-| A5 | [M] | Bank transfer fallback state machine | A4a | [ ] |
-| A6 | [M] | Reconciliation job and mismatch report | A4a, A4c | [ ] |
-| A7 | [M] | Checkout service entry point | A2a, A2b, A3, A4b, A5, A9 | [ ] |
-| A8 | [L] | Payments storage repositories and reference SQL and Prisma migrations | A4a, A5 | [ ] |
-| A9 | [M] | Payments config section in shared schema | A1, A4b | [ ] |
-| A10 | [M] | Payments HTTP handler set and Next.js adapter | A3, A7, A8, A9 | [ ] |
-| A11a | [S] | Checkout and wallet UI spec | A7, A9 | [ ] |
-| A11b | [L] | Checkout and wallet React components using shared tokens | A1 to A10, A11a | [ ] |
-| A12 | [M] | Payments parity test list and PRD disagreement log | A7, A10, A11b | [ ] |
-| A.D | [S] | Run Directive A QA and update status | A1 to A12 | [ ] |
+| A3 | [L] | Webhook pipeline, retry, replay guard, and fixtures | A1, A2a, A2b | [x] |
+| A4a | [L] | Ledger service, chart of accounts, and wallet operations | A1 | [x] |
+| A4b | [L] | Holds, escrow, fee rules, and overdraft control | A4a | [x] |
+| A4c | [M] | Ledger invariant test suite | A4a, A4b | [x] |
+| A5 | [M] | Bank transfer fallback state machine | A4a | [x] |
+| A6 | [M] | Reconciliation job and mismatch report | A4a, A4c | [x] |
+| A7 | [M] | Checkout service entry point | A2a, A2b, A3, A4b, A5, A9 | [x] |
+| A8 | [L] | Payments storage repositories and reference SQL and Prisma migrations | A4a, A5 | [x] |
+| A9 | [M] | Payments config section in shared schema | A1, A4b | [x] |
+| A10 | [M] | Payments HTTP handler set and Next.js adapter | A3, A7, A8, A9 | [x] |
+| A11a | [S] | Checkout and wallet UI spec | A7, A9 | [x] |
+| A11b | [L] | Checkout and wallet React components using shared tokens | A1 to A10, A11a | [x] |
+| A12 | [M] | Payments parity test list and PRD disagreement log | A7, A10, A11b | [x] |
+| A.D | [S] | Run Directive A QA and update status | A1 to A12 | [x] |
 | B1 | [S] | Ads slot contract JSON Schema | 0 | [ ] |
 | B2 | [M] | Ads fill engine with waterfall order and timeouts | B1 | [ ] |
 | B3a | [M] | House ads provider and contract tests | B1 | [ ] |
@@ -101,3 +101,5 @@ Directive 0 merged. Tasks A1, A2a, and A2b are complete. Next are A3 and A4a.
 | Template update to real upstream `4.2.1` and directive set slice 1 plan | 2026-12-25 |
 | Directive 0 fixes, tasks 0.2 to 0.8 and 0.D | 2026-12-26 |
 | Task A1 payments money module | 2026-12-26 |
+| Tasks A2a and A2b payments provider adapters | 2026-12-26 |
+| Tasks A3 to A.D payments v1 core, config, HTTP, UI, parity, and QA | 2026-12-26 |

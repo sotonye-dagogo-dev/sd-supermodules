@@ -1,7 +1,7 @@
 # System Architecture
 
 > **Metadata**
-> - last-updated-by: cloud-session (execute-feature A2a and A2b)
+> - last-updated-by: cloud-session (execute-feature A3 to A.D, sync-context, and update-ai-system)
 > - last-verified-against-code: 2026-12-26
 > - staleness-policy: re-verify before trusting if any architecture-affecting commits have been made since last-verified-against-code
 
@@ -31,7 +31,7 @@ Host Project (Next.js / Angular / Python / etc.)
 |--------|---------------|-----------|--------------|
 | ads | Multi-source ad insertion, house ads, tracking | `modules/ads/PRD.md`, `modules/ads/src/index.ts` | shared |
 | data-kit | Data loading, cleaning, analysis, charting | `modules/data-kit/PRD.md`, `modules/data-kit/src/index.ts`, `modules/data-kit/core-py/` | shared |
-| payments | Provider-neutral payments, Paystack and test-mode Monnify adapters, double-entry ledger, wallets, webhook replay | `modules/payments/PRD.md`, `modules/payments/src/index.ts`, `modules/payments/src/money.ts`, `modules/payments/src/webhook.ts`, `modules/payments/src/providers/` | shared |
+| payments | Provider-neutral payments, Paystack and test-mode Monnify adapters, webhook pipeline, double-entry ledger, wallets, holds, escrow, fees, reconciliation, checkout, HTTP and Next.js adapters, and React UI | `modules/payments/PRD.md`, `modules/payments/src/`, `modules/payments/migrations/`, `modules/payments/docs/` | shared, React for UI |
 | shared | Config, design tokens, event/ledger contracts, provider interface, storage interfaces, secret rules, contract harness | `modules/shared/README.md`, `modules/shared/src/`, `modules/shared/styles/tailwind-v4.css` | none |
 
 ---
@@ -45,6 +45,8 @@ Host application imports a module adapter, passes config and storage, invokes mo
 ### Provider and Storage Flow
 
 Host project supplies server settings through the branded server config object. Modules never store secrets and never hold customer funds. Provider adapters use one interface. The Paystack adapter supports initialize, verify, transfer, and raw-body webhook checks. The Monnify adapter supports initialize, verify, and raw-body webhook checks in test mode only. Storage adapters use repository interfaces. Hosts run the reference migrations. Webhooks pass through signature checks, replay protection, and reconciliation. The payments money module keeps all amounts as integer minor units. It rejects floats, negatives, and unknown currencies. NGN is the default currency.
+
+The payments core also provides `LedgerService` and wallet operations, holds and escrow, configured fee and commission rules, the `BankTransferService` proof state machine, `reconcilePayments`, and `CheckoutService`. Framework-neutral handlers live in `modules/payments/src/http.ts` and the Next.js `Request` and `Response` adapter lives in `modules/payments/src/adapters/next.ts` with no Next.js package import. Checkout and wallet UI components live in `modules/payments/src/ui/` and read shared token CSS from `modules/payments/styles/payments.css`. Reference payments migrations live in `modules/payments/migrations/` for SQL and Prisma, with a Drizzle note in `modules/payments/docs/migrations.md`. No custody moves into the kit.
 
 ### CI and Release Flow
 
@@ -62,7 +64,15 @@ The owner copied the CI and release workflow templates from the old `ci/` folder
 | `tokenAliases` | Map module token names to host CSS variables | shared config | empty |
 | `tokenDiscovery` | Read host CSS variables at runtime and fall back to defaults | shared config | `{ enabled: true }` |
 | `pagination.defaultPageSize` | Default page size | shared config | 25 |
-| `providers` | Server provider settings | server config only | empty |
+| `payments.defaultProvider` | Default payment provider | shared config | `paystack` |
+| `payments.providerModes` | Test or live mode per provider | shared config | test mode for `paystack` and `monnify` |
+| `payments.currencies` | Enabled payment currencies | shared config | `["NGN"]` |
+| `payments.bankTransferFallbackEnabled` | Bank transfer proof fallback switch | shared config | true |
+| `payments.feeRules` | Fixed or basis-point fee rules in integer units | shared config | empty |
+| `payments.commissionBps` | Marketplace commission in basis points | shared config | 0 |
+| `payments.wallet.allowOverdraft` | Allow wallet overdraft up to the configured limit | shared config | false |
+| `payments.wallet.maxOverdraftMinor` | Maximum overdraft in integer minor units | shared config | 0 |
+| `providers` | Server provider settings and secrets | server config only | empty |
 | `features` | Feature switches | shared config | empty |
 
 The shared tokens and config code lives in `modules/shared/src/tokens/tokens.ts`, `modules/shared/src/config/schema.ts`, and `modules/shared/src/config/loader.ts`. The token layer provides light and dark default themes, token resolution with aliases and runtime host discovery, a Tailwind v3 preset, and Tailwind v4 `@theme` CSS output. The default theme notes and contrast results live in `modules/shared/docs/default-theme.md`.

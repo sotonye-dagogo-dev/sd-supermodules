@@ -4,6 +4,8 @@
  * Samples in tests are sanitized.
  */
 
+import { toMinorUnits } from "./money.js";
+
 export interface PaymentWebhookEvent {
   readonly provider: "paystack" | "monnify";
   readonly eventId: string;
@@ -69,6 +71,7 @@ export function parsePaystackWebhook(payload: unknown): PaymentWebhookEvent | nu
   const eventType = requireString(payload, "event", "payload");
   if (
     eventType !== "charge.success" &&
+    eventType !== "charge.failed" &&
     !eventType.startsWith("transfer.") &&
     eventType !== "dedicatedaccount.assign.success"
   ) {
@@ -152,12 +155,20 @@ export function parseMonnifyWebhook(payload: unknown): PaymentWebhookEvent | nul
   }
   const currency =
     typeof data.currency === "string" && /^[A-Z]{3}$/.test(data.currency) ? data.currency : "NGN";
+  let amount: number;
+  try {
+    amount = toMinorUnits(amountMajor, currency);
+  } catch (error) {
+    throw new WebhookPayloadError(
+      error instanceof Error ? error.message : "Monnify amount could not be converted",
+    );
+  }
   return {
     provider: "monnify",
     eventId: String(data.transactionReference),
     eventType,
     reference,
-    amount: Math.round(amountMajor * 100),
+    amount,
     currency,
     status: typeof data.paymentStatus === "string" ? data.paymentStatus : "unknown",
   };

@@ -1,7 +1,7 @@
 # Lessons Learned
 
 > **Metadata**
-> - last-updated-by: cloud-session (execute-feature A2a and A2b)
+> - last-updated-by: cloud-session (execute-feature A3 to A.D)
 > - last-verified-against-code: 2026-12-26
 > - staleness-policy: each entry has its own staleness - check supersedes links
 
@@ -125,6 +125,48 @@ Passing a small fetch function into the adapter keeps tests deterministic and le
 
 **Apply When:**
 Adding payment, ad network, AI, or other external provider adapters and their contract tests.
+
+**Supersedes:** None
+**Superseded by:** None
+
+## [Guard replay and ledger idempotency before posting]
+
+**Context:**
+Tasks A3 to A7 added webhook replay, checkout confirmation, and ledger posting paths. Provider retries and host retries can deliver the same event more than once.
+
+**What We Learned:**
+Check signature and parse before looking up replay state. Use insert-if-absent for the replay key so only one worker can claim an event. Use idempotency keys on ledger and wallet operations too. Status checks alone are not enough under concurrent calls. Reconciliation should report differences and never edit the ledger.
+
+**Apply When:**
+Adding webhook handlers, payment confirmations, ledger posts, withdrawals, escrow operations, or reconciliation jobs.
+
+**Supersedes:** None
+**Superseded by:** None
+
+## [Static UI gate needs source checks and render tests]
+
+**Context:**
+Task A11b added React checkout and wallet components in a runner with no browser. The UI quality gate requires evidence for contrast, token use, focus, reduced motion, and responsive rules.
+
+**What We Learned:**
+Use server render tests for every UI state and static source checks for raw colors, fixed widths, positive tabindex, focus-visible rules, reduced-motion blocks, and mobile single-column rules. Keep contrast math on the shared token tests. State clearly that static mode does not prove pixel behavior and leave the live browser pass open.
+
+**Apply When:**
+Adding React, HTML, or CSS components when no browser tool is available.
+
+**Supersedes:** None
+**Superseded by:** None
+
+## [Check workspace dependency needs before adding React]
+
+**Context:**
+The payments UI needs React to compile TSX and run server render tests. The payments workspace did not list React, React DOM, or their types before task A11b.
+
+**What We Learned:**
+Check whether the workspace already provides peer packages before editing a manifest or lockfile. If a new dependency is needed, add it to the owning package, update the lockfile with npm, restore from the lockfile, and record the change for review. Do not hide a dependency addition inside a docs or UI commit.
+
+**Apply When:**
+A module adds framework components or tests that import a package not listed in its manifest.
 
 **Supersedes:** None
 **Superseded by:** None

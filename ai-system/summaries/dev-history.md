@@ -2,7 +2,7 @@
 
 > **Metadata**
 >
-> - last-updated-by: cloud-session (execute-feature A2a and A2b)
+> - last-updated-by: cloud-session (execute-feature A3 to A.D)
 > - last-verified-against-code: 2026-12-26
 > - staleness-policy: historical entries do not go stale
 
@@ -178,3 +178,32 @@ Completed Directive Set Slice 1 tasks A2a and A2b. The payments package now has 
 
 **Next Sprint Focus:**
 Task A3 webhook pipeline and replay log, and task A4a ledger service. Directive B and C tasks remain separate branches.
+
+---
+
+## [2026-12-26] - Tasks A3 to A.D Payments v1 Core
+
+**Summary:**
+Completed Directive Set Slice 1 tasks A3, A4a, A4b, A4c, A5, A6, A7, A8, A9, A10, A11a, A11b, A12, and A.D. The payments package now provides the full provider-neutral v1 flow: webhook pipeline and replay log, double-entry ledger and wallet service, holds and escrow, fee and commission rules, ledger invariants, bank transfer proof state machine, reconciliation, checkout, storage repositories and reference migrations, shared config, HTTP and Next.js adapters, UI components, and parity docs. Full tier 3 QA and the UI static gate passed.
+
+**Completed:**
+
+- Added the webhook pipeline with raw-body signature checks, parse, replay guard, route dispatch, retry backoff, and failed and duplicate fixture tests.
+- Added `LedgerService` with chart accounts, idempotency keys, top-up, spend, transfer, withdrawal request, settlement, and optional overdraft policy.
+- Added holds, escrow, fee rules, commission rules, and the ledger invariant suite.
+- Added `BankTransferService` proof states and transitions, `reconcilePayments`, and `CheckoutService` with provider selection, fallback, confirmation, ledger posting, and events.
+- Added payments storage interfaces, in-memory adapter, reference SQL and Prisma migrations, and Drizzle notes.
+- Added public `payments` config and server provider settings to shared config and tests.
+- Added framework-neutral HTTP handlers and a Next.js Request and Response adapter with no Next.js package import.
+- Added the UI spec and React components with shared-token CSS, render tests, and static UI gate.
+- Added parity docs and PRD change log entries. Updated status, task queue, project plan, architecture, design system, indexes, test plan, test results, QA profile, decisions, lessons, and session log.
+
+**Key Changes:**
+
+- Money and ledger values stay in integer minor units. Holds and escrow settle through the shared ledger. The provider holds the money and the kit keeps the ledger.
+- Moniepoint (Monnify) stays test mode only. No Angular adapter was added in this slice.
+- React 19, React DOM 19, and their types were added to the payments workspace manifest with a matching lockfile update for the UI build and render tests.
+- UI checks ran in static mode because the runner has no browser. A live browser pass stays open.
+
+**Next Sprint Focus:**
+Directive B ads v1 and Directive C data-kit v1 tasks. Owner sign-off on payments parity cutover and open questions remain.
