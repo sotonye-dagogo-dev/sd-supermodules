@@ -1,8 +1,8 @@
 # Repository Map
 
 > **Metadata**
-> - last-updated-by: cloud-session (sync-context and update-ai-system)
-> - last-verified-against-code: 2026-12-25
+> - last-updated-by: cloud-session (directive 0 execution and update-ai-system)
+> - last-verified-against-code: 2026-12-26
 > - staleness-policy: auto-regenerable
 
 > **Overview:** One line per directory and key file.
@@ -14,12 +14,12 @@
 | `ai-context.md` | 30-second project orientation | `ai-system` |
 | `analysis/` | Evidence-based host repo analysis and open questions | `ai-system` |
 | `.github/workflows/` | CI, release, and agent runner workflows copied by the owner | `ai-system` |
-| `docs/adoption.md` | Host install, config, migrations, and Renovate example | `shared` |
+| `docs/adoption.md` | Host install, config, theme CSS, Tailwind v3 and v4, aliases, migrations, and Renovate example | `shared` |
 | `docs/status.md` | Current done, open, owner needs, and QA status | `ai-system` |
 | `modules/ads/` | Ads package, PRD, tests, and README | `ads` |
 | `modules/data-kit/` | Data kit TypeScript client, Python core, PRD, benchmark, and tests | `data-kit` |
 | `modules/payments/` | Payments package, webhook replay fixtures, PRD, and tests | `payments` |
-| `modules/shared/` | Shared base source, tests, reference migrations, and README | `shared` |
+| `modules/shared/` | Shared base source, tests, default theme docs, Tailwind v4 CSS output, reference migrations, and README | `shared` |
 | `scripts/` | Writing check, client secret check, workflow lint, hooks setup, and release dry run | `ai-system` |
 | `ai-system/migrations/` | Framework migration notes moved out of repo root | `ai-system` |
 | `ai-system/testing/qa-profile.md` | Environment and gate facts | `ai-system` |

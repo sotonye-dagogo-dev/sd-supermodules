@@ -53,6 +53,24 @@ const sharedProperties: Record<string, JsonSchemaProperty> = {
     default: {},
     description: "Host design token overrides. Keys map to CSS variables.",
   },
+  tokenAliases: {
+    type: "object",
+    additionalProperties: { type: "string" },
+    default: {},
+    description: "Map module token names to host CSS variable names.",
+  },
+  tokenDiscovery: {
+    type: "object",
+    additionalProperties: false,
+    default: { enabled: true },
+    properties: {
+      enabled: {
+        type: "boolean",
+        default: true,
+        description: "Read host CSS variables at runtime and fall back to the default theme.",
+      },
+    },
+  },
   pagination: {
     type: "object",
     additionalProperties: false,
@@ -117,6 +135,10 @@ export interface SharedConfig {
   currency: string;
   locale: string;
   tokens: Record<string, string>;
+  tokenAliases: Record<string, string>;
+  tokenDiscovery: {
+    enabled: boolean;
+  };
   pagination: {
     defaultPageSize: number;
   };

@@ -2,7 +2,7 @@
 
 Status: draft
 Version: 0.1.0
-Last updated: 2026-12-23
+Last updated: 2026-12-26
 
 ## 1. Purpose
 
@@ -12,7 +12,7 @@ The ads module lets a host project fill ad slots from several sources. It render
 
 - Host projects that want to show ads or house promotions.
 - Product teams that need one slot contract across web stacks.
-- Pilot project: Along. Adoption order is in section 15.
+- Pilot project: Along. Along is greenfield for ads and has no ad code. Adoption order is in section 15.
 
 ## 3. Goals and non-goals
 
@@ -169,12 +169,12 @@ Legal points to check with the owner:
 
 ### Revenue readiness checklist
 
-| Host           | Content volume | Traffic level | Policy pages | Consent flow                                                                                     | Approval status |
-| -------------- | -------------- | ------------- | ------------ | ------------------------------------------------------------------------------------------------ | --------------- |
-| Along          | unverified     | unverified    | unverified   | `CookieConsent` sets one boolean cookie. No category gate was found. Status: `verified-in-code`. | unverified      |
-| Crellab        | unverified     | unverified    | unverified   | unverified                                                                                       | unverified      |
-| myharvesthub   | unverified     | unverified    | unverified   | unverified                                                                                       | unverified      |
-| Transact Store | unverified     | unverified    | unverified   | unverified                                                                                       | unverified      |
+| Host           | Content volume | Traffic level  | Policy pages   | Consent flow                                                                                     | Approval status |
+| -------------- | -------------- | -------------- | -------------- | ------------------------------------------------------------------------------------------------ | --------------- |
+| Along          | unverified     | unverified     | unverified     | `CookieConsent` sets one boolean cookie. No category gate was found. Status: `verified-in-code`. | unverified      |
+| Crellab        | unverified     | unverified     | unverified     | unverified                                                                                       | unverified      |
+| myharvesthub   | unverified     | unverified     | unverified     | unverified                                                                                       | unverified      |
+| Transact Store | not-applicable | not-applicable | not-applicable | Reboot planned. Analysis skipped. Greenfield consumer. Status: `owner-confirmed`.                | not-applicable  |
 
 The owner must confirm each cell before any host turns on paid ad networks. House ads can run without a network approval.
 
@@ -209,19 +209,34 @@ The owner must confirm each cell before any host turns on paid ad networks. Hous
 
 ## 14. Reference code
 
-- Repo `sotonye-dagogo-dev/along-app`: `app/components/features/posts/PostCard.tsx` `PostCard` line 191. Status: `verified-in-code`. The feed card has no ad slot input.
-- Repo `sotonye-dagogo-dev/along-app`: `app/lib/services/feedService.ts` `feedService` line 596. Status: `verified-in-code`. It has no ad fill step.
-- Repo `sotonye-dagogo-dev/along-app`: no feed ad slot code was found in `app`, `components`, `lib`, or `services` at commit `e549406`. Status: `verified-in-code`.
-- Repo `sotonye-dagogo-dev/along-app`: `app/components/ui/CookieConsent.tsx` `CookieConsent` line 8. Status: `verified-in-code`. It stores one `cookieConsent=true` cookie and has no category consent.
-- Repo `sotonye-dagogo-dev/along-app`: live ad slot use is `unverified`. The owner has not confirmed it.
+### myharvesthub
+
+myharvesthub ad code is the v1 base for house and direct ads. Status: `verified-in-code`.
+The same code is the reference for the v2 self-serve flow. Status: `verified-in-code`.
+
 - Repo `sotonye-dagogo-dev/harvesthub-reboot`: `app/api/ads/route.ts` `POST` line 24. Status: `verified-in-code`. Ad record create route.
 - Repo `sotonye-dagogo-dev/harvesthub-reboot`: `app/api/ads/active/route.ts` `GET` line 9. Status: `verified-in-code`. Active ad list route.
 - Repo `sotonye-dagogo-dev/harvesthub-reboot`: `app/api/ad-applications/route.ts` `POST` line 55. Status: `verified-in-code`. Ad application create route.
 - Repo `sotonye-dagogo-dev/harvesthub-reboot`: `app/ad-application/page.tsx` `AdApplicationPage` line 55. Status: `verified-in-code`. Ad application form.
 - Repo `sotonye-dagogo-dev/harvesthub-reboot`: `app/(operations)/operations/ads/page.tsx` operations ad management page. Status: `verified-in-code`.
 - Repo `sotonye-dagogo-dev/harvesthub-reboot`: `app/api/payments/webhook/route.ts` `POST` line 363 calls `reconcileAdApplicationWebhook` at line 470. Status: `verified-in-code`.
+
+### Along
+
+Along is greenfield for ads and is the ads pilot. No ad code exists there. Status: `verified-in-code` for the inspected commit `e549406`.
+
+- Repo `sotonye-dagogo-dev/along-app`: `app/components/features/posts/PostCard.tsx` `PostCard` line 191. Status: `verified-in-code`. The feed card has no ad slot input.
+- Repo `sotonye-dagogo-dev/along-app`: `app/lib/services/feedService.ts` `feedService` line 596. Status: `verified-in-code`. It has no ad fill step.
+- Repo `sotonye-dagogo-dev/along-app`: no feed ad slot code was found in `app`, `components`, `lib`, or `services` at commit `e549406`. Status: `verified-in-code`.
+- Repo `sotonye-dagogo-dev/along-app`: `app/components/ui/CookieConsent.tsx` `CookieConsent` line 8. Status: `verified-in-code`. It stores one `cookieConsent=true` cookie and has no category consent.
+
+### Crellab
+
 - Repo `sotonye-dagogo-dev/crelab`: no ad code was found in `app`, `lib`, `services`, or `config` at commit `1227545`. Status: `verified-in-code`.
-- Repo Transact Store: repository access is missing. Status: `unverified`.
+
+### Transact Store
+
+The Transact Store reboot is planned. Analysis is skipped and no old repository analysis is needed. The reboot is a greenfield consumer of all modules. Status: `owner-confirmed` for the reboot plan.
 
 No ads reference code has `owner-confirmed` live status. Treat all live claims as `unverified` until the owner confirms them.
 
@@ -231,25 +246,26 @@ No ads reference code has `owner-confirmed` live status. Treat all live claims a
 2. Add category consent in Along before AdSense or Ad Manager loads.
 3. Crellab next. Add house ads and network slots after its consent flow is known.
 4. myharvesthub next. Move ad slot selection and event writes behind the ads module.
-5. Transact Store after repository access and stack review.
+5. The Transact Store reboot after its stack review. It is a greenfield consumer of all three modules.
 6. Each host runs the ads contract tests and adds its brand tokens through config.
 
 ## 16. Risks and open questions
 
-- The owner design system source is unknown. Default tokens are neutral. See `analysis/open-questions.md` item 1.
-- Package scope and name need owner approval. See `analysis/open-questions.md` item 3.
-- Along ad slot production status needs `owner-confirmed`. See `analysis/open-questions.md` item 4.
+- The module default theme is a fallback. Hosts keep their own design system. See `modules/shared/docs/default-theme.md` and resolved item 4.
+- Package scope and name need owner approval. See `analysis/open-questions.md` item 2.
+- Along has no ad code. Treat it as greenfield and as the pilot. See resolved item 5.
 - AdSense approval and policy page status per host is unknown. See `analysis/open-questions.md` item 6.
-- Transact Store repository access is missing. See `analysis/open-questions.md` item 7.
+- The Transact Store reboot is greenfield and analysis is skipped. See resolved item 6.
 - Revenue depends on content volume and traffic. Do not promise income before the readiness checklist is green.
 - Network policy changes can break placements. Keep provider code behind the adapter boundary.
 - A consent gate must exist before the first third-party script. A missing gate is a release blocker.
 - House ads can fill empty slots. They cannot replace a missing consent flow.
-- The owner must confirm the copyright holder in `LICENSE`. See `analysis/open-questions.md` item 2.
+- The owner must confirm the copyright holder in `LICENSE`. See `analysis/open-questions.md` item 1.
 
 ## 17. Change log
 
-| Date       | Change              | Reason                                                                                                                 |
-| ---------- | ------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| 2026-12-21 | Initial draft       | Created from concept patch.                                                                                            |
-| 2026-12-23 | Draft 0.1.0 rewrite | Added version plan, full capabilities, stack rows, revenue readiness checklist, reference evidence, and status labels. |
+| Date       | Change                              | Reason                                                                                                                                                                                                      |
+| ---------- | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-21 | Initial draft                       | Created from concept patch.                                                                                                                                                                                 |
+| 2026-12-23 | Draft 0.1.0 rewrite                 | Added version plan, full capabilities, stack rows, revenue readiness checklist, reference evidence, and status labels.                                                                                      |
+| 2026-12-26 | Directive 0.6, 0.7, 0.8 docs update | Set myharvesthub as the v1 and v2 reference base. Marked Along greenfield and pilot. Marked Transact Store reboot as greenfield with skipped analysis. Updated adoption order and open question references. |

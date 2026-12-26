@@ -1,9 +1,12 @@
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
 const root = process.cwd();
 const targets = [];
 const addMarkdownFiles = (directory) => {
+  if (!existsSync(directory)) {
+    return;
+  }
   for (const entry of readdirSync(directory)) {
     if (
       ["node_modules", "dist", ".turbo", "coverage", ".pytest_cache", ".ruff_cache"].includes(entry)

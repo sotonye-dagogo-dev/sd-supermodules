@@ -2,8 +2,8 @@
 
 > **Metadata**
 >
-> - last-updated-by: cloud-session (sync-context and update-ai-system)
-> - last-verified-against-code: 2026-12-25
+> - last-updated-by: cloud-session (directive 0 execution)
+> - last-verified-against-code: 2026-12-26
 > - staleness-policy: historical entries do not go stale
 
 > **Overview:** Chronological log of completed development work. Each sprint ends with a summary entry. Agents add entries after completing tasks. Useful for understanding what has been built, when decisions were made, and what patterns have emerged.
@@ -103,3 +103,30 @@ Applied the real upstream `ai-system` `4.2.1` patch and prepared the plan for th
 
 **Next Sprint Focus:**
 Run Directive 0 fixes, then start Directives A, B, and C.
+
+---
+
+## [2026-12-26] - Directive 0 Fixes
+
+**Summary:**
+Completed Directive 0 tasks 0.2 to 0.8 and 0.D. Shared config and tokens now provide a light and dark default theme, host token aliases, runtime discovery, missing-alias warnings, a Tailwind v3 preset, and Tailwind v4 `@theme` output. PRDs, analysis, status, and open questions now match the directive. Full tier 3 QA passed.
+
+**Completed:**
+
+- Added light and dark default themes with color, spacing, radius, type, motion, and elevation tokens. Added WCAG AA contrast tests and `modules/shared/docs/default-theme.md`.
+- Added `tokenAliases` and `tokenDiscovery` to shared config, token resolution, and tests for alias applied, alias missing, host override wins, and dark mode.
+- Kept the Tailwind v3 preset and added generated Tailwind v4 CSS output at `modules/shared/styles/tailwind-v4.css`. Updated `docs/adoption.md` for both versions.
+- Updated payments and Crellab docs to adapter id `monnify`, label `Moniepoint (Monnify)`, and `test mode only`.
+- Updated the ads PRD reference base and adoption order in all three PRDs.
+- Marked Transact Store analysis skipped with a planned reboot. Closed resolved items in `analysis/open-questions.md`.
+- Added a missing-folder guard to `scripts/check-writing.mjs` so lint passes after `ci/` removal.
+- Updated status, task queue, QA profile, test results, architecture, design, indexes, memory, and session logs.
+
+**Key Changes:**
+
+- Token precedence is default mode, host CSS discovery or aliases, then explicit config `tokens`.
+- The module default theme is a fallback. Host design systems stay authoritative.
+- The shared package manifest does not list `styles/` in `files`. The Tailwind v4 CSS file is a repo reference output until the owner approves a manifest change.
+
+**Next Sprint Focus:**
+Directive Set Slice 1 tasks A (payments v1), B (ads v1), and C (data-kit v1) after Directive 0 merges. Owner answers for open questions.

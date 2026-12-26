@@ -2,8 +2,8 @@
 
 > **Metadata**
 >
-> - last-updated-by: bootstrap-project.md
-> - last-verified-against-code: 2026-12-21
+> - last-updated-by: cloud-session (directive 0 execution)
+> - last-verified-against-code: 2026-12-26
 > - staleness-policy: append-only - never modify past entries
 
 > **Overview:** Append-only running log of development sessions.
@@ -260,3 +260,105 @@ Run Directive 0 fixes, then start Directives A, B, and C after Directive 0 merge
 **Chain Ledger:**
 - chain: cloud-session.md -> sync-context.md | ran
 - chain: cloud-session.md -> update-ai-system.md | ran
+
+---
+
+## Session 8 - 2026-12-26
+
+### execute-feature.md
+
+**Completed:**
+Executed Directive 0 tasks 0.2 to 0.8 and 0.D from `ai-system/planning/task-queue.md` and `ai-system/planning/directive-set-slice-1-plan.md`.
+
+- 0.2: Added light and dark default themes with color, spacing, radius, type, motion, and elevation scales. Added WCAG AA contrast tests and `modules/shared/docs/default-theme.md`. Updated `ai-system/design-system.md` and `ai-system/system-architecture.md`.
+- 0.3: Added `tokenAliases` and `tokenDiscovery` to shared config, alias resolution, runtime host discovery, missing-alias warnings, and tests for alias applied, alias missing, host override wins, and dark mode.
+- 0.4: Kept the Tailwind v3 preset and added Tailwind v4 `@theme` CSS output at `modules/shared/styles/tailwind-v4.css` plus `buildTailwindThemeCss`. Tests read both outputs. Updated `docs/adoption.md`.
+- 0.5: Updated payments docs and Crellab analysis to adapter id `monnify`, label `Moniepoint (Monnify)`, and status `test mode only`. Kept the owner naming check open.
+- 0.6: Updated the ads PRD reference base. myharvesthub is the v1 and v2 base. Along is greenfield and the pilot. The Transact Store reboot is a greenfield consumer.
+- 0.7: Marked Transact Store analysis skipped with a planned reboot and no analysis needed. Removed the access request. Updated adoption order in all three PRDs.
+- 0.8: Closed design system source, Along ad status, and Transact Store access in `analysis/open-questions.md`. Kept the owner items.
+- 0.D: Ran full tier 3 QA and updated status, task queue, indexes, memory, and history. Added a missing-folder guard to `scripts/check-writing.mjs` as a QA fix so `npm run lint` passes without the removed `ci/` folder.
+
+**Files Modified:**
+- Shared code and tests: `modules/shared/src/tokens/tokens.ts`, `modules/shared/src/config/schema.ts`, `modules/shared/src/config/loader.ts`, `modules/shared/tests/tokens.test.ts`, `modules/shared/tests/config.test.ts`
+- Shared docs and output: `modules/shared/docs/default-theme.md`, `modules/shared/styles/tailwind-v4.css`, `modules/shared/README.md`
+- Docs and analysis: `docs/adoption.md`, `docs/status.md`, `analysis/Crellab.md`, `analysis/Transact-Store.md`, `analysis/open-questions.md`
+- PRDs and README: `modules/payments/PRD.md`, `modules/payments/README.md`, `modules/ads/PRD.md`, `modules/data-kit/PRD.md`
+- QA script: `scripts/check-writing.mjs`
+- AI system: `ai-system/design-system.md`, `ai-system/system-architecture.md`, `ai-system/planning/task-queue.md`, `ai-system/planning/project-plan.md`, `ai-system/testing/qa-profile.md`, `ai-system/testing/test-results.md`, `ai-system/index/`, `ai-system/memory/`, `ai-system/summaries/dev-history.md`, `ai-system/checkpoints/`
+
+**Next Task:**
+Merge Directive 0, then run Directive Set Slice 1 tasks A (payments v1), B (ads v1), and C (data-kit v1) in parallel on separate branches.
+
+**Assumptions Made:**
+- The module default theme is a fallback. Host design systems stay authoritative. Token precedence is default mode, host CSS discovery or aliases, then explicit config `tokens`.
+- The `scripts/check-writing.mjs` missing-folder guard is a minimal QA fix under 0.D. It changes no behavior for existing folders.
+- The shared package manifest was not changed because manifest changes need owner pre-authorization. The Tailwind v4 CSS file is a repo reference output until then.
+- UI quality gate ran in static mode because no browser is available.
+
+**QA Gates:**
+- Install: passed (`npm ci`).
+- Build: passed (4 packages).
+- Typecheck: passed (4 packages).
+- Format check: passed (Prettier and Ruff).
+- Lint: passed (ESLint, Ruff, writing check for 211 files, client secret check).
+- Unit tests: passed (50 TypeScript, 4 Python).
+- Contract tests: passed (3).
+- Workflow lint: passed.
+- Secret scan worktree: passed (gitleaks 8.30.1).
+- Secret scan history: passed (gitleaks 8.30.1).
+- Release dry run: passed.
+- UI quality gate: passed (static mode). Contrast math, token use, reduced motion, and content honesty passed. No browser for live checks.
+
+**Chain Ledger:**
+- chain: cloud-session.md -> execute-feature.md | ran
+- chain: execute-feature.md -> checkpoints/in-progress.md | ran
+
+### sync-context.md
+
+**Completed:**
+Refreshed `index/state.md`, `index/repo-map.md`, and `index/file-summaries.md` for Directive 0 changes. Updated `system-architecture.md`, `design-system.md`, the QA profile, test results, task queue, and status docs. Checked staleness dates against current working tree changes. Verified the task queue change has a matching checkpoint and session log entry.
+
+**Flags:**
+- The shared package manifest does not list `styles/` in `files`. Flagged for owner review. No manifest change was made.
+
+**Chain Ledger:**
+- chain: sync-context.md -> checkpoints/in-progress.md | ran
+
+### update-ai-system.md
+
+**Completed:**
+Deep sync of all `ai-system/` docs against repo state after Directive 0. Regenerated all four index files. Updated architecture history, project decisions, lessons learned, project plan, development history, QA profile, test results, and freshness headers. Confirmed no new repair seeds are needed.
+
+**Architecture Drift:**
+- The shared package manifest does not list `styles/` in `files`. The Tailwind v4 CSS output is in the repo and not in the tarball. Flagged for owner review. No manifest change was made.
+
+**Repair Seeds:**
+None proposed. `repair-system.md` has no new resolved entries. The writing checker path issue was recorded in `memory/lessons-learned.md` and `memory/project-decisions.md`.
+
+**Chain Ledger:**
+- chain: update-ai-system.md -> None | ran
+
+### cloud-session.md Handoff
+
+**Attempted:**
+Executed `execute-feature.md` for Directive 0 tasks 0.2 to 0.D, then ran mandatory `sync-context.md` and `update-ai-system.md`.
+
+**Completed:**
+All Directive 0 tasks done. Full tier 3 QA passed. Status, task queue, indexes, memory, and history updated.
+
+**Stopped:**
+No hard stop hit.
+
+**Remaining Work:**
+Merge Directive 0. Start Directives A, B, and C after merge. Answer owner open questions. Owner may approve a shared package manifest change to include `styles/`.
+
+**Decisions to Review:**
+- Added the `scripts/check-writing.mjs` missing-folder guard as a QA fix under 0.D.
+- Left shared `package.json` unchanged to respect the manifest rule.
+- Static UI gate mode because no browser is available.
+
+**Chain Ledger:**
+- chain: cloud-session.md -> sync-context.md | ran
+- chain: cloud-session.md -> update-ai-system.md | ran
+- chain: cloud-session.md -> checkpoints/session-log.md | ran

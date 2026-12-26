@@ -1,8 +1,8 @@
 # Project Plan
 
 > **Metadata**
-> - last-updated-by: cloud-session (corrective directive)
-> - last-verified-against-code: 2026-12-23
+> - last-updated-by: cloud-session (directive 0 execution)
+> - last-verified-against-code: 2026-12-26
 > - staleness-policy: re-verify if project scope or phase changes
 
 > **Overview:** High-level feature checklist organized by development phase for `sd-supermodules`.
@@ -17,6 +17,7 @@
 - [x] Tooling, package skeletons, Python core skeleton, Changesets, and CI templates
 - [x] Evidence-based analysis for Along, Crellab, myharvesthub, and Transact Store access list
 - [x] Open questions updated
+- [x] Directive 0 fixes: default light and dark theme, token aliases and discovery, Tailwind v3 and v4 output, PRD reference updates, and open question cleanup
 
 ## Phase 2 - Core Modules
 - [ ] Payments v1: Paystack adapter, bank transfer flow, webhooks, ledger, wallets, reconciliation, checkout and wallet UI
@@ -25,10 +26,10 @@
 - [ ] Ads v2: self-serve native ads, advertiser accounts, campaigns, moderation, budgets, targeting, reports, payments link
 
 ## Phase 3 - Host Integration & Pilot Adoption
-- [ ] Copy `ci/` workflows into `.github/workflows/` as an owner action
+- [x] Copy `ci/` workflows into `.github/workflows/` as an owner action
 - [ ] Pilot adoption in Crellab (payments, test mode) and Along (ads)
 - [ ] myharvesthub adoption after the parity test list passes
-- [ ] Transact Store analysis after repository access
+- [ ] Transact Store reboot after stack review. Analysis is skipped and it is a greenfield consumer.
 - [ ] Data-kit v2 event sources, scheduled reports, dashboard, Angular and web components
 - [ ] Data-kit v3 enhanced tier with optional AI and RAG, generated query display
-- [ ] Payments v2: Moniepoint live after owner confirmation, subscriptions, split payments, payouts
+- [ ] Payments v2: Moniepoint (Monnify), adapter id `monnify`, live after owner confirmation, subscriptions, split payments, payouts
