@@ -108,3 +108,23 @@ The v3 spec (§10.3) explicitly flagged this as a judgment call. `update-ai-syst
 **Implications:**
 - Five commands now carry mandatory `Chains to` triggers that invoke `update-ai-system.md` automatically under their conditions - its own `Does NOT` contract is worded accordingly (invoked explicitly or via a command's mandated chain trigger, never on a schedule).
 - `verification-rules.md` and `audit-drift.md` check chain order mechanically from `session-log.md`, so a skipped trigger is caught, not trusted.
+
+### Money module uses integer minor units with half-up rounding
+
+**Decision:** The payments money module keeps a fixed currency table with minor-unit scales. NGN is the default. `toMinorUnits` parses the decimal form of the major-unit number and rounds half up. `fromMinorUnits`, `assertMinorUnits`, and `createMoney` reject floats, negatives, and unsafe integers. Unknown and lower-case currency codes are rejected.
+**Date:** 2026-12-26
+**Made by:** cloud-session (execute-feature A1)
+**Supersedes:** None
+**Superseded by:** None
+
+**Reason:**
+Decimal string scaling avoids common binary float errors such as `1.005 * 100`. A fixed currency table lets the module reject unknown codes before a provider call. Half-up rounding gives one predictable result for major-unit inputs.
+
+**Alternatives Considered:**
+- Multiply the major-unit number by a power of ten and call `Math.round`. Rejected because binary float error can round `1.005` down to `100` minor units.
+- Accept any 3-letter currency code. Rejected because the task requires rejection of unknown currencies and each currency needs a known minor-unit scale.
+
+**Implications:**
+- Provider adapters and ledger code should use these helpers for all money conversion.
+- New currencies require an explicit entry in `CURRENCIES` with the correct minor-unit scale.
+- Boolean and string inputs fail the runtime number checks even though TypeScript types block them.

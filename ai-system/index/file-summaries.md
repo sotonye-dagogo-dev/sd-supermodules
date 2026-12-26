@@ -1,7 +1,7 @@
 # File Summaries (Index-First Lookup)
 
 > **Metadata**
-> - last-updated-by: cloud-session (directive 0 execution and update-ai-system)
+> - last-updated-by: cloud-session (execute-feature A1 and sync-context)
 > - last-verified-against-code: 2026-12-26
 > - staleness-policy: auto-regenerable
 
@@ -104,10 +104,15 @@
 - **Exports:** `ADS_MODULE_VERSION`, `createAdSlot`, `createImpressionEvent`.
 - **Last-changed:** 2026-12-23
 
+### modules/payments/src/money.ts
+- **Purpose:** Currency registry and integer minor-unit helpers. Includes NGN naira and kobo conversion, multi-currency scales, rounding, bounds, and input checks.
+- **Exports:** `DEFAULT_CURRENCY`, `CURRENCIES`, `MoneyError`, `toMinorUnits`, `fromMinorUnits`, `nairaToKobo`, `koboToNaira`, `createMoney`, `assertMinorUnits`.
+- **Last-changed:** 2026-12-26
+
 ### modules/payments/src/index.ts
 - **Purpose:** Payments package skeleton with custody rule and payment event helper.
 - **Exports:** `PAYMENTS_MODULE_VERSION`, `DEFAULT_CURRENCY`, `CUSTODY_RULE`, `createPaymentSucceededEvent`.
-- **Last-changed:** 2026-12-23
+- **Last-changed:** 2026-12-26
 
 ### modules/payments/src/webhook.ts
 - **Purpose:** Webhook payload normalization, sanitized payload check, replay guard, and replay helper.
@@ -128,6 +133,11 @@
 - **Purpose:** Payments skeleton tests for version, custody rule, and event helper.
 - **Exports:** n/a (test file)
 - **Last-changed:** 2026-12-23
+
+### modules/payments/tests/money.test.ts
+- **Purpose:** Tests for minor-unit conversion, rounding, bounds, floats, negatives, unknown currencies, and multi-currency scales.
+- **Exports:** n/a (test file)
+- **Last-changed:** 2026-12-26
 
 ### modules/data-kit/src/index.ts
 - **Purpose:** TypeScript client skeleton for the data kit.
@@ -170,8 +180,13 @@
 - **Last-changed:** 2026-12-26
 
 ### modules/payments/PRD.md
-- **Purpose:** Draft payments PRD with custody rule, version plan, webhook replay tests, and parity list. Uses adapter id `monnify`, label `Moniepoint (Monnify)`, and test mode only.
+- **Purpose:** Draft payments PRD with custody rule, version plan, money module notes, webhook replay tests, and parity list. Uses adapter id `monnify`, label `Moniepoint (Monnify)`, and test mode only.
 - **Exports:** n/a (PRD document)
+- **Last-changed:** 2026-12-26
+
+### modules/payments/README.md
+- **Purpose:** Payments package overview, custody rule, money helper notes, provider status, and test command.
+- **Exports:** n/a (package README)
 - **Last-changed:** 2026-12-26
 
 ### analysis/Crellab.md

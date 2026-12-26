@@ -1,7 +1,7 @@
 # Repository Map
 
 > **Metadata**
-> - last-updated-by: cloud-session (directive 0 execution and update-ai-system)
+> - last-updated-by: cloud-session (execute-feature A1 and sync-context)
 > - last-verified-against-code: 2026-12-26
 > - staleness-policy: auto-regenerable
 
@@ -18,7 +18,7 @@
 | `docs/status.md` | Current done, open, owner needs, and QA status | `ai-system` |
 | `modules/ads/` | Ads package, PRD, tests, and README | `ads` |
 | `modules/data-kit/` | Data kit TypeScript client, Python core, PRD, benchmark, and tests | `data-kit` |
-| `modules/payments/` | Payments package, webhook replay fixtures, PRD, and tests | `payments` |
+| `modules/payments/` | Payments package, integer minor-unit money helpers, webhook replay fixtures, PRD, and tests | `payments` |
 | `modules/shared/` | Shared base source, tests, default theme docs, Tailwind v4 CSS output, reference migrations, and README | `shared` |
 | `scripts/` | Writing check, client secret check, workflow lint, hooks setup, and release dry run | `ai-system` |
 | `ai-system/migrations/` | Framework migration notes moved out of repo root | `ai-system` |

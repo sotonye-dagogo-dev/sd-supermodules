@@ -362,3 +362,126 @@ Merge Directive 0. Start Directives A, B, and C after merge. Answer owner open q
 - chain: cloud-session.md -> sync-context.md | ran
 - chain: cloud-session.md -> update-ai-system.md | ran
 - chain: cloud-session.md -> checkpoints/session-log.md | ran
+
+---
+
+## Session 9 - 2026-12-26
+
+### execute-feature.md
+
+**Completed:**
+Executed Directive Set Slice 1 task A1 (Payments money module in integer minor units) from `ai-system/planning/task-queue.md`.
+
+- Added `modules/payments/src/money.ts` with a fixed multi-currency registry, NGN as the default, `toMinorUnits`, `fromMinorUnits`, `nairaToKobo`, `koboToNaira`, `createMoney`, `assertMinorUnits`, and `MoneyError`.
+- Enforced integer minor units, safe integer bounds, rejection of floats in minor units, negatives, non-finite input, and unknown or malformed currency codes.
+- Added half-up major-unit rounding with decimal string scaling to avoid binary float errors.
+- Exported money helpers from `modules/payments/src/index.ts`. `DEFAULT_CURRENCY` now comes from the money module.
+- Added 9 tests in `modules/payments/tests/money.test.ts`.
+
+**Files Modified:**
+- `modules/payments/src/money.ts` - new money module.
+- `modules/payments/tests/money.test.ts` - new money tests.
+- `modules/payments/src/index.ts` - export money module and remove duplicate default constant.
+- `modules/payments/PRD.md` - record money module status and change log.
+- `modules/payments/README.md` - document money helpers.
+- `docs/status.md` - record Task A1 and latest QA status.
+- `ai-system/planning/task-queue.md` - mark A1 complete.
+- `ai-system/index/state.md` - update active slice, test counts, and synced commit.
+- `ai-system/index/file-summaries.md` - add money source and test entries.
+- `ai-system/index/repo-map.md` - note money helpers in payments.
+- `ai-system/system-architecture.md` - note money module in payments flow.
+- `ai-system/testing/test-plan.md` - add money unit coverage.
+- `ai-system/testing/test-results.md` - record latest run.
+- `ai-system/testing/qa-profile.md` - record verified commands.
+- `ai-system/memory/project-decisions.md` - log money rounding and currency table decision.
+- `ai-system/summaries/dev-history.md` - add Task A1 summary.
+- `ai-system/memory/architecture-history.md` - add money module entry.
+- `ai-system/checkpoints/in-progress.md` - preflight receipt, plan, and progress.
+
+**QA Gates:**
+- Install: passed (`npm ci`; no tracked file changed).
+- Build: passed (`npm run build`, 4 packages).
+- Typecheck: passed (`npm run typecheck`, 4 packages).
+- Format check: passed (Prettier and Ruff).
+- Lint: passed (ESLint, Ruff, writing check 211 files, client secret check).
+- Unit tests: passed (59 TypeScript tests, 4 Python tests). Payments suite has 18 tests with 9 new money tests.
+- Contract tests: passed (3 tests).
+- Workflow lint: passed (`actionlint`, no issues).
+- Secret scan worktree: passed (gitleaks 8.30.1, no leaks).
+- Secret scan history: passed (gitleaks 8.30.1, 13 commits, no leaks).
+- Release dry run: passed (Changesets status and `npm pack --dry-run`).
+- UI quality gate: not-applicable (no UI files changed).
+
+**verify-work.md Result:**
+Pass. Requirement match and generalization passed for all A1 done-when items. Scope stayed in `modules/payments/**` and required docs. Architecture matches the pure-core boundary. Error paths reject floats, negatives, non-finite values, unsafe integers, and unknown currencies. No unstated assumptions: rounding and currency table choices are logged in `memory/project-decisions.md`. No re-prompt debt found. Pattern adherence passed with no new dependencies or UI files.
+
+**Assumptions Made:**
+- Major-unit conversion rounds half up to the nearest minor unit.
+- Supported currencies use explicit minor-unit scales in the module registry. New currencies require a registry entry.
+- `toMinorUnits` accepts decimal major-unit numbers and rounds them. Minor-unit APIs reject floats.
+
+**Chain Ledger:**
+- chain: cloud-session.md -> execute-feature.md | ran
+- chain: execute-feature.md -> checkpoints/in-progress.md | ran
+
+### sync-context.md (mid-work)
+
+**Completed:**
+Refreshed `index/state.md`, `index/repo-map.md`, `index/file-summaries.md`, and `index/dependency-graph.md` for Task A1. Updated `system-architecture.md`, `testing/test-plan.md`, `testing/test-results.md`, `testing/qa-profile.md`, `docs/status.md`, and `planning/task-queue.md`. Verified the task-queue edit has a matching active checkpoint and this session-log entry.
+
+**Flags:**
+- No architecture drift found. The money module adds one pure core file under the payments module.
+
+**Chain Ledger:**
+- chain: sync-context.md -> checkpoints/in-progress.md | ran
+
+### sync-context.md (final)
+
+**Completed:**
+Rechecked `index/repo-map.md`, `index/file-summaries.md`, `index/dependency-graph.md`, and `index/state.md` against the working tree. Verified the index staleness dates for Task A1 files, `index/state.md` at 10 lines, and no new package dependencies. Added file summaries for the payments PRD and README updates in addition to the money module source and test. Verified the task-queue mutation is traced by the active checkpoint and this session log.
+
+**Flags:**
+- No docs outside the scope of Task A1 carry stale facts. The old Session 8 entry stays unchanged because the session log is append-only.
+
+**Chain Ledger:**
+- chain: execute-feature.md -> sync-context.md | ran
+- chain: sync-context.md -> checkpoints/in-progress.md | ran
+
+### update-ai-system.md
+
+**Completed:**
+Deep sync of `ai-system/` docs against repo state after Task A1. Rechecked all four index files, `system-architecture.md`, `planning/project-plan.md`, `summaries/dev-history.md`, `memory/architecture-history.md`, `memory/lessons-learned.md`, and `memory/project-decisions.md`. Added the money conversion lesson and recorded Task A1 in development history. Freshness metadata is set to 2026-12-26. No new repair seeds are needed because no repair fix landed in this task.
+
+**Architecture Drift:**
+- None. The money module is a pure core file under the payments module and adds no dependency.
+
+**Chain Ledger:**
+- chain: update-ai-system.md -> None | ran
+
+### cloud-session.md Handoff
+
+**Attempted:**
+Executed `execute-feature.md` for Directive Set Slice 1 task A1, then ran mandatory `sync-context.md` and `update-ai-system.md`.
+
+**Completed:**
+Added the payments money module with integer minor-unit helpers, NGN kobo conversion, multi-currency scales, rounding, bounds checks, and validation. Exported helpers, added 9 tests, updated the payments PRD and README, and refreshed status, indexes, test results, QA profile, decisions, history, and lessons. Full QA passed.
+
+**Stopped:**
+No hard stop condition hit. No dependency, manifest, lockfile, workflow, migration, or security boundary change.
+
+**Remaining Work:**
+Task A2a (Paystack adapter and contract tests) and task A2b (Monnify test-mode adapter and contract tests) are next. Tasks B and C remain separate directive branches. Owner answers in `analysis/open-questions.md` remain open.
+
+**Decisions to Review:**
+- Major-unit conversion uses half-up rounding with decimal string scaling.
+- Supported currencies use an explicit minor-unit table in `modules/payments/src/money.ts`. NGN remains the default.
+- Minor-unit APIs reject floats, negatives, and unsafe integers.
+
+**Chain Ledger:**
+- chain: cloud-session.md -> execute-feature.md | ran
+- chain: cloud-session.md -> sync-context.md | ran
+- chain: cloud-session.md -> update-ai-system.md | ran
+- chain: execute-feature.md -> sync-context.md | ran
+- chain: execute-feature.md -> update-ai-system.md | ran
+- chain: sync-context.md -> checkpoints/in-progress.md | ran
+- chain: update-ai-system.md -> None | ran

@@ -1,7 +1,7 @@
 # Dependency Graph
 
 > **Metadata**
-> - last-updated-by: cloud-session (directive 0 execution and update-ai-system)
+> - last-updated-by: cloud-session (execute-feature A1 and sync-context)
 > - last-verified-against-code: 2026-12-26
 > - staleness-policy: auto-regenerable
 

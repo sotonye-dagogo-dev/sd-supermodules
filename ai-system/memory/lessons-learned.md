@@ -1,7 +1,7 @@
 # Lessons Learned
 
 > **Metadata**
-> - last-updated-by: cloud-session (directive 0 execution)
+> - last-updated-by: cloud-session (execute-feature A1)
 > - last-verified-against-code: 2026-12-26
 > - staleness-policy: each entry has its own staleness - check supersedes links
 
@@ -99,4 +99,18 @@ A folder scanner for optional paths must check whether the folder exists. The `e
 A script walks folders that can be removed or created by an owner action.
 
 **Supersedes:** [Writing checker scans removed ci folder]
+**Superseded by:** None
+
+## [Use decimal scaling for money conversion]
+
+**Context:**
+Task A1 required integer minor units with rounding tests. Naive float scaling fails known cases such as `1.005 * 100` rounding down in binary math.
+
+**What We Learned:**
+Convert the shortest decimal form of a major-unit number with integer scaling. Round half up from the first dropped decimal digit. This keeps `toMinorUnits` predictable and lets minor-unit APIs reject floats, negatives, and unsafe integers before storage.
+
+**Apply When:**
+Converting between major units and integer minor units in payments, wallets, ledger, providers, or reconciliation code.
+
+**Supersedes:** None
 **Superseded by:** None
