@@ -88,6 +88,7 @@ Do not add a design that moves custody into the kit. Flag any design that adds s
 - Event types live in `modules/shared/src/events/events.ts`. Status: `verified-in-code`.
 - Server config and secret access live in `modules/shared/src/secrets/server-config.ts`. Status: `verified-in-code`.
 - The current payments skeleton in `modules/payments/src/index.ts` states the custody rule and builds a versioned payment success event. Status: `verified-in-code`.
+- The money module in `modules/payments/src/money.ts` keeps integer minor units, supports multi-currency with NGN as the default, and rejects floats, negatives, and unknown currencies. Status: `verified-in-code`.
 - Webhook parsing and replay helpers live in `modules/payments/src/webhook.ts`. Status: `verified-in-code`.
 - Sanitized webhook fixtures and replay tests live in `modules/payments/tests/fixtures/` and `modules/payments/tests/webhook-replay.test.ts`. Status: `verified-in-code`.
 - Reference SQL and Prisma migrations for the ledger, ads, and events live in `modules/shared/migrations/`. Status: `verified-in-code`.
@@ -318,3 +319,4 @@ Parity test list:
 | 2026-12-21 | Initial draft                       | Created from concept patch.                                                                                                                                                           |
 | 2026-12-23 | Draft 0.1.0 rewrite                 | Added version plan, multi-currency, holds and escrow, fee rules, custody rule, sanitized webhook replay tests, evidence labels, and myharvesthub parity list.                         |
 | 2026-12-26 | Directive 0.5, 0.7, 0.8 docs update | Renamed provider docs to adapter id `monnify` with label `Moniepoint (Monnify)`. Kept `test mode only`. Marked Transact Store reboot as greenfield. Updated open question references. |
+| 2026-12-26 | Task A1 money module                | Added integer minor-unit money helpers with NGN kobo conversion, multi-currency scales, rounding, bounds checks, and rejection of floats, negatives, and unknown currencies.          |

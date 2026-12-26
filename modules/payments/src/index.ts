@@ -4,11 +4,10 @@ import {
   type PaymentSucceededPayload,
 } from "@sd-supermodules/shared";
 
+export * from "./money.js";
 export * from "./webhook.js";
 
 export const PAYMENTS_MODULE_VERSION = "0.1.0";
-
-export const DEFAULT_CURRENCY = "NGN";
 
 export const CUSTODY_RULE = "The provider holds the money. The kit keeps the ledger.";
 

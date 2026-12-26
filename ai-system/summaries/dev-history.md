@@ -2,7 +2,7 @@
 
 > **Metadata**
 >
-> - last-updated-by: cloud-session (directive 0 execution)
+> - last-updated-by: cloud-session (execute-feature A1)
 > - last-verified-against-code: 2026-12-26
 > - staleness-policy: historical entries do not go stale
 
@@ -130,3 +130,26 @@ Completed Directive 0 tasks 0.2 to 0.8 and 0.D. Shared config and tokens now pro
 
 **Next Sprint Focus:**
 Directive Set Slice 1 tasks A (payments v1), B (ads v1), and C (data-kit v1) after Directive 0 merges. Owner answers for open questions.
+
+---
+
+## [2026-12-26] - Task A1 Payments Money Module
+
+**Summary:**
+Completed Directive Set Slice 1 task A1. The payments package now has a money module that stores integer minor units, converts NGN naira and kobo, supports a fixed multi-currency table, and rejects floats, negatives, unsafe integers, and unknown currencies. Full QA passed.
+
+**Completed:**
+
+- Added `modules/payments/src/money.ts` with `toMinorUnits`, `fromMinorUnits`, `nairaToKobo`, `koboToNaira`, `createMoney`, `assertMinorUnits`, the currency registry, and `MoneyError`.
+- Exported the money module from `modules/payments/src/index.ts` and kept `DEFAULT_CURRENCY` as `NGN`.
+- Added 9 tests in `modules/payments/tests/money.test.ts` for conversion, half-up rounding, multi-currency scales, bounds, floats, negatives, and unknown currencies.
+- Updated payments docs, status, task queue, indexes, test results, QA profile, architecture, decisions, and session log.
+
+**Key Changes:**
+
+- Money conversion uses decimal string scaling to avoid binary float rounding errors.
+- Supported currencies have explicit minor-unit scales: 2 for NGN, USD, EUR, GBP, GHS, KES, ZAR, CAD, AUD, CNY, and INR; 0 for XOF and JPY; 3 for KWD and BHD.
+- Minor-unit APIs reject non-integers, negatives, and unsafe integers. Major-unit conversion rounds half up.
+
+**Next Sprint Focus:**
+Tasks A2a and A2b: Paystack and Monnify provider adapters with contract tests. Directive B and C tasks remain separate branches.

@@ -4,7 +4,16 @@ Provider-neutral payments, webhooks, wallets, and double-entry ledger.
 
 ## Status
 
-Package skeleton for the v1 build. It uses the shared ledger and event contracts.
+The v1 build now includes the money module. It uses the shared ledger and event contracts.
+
+## Money
+
+All money uses integer minor units. NGN is the default currency.
+
+- `toMinorUnits(amount, currency)` and `fromMinorUnits(amount, currency)` convert between major and minor units.
+- `nairaToKobo(naira)` and `koboToNaira(kobo)` are NGN helpers.
+- The module rejects floats in minor units, negatives, unsafe integers, and unknown currency codes.
+- NGN, USD, EUR, GBP, GHS, KES, ZAR, XOF, CAD, AUD, JPY, CNY, INR, KWD, and BHD have defined minor-unit scales.
 
 ## Custody rule
 
