@@ -1,7 +1,7 @@
 # Development Task Queue
 
 > **Metadata**
-> - last-updated-by: cloud-session (execute-feature A1)
+> - last-updated-by: cloud-session (execute-feature A2a and A2b)
 > - last-verified-against-code: 2026-12-26
 > - last-synced: 2026-12-26
 > - staleness-policy: re-verify before each session
@@ -31,7 +31,7 @@
 ## Directive Set Slice 1 Tasks
 
 Plan details, file lists, risks, and QA plan: `ai-system/planning/directive-set-slice-1-plan.md`.
-Directive 0 merged. Task A1 is complete. Next are A2a and A2b.
+Directive 0 merged. Tasks A1, A2a, and A2b are complete. Next are A3 and A4a.
 
 | Id | Size | Task | Depends on | Status |
 | --- | --- | --- | --- | --- |
@@ -45,8 +45,8 @@ Directive 0 merged. Task A1 is complete. Next are A2a and A2b.
 | 0.8 | [S] | Clean up open questions to the directive list | 0.5, 0.6, 0.7 | [x] |
 | 0.D | [S] | Run Directive 0 QA and update status | 0.2 to 0.8 | [x] |
 | A1 | [M] | Payments money module in integer minor units | 0 | [x] |
-| A2a | [M] | Paystack provider adapter and contract tests | A1 | [ ] |
-| A2b | [M] | Monnify test-mode provider adapter and contract tests | A1 | [ ] |
+| A2a | [M] | Paystack provider adapter and contract tests | A1 | [x] |
+| A2b | [M] | Monnify test-mode provider adapter and contract tests | A1 | [x] |
 | A3 | [L] | Webhook pipeline, retry, replay guard, and fixtures | A1, A2a, A2b | [ ] |
 | A4a | [L] | Ledger service, chart of accounts, and wallet operations | A1 | [ ] |
 | A4b | [L] | Holds, escrow, fee rules, and overdraft control | A4a | [ ] |

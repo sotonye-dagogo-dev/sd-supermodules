@@ -1,7 +1,7 @@
 # Lessons Learned
 
 > **Metadata**
-> - last-updated-by: cloud-session (execute-feature A1)
+> - last-updated-by: cloud-session (execute-feature A2a and A2b)
 > - last-verified-against-code: 2026-12-26
 > - staleness-policy: each entry has its own staleness - check supersedes links
 
@@ -111,6 +111,20 @@ Convert the shortest decimal form of a major-unit number with integer scaling. R
 
 **Apply When:**
 Converting between major units and integer minor units in payments, wallets, ledger, providers, or reconciliation code.
+
+**Supersedes:** None
+**Superseded by:** None
+
+## [Inject HTTP and verify raw webhook bodies in provider adapters]
+
+**Context:**
+Tasks A2a and A2b added Paystack and Monnify adapters. Tests must cover request shapes, errors, timeouts, and signatures without live provider calls.
+
+**What We Learned:**
+Passing a small fetch function into the adapter keeps tests deterministic and lets the adapter own timeouts through an `AbortController`. Verify webhook signatures against the original raw body before JSON parsing. Use timing safe comparison after a length check. Return typed provider error codes with retry flags instead of raw response bodies.
+
+**Apply When:**
+Adding payment, ad network, AI, or other external provider adapters and their contract tests.
 
 **Supersedes:** None
 **Superseded by:** None

@@ -1,7 +1,7 @@
 # Project Decisions
 
 > **Metadata**
-> - last-updated-by: cloud-session (directive 0 execution)
+> - last-updated-by: cloud-session (execute-feature A2a and A2b)
 > - last-verified-against-code: 2026-12-26
 > - staleness-policy: each entry has its own staleness - check supersedes links
 
@@ -128,3 +128,24 @@ Decimal string scaling avoids common binary float errors such as `1.005 * 100`. 
 - Provider adapters and ledger code should use these helpers for all money conversion.
 - New currencies require an explicit entry in `CURRENCIES` with the correct minor-unit scale.
 - Boolean and string inputs fail the runtime number checks even though TypeScript types block them.
+
+### Provider adapters use injected HTTP, raw-body signatures, and typed errors
+
+**Decision:** Payment provider adapters expose operations through the shared `ProviderAdapter` interface. Each adapter takes a branded server config and an optional injected `fetch` plus a 15 second timeout. HTTP helpers map non-2xx statuses to typed error codes with retry flags and do not copy provider response bodies into error messages. Webhook verification hashes the exact raw body, and webhook parsing verifies the signature before JSON parsing. Paystack uses HMAC SHA512 with `providers.paystack.webhookSecret` and falls back to `apiKey`. Monnify uses SHA512 of the secret key followed by the raw body. Monnify reads its secret key from `metadata.secretKey` then `webhookSecret`, and its contract code from `metadata.contractCode`. Monnify requires `testMode: true` and fails other modes with `test_mode_required`.
+**Date:** 2026-12-26
+**Made by:** cloud-session (execute-feature A2a and A2b)
+**Supersedes:** None
+**Superseded by:** None
+
+**Reason:**
+The shared interface keeps provider behavior consistent across hosts. Injected HTTP lets unit and contract tests avoid global fetch and live calls. Raw-body checks prevent parse then verify mistakes. Monnify needs a secret key and contract code before task A9 adds a shared payments config section, so metadata is the only allowed server-config slot in the current schema.
+
+**Alternatives Considered:**
+- Read credentials from environment variables inside the adapter. Rejected by the server config secrets rule.
+- Verify webhooks after `JSON.parse`. Rejected because re-serialized JSON can change bytes and break signatures.
+- Allow Monnify live mode with the API key only. Rejected because the PRD requires test mode only until the owner confirms a live transaction.
+
+**Implications:**
+- Task A9 should move Monnify secret key and contract code fields into shared payments config and keep backward compatibility for `metadata` if needed.
+- Tests must inject fake HTTP and never call provider networks.
+- Paystack transfer stays Paystack only until a later scope adds Monnify transfers.

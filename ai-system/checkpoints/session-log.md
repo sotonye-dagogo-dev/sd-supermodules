@@ -485,3 +485,136 @@ Task A2a (Paystack adapter and contract tests) and task A2b (Monnify test-mode a
 - chain: execute-feature.md -> update-ai-system.md | ran
 - chain: sync-context.md -> checkpoints/in-progress.md | ran
 - chain: update-ai-system.md -> None | ran
+
+---
+
+## Session 10 - 2026-12-26
+
+### execute-feature.md
+
+**Completed:**
+Executed Directive Set Slice 1 tasks A2a and A2b (Paystack and Monnify provider adapters with contract tests) from `ai-system/planning/task-queue.md`.
+
+- Added `modules/payments/src/providers/types.ts` with shared operation input and result types, validation helpers, response builders, and `ProviderRequestError`.
+- Added `modules/payments/src/providers/http.ts` with injectable fetch, a 15 second timeout using `AbortController`, JSON parsing, and status to error code mapping without copying response bodies into error messages.
+- Added `modules/payments/src/providers/signature.ts` with timing safe hex comparison that checks length and hex format first.
+- Added `modules/payments/src/providers/paystack.ts` with `createPaystackAdapter`, `initialize`, `verify`, `transfer`, `verify-webhook`, and `parse-webhook`. The adapter checks `x-paystack-signature` over the raw body with HMAC SHA512 and uses `webhookSecret` with an `apiKey` fallback.
+- Added `modules/payments/src/providers/monnify.ts` with `createMonnifyAdapter`, token caching, `initialize`, `verify`, `verify-webhook`, and `parse-webhook` for `SUCCESSFUL_TRANSACTION`. The adapter fails with `test_mode_required` unless `testMode` is true, reads the secret key from `metadata.secretKey` then `webhookSecret`, reads the contract code from `metadata.contractCode`, and converts amounts with money helpers.
+- Exported both adapters and their public types from `modules/payments/src/index.ts`.
+- Added fake HTTP tests for both adapters and ran the shared provider contract against each supported operation. No live provider call runs.
+
+**Files Modified:**
+- `modules/payments/src/providers/types.ts` - new shared provider types and validators.
+- `modules/payments/src/providers/http.ts` - new provider HTTP wrapper and error mapping.
+- `modules/payments/src/providers/signature.ts` - new timing safe signature check.
+- `modules/payments/src/providers/paystack.ts` - new Paystack adapter.
+- `modules/payments/src/providers/monnify.ts` - new Monnify adapter.
+- `modules/payments/src/index.ts` - export provider adapters and types.
+- `modules/payments/tests/providers/helpers.ts` - fake HTTP helper.
+- `modules/payments/tests/providers/paystack.test.ts` - 9 Paystack tests with contract checks.
+- `modules/payments/tests/providers/monnify.test.ts` - 10 Monnify tests with contract checks.
+- `modules/payments/PRD.md` - record adapter status and change log.
+- `modules/payments/README.md` - document adapter config, operations, and error codes.
+- `docs/status.md` - record tasks A2a and A2b and latest QA status.
+- `ai-system/planning/task-queue.md` - mark A2a and A2b complete.
+- `ai-system/planning/project-plan.md` - note adapter progress under payments v1.
+- `ai-system/index/state.md` - update active slice, test counts, and synced commit.
+- `ai-system/index/repo-map.md`, `ai-system/index/file-summaries.md`, `ai-system/index/dependency-graph.md` - refresh indexes.
+- `ai-system/system-architecture.md` - note provider adapters in the payments flow.
+- `ai-system/testing/test-plan.md` - add provider unit and contract coverage.
+- `ai-system/testing/test-results.md` - record latest run.
+- `ai-system/testing/qa-profile.md` - record verified commands.
+- `ai-system/memory/project-decisions.md` - log adapter HTTP, signature, error, and config decisions.
+- `ai-system/memory/lessons-learned.md` - add provider adapter lesson.
+- `ai-system/summaries/dev-history.md` and `ai-system/memory/architecture-history.md` - record tasks A2a and A2b.
+- `ai-system/checkpoints/in-progress.md` - preflight receipt, plan, and progress.
+
+**QA Gates:**
+- Install: passed (`npm ci`; no tracked file changed).
+- Build: passed (`npm run build`, 4 packages).
+- Typecheck: passed (`npm run typecheck`, 4 packages).
+- Format check: passed (Prettier and Ruff).
+- Lint: passed (ESLint, Ruff, writing check 211 files, client secret check).
+- Unit tests: passed (78 TypeScript tests, 4 Python tests). Payments suite has 37 tests with 19 new provider tests.
+- Contract tests: passed (3 shared contract tests). Provider contract checks run inside the payments provider tests for Paystack and Monnify.
+- Workflow lint: passed (`actionlint`, no issues).
+- Secret scan worktree: passed (gitleaks 8.30.1, no leaks).
+- Secret scan history: passed (gitleaks 8.30.1, 14 commits, no leaks).
+- Release dry run: passed (Changesets status and `npm pack --dry-run`).
+- UI quality gate: not-applicable (no UI files changed).
+
+**verify-work.md Result:**
+Pass. Requirement match and generalization passed for all A2a and A2b done-when items. Scope stayed in `modules/payments/**` and required docs. Tests inject fake HTTP and never call live providers. Monnify blocks live mode with `test_mode_required`. No manifest, lockfile, dependency, workflow, migration, or security boundary change. Assumptions about temporary Monnify metadata fields and signature inputs are logged in `memory/project-decisions.md`.
+
+**Assumptions Made:**
+- Paystack signs webhooks with HMAC SHA512 using `webhookSecret` or the `apiKey` fallback.
+- Monnify signs webhooks with SHA512 of the secret key followed by the raw body, with the signature in `monnify-signature`.
+- Monnify reads its secret key from `metadata.secretKey` then `webhookSecret`, and its contract code from `metadata.contractCode`, until task A9 adds shared payments config.
+- Monnify amount fields use major-unit decimals and convert through `toMinorUnits` with half-up rounding and currency scales.
+
+**Chain Ledger:**
+- chain: cloud-session.md -> execute-feature.md | ran
+- chain: execute-feature.md -> checkpoints/in-progress.md | ran
+
+### sync-context.md (mid-work)
+
+**Completed:**
+Refreshed `index/state.md`, `index/repo-map.md`, `index/file-summaries.md`, and `index/dependency-graph.md` for tasks A2a and A2b. Updated `system-architecture.md`, `testing/test-plan.md`, `testing/test-results.md`, `testing/qa-profile.md`, `planning/project-plan.md`, `docs/status.md`, and `planning/task-queue.md`. Verified the task-queue edit has a matching active checkpoint and this session-log entry.
+
+**Flags:**
+- No architecture drift found. Provider adapters stay inside the payments module and add no dependency.
+
+**Chain Ledger:**
+- chain: sync-context.md -> checkpoints/in-progress.md | ran
+
+### sync-context.md (final)
+
+**Completed:**
+Rechecked all four index files against the working tree. Verified `index/state.md` stays under 30 lines, freshness dates are set to 2026-12-26, and the new provider source and test files have summaries. Verified the task-queue mutation is traced by the active checkpoint and this session log.
+
+**Flags:**
+- No docs outside the scope of tasks A2a and A2b carry stale facts. Earlier session entries stay unchanged because the session log is append-only.
+
+**Chain Ledger:**
+- chain: execute-feature.md -> sync-context.md | ran
+- chain: sync-context.md -> checkpoints/in-progress.md | ran
+
+### update-ai-system.md
+
+**Completed:**
+Deep sync of `ai-system/` docs against repo state after tasks A2a and A2b. Rechecked all four index files, `system-architecture.md`, `planning/project-plan.md`, `summaries/dev-history.md`, `memory/architecture-history.md`, `memory/lessons-learned.md`, and `memory/project-decisions.md`. Added the provider adapter lesson, decision entry, and history entries. Freshness metadata is set to 2026-12-26. No new repair seeds are needed because no repair fix landed in this task.
+
+**Architecture Drift:**
+- None. Provider adapters use the shared provider interface and the payments module owns no database or secret storage.
+
+**Chain Ledger:**
+- chain: update-ai-system.md -> None | ran
+
+### cloud-session.md Handoff
+
+**Attempted:**
+Executed `execute-feature.md` for Directive Set Slice 1 tasks A2a and A2b, then ran mandatory `sync-context.md` and `update-ai-system.md`.
+
+**Completed:**
+Added Paystack and Monnify provider adapters with fake HTTP tests, raw-body webhook signature checks, timeouts, typed errors, unit conversion, and shared provider contract checks. Monnify stays test mode only. Updated payments docs, status, indexes, test results, QA profile, decisions, history, and lessons. Full tier 3 QA passed.
+
+**Stopped:**
+No hard stop condition hit. No dependency, manifest, lockfile, workflow, migration, or security boundary change.
+
+**Remaining Work:**
+Task A3 (webhook pipeline and replay log) and task A4a (ledger service, chart of accounts, and wallet operations) are next. Tasks B and C remain separate directive branches. Owner answers in `analysis/open-questions.md` remain open.
+
+**Decisions to Review:**
+- Provider adapters use injected HTTP, raw-body signature checks, 15 second timeouts, and typed retry flags.
+- Paystack webhook signatures use `webhookSecret` with an `apiKey` fallback.
+- Monnify secret key and contract code use `metadata` until task A9 adds shared payments config.
+- Monnify requires `testMode: true` and fails other modes with `test_mode_required`.
+
+**Chain Ledger:**
+- chain: cloud-session.md -> execute-feature.md | ran
+- chain: cloud-session.md -> sync-context.md | ran
+- chain: cloud-session.md -> update-ai-system.md | ran
+- chain: execute-feature.md -> sync-context.md | ran
+- chain: execute-feature.md -> update-ai-system.md | ran
+- chain: sync-context.md -> checkpoints/in-progress.md | ran
+- chain: update-ai-system.md -> None | ran

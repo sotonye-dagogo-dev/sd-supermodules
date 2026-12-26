@@ -2,7 +2,7 @@
 
 > **Metadata**
 >
-> - last-updated-by: cloud-session (execute-feature A1)
+> - last-updated-by: cloud-session (execute-feature A2a and A2b)
 > - last-verified-against-code: 2026-12-26
 > - staleness-policy: historical entries do not go stale
 
@@ -153,3 +153,28 @@ Completed Directive Set Slice 1 task A1. The payments package now has a money mo
 
 **Next Sprint Focus:**
 Tasks A2a and A2b: Paystack and Monnify provider adapters with contract tests. Directive B and C tasks remain separate branches.
+
+---
+
+## [2026-12-26] - Tasks A2a and A2b Payment Provider Adapters
+
+**Summary:**
+Completed Directive Set Slice 1 tasks A2a and A2b. The payments package now has Paystack and Monnify provider adapters on the shared provider interface with fake HTTP tests, raw-body signature checks, timeouts, typed errors, and contract checks. Monnify stays test mode only. Full QA passed.
+
+**Completed:**
+
+- Added provider helpers for HTTP requests, timeouts, response validation, and timing safe signature comparison under `modules/payments/src/providers/`.
+- Added `createPaystackAdapter` with `initialize`, `verify`, `transfer`, `verify-webhook`, and `parse-webhook` operations.
+- Added `createMonnifyAdapter` with `initialize`, `verify`, `verify-webhook`, and `parse-webhook` operations, token caching, major and minor unit conversion, and a test mode lock.
+- Exported both adapters from `modules/payments/src/index.ts`.
+- Added fake HTTP tests for both adapters and ran the shared provider contract against each supported operation.
+- Updated payments docs, status, task queue, indexes, test results, QA profile, architecture, decisions, and history.
+
+**Key Changes:**
+
+- Both adapters return typed error codes with retry flags. Network errors, timeouts, rate limits, and provider 5xx responses are retryable.
+- Paystack signs webhooks with HMAC SHA512 over the raw body. Monnify signs with SHA512 of the secret key followed by the raw body.
+- Monnify reads its secret key from `metadata.secretKey` then `webhookSecret`, and its contract code from `metadata.contractCode`, until task A9 adds shared payments config.
+
+**Next Sprint Focus:**
+Task A3 webhook pipeline and replay log, and task A4a ledger service. Directive B and C tasks remain separate branches.

@@ -1,7 +1,7 @@
 # File Summaries (Index-First Lookup)
 
 > **Metadata**
-> - last-updated-by: cloud-session (execute-feature A1 and sync-context)
+> - last-updated-by: cloud-session (execute-feature A2a and A2b, sync-context, and update-ai-system)
 > - last-verified-against-code: 2026-12-26
 > - staleness-policy: auto-regenerable
 
@@ -110,8 +110,48 @@
 - **Last-changed:** 2026-12-26
 
 ### modules/payments/src/index.ts
-- **Purpose:** Payments package skeleton with custody rule and payment event helper.
-- **Exports:** `PAYMENTS_MODULE_VERSION`, `DEFAULT_CURRENCY`, `CUSTODY_RULE`, `createPaymentSucceededEvent`.
+- **Purpose:** Payments package entry point with custody rule, payment event helper, and exports for money, webhooks, and provider adapters.
+- **Exports:** `PAYMENTS_MODULE_VERSION`, `DEFAULT_CURRENCY`, `CUSTODY_RULE`, `createPaymentSucceededEvent`, plus money, webhook, and provider exports.
+- **Last-changed:** 2026-12-26
+
+### modules/payments/src/providers/types.ts
+- **Purpose:** Shared payment adapter operation input and result types, validation helpers, response builders, and `ProviderRequestError`.
+- **Exports:** Payment adapter input and result types and validation helpers.
+- **Last-changed:** 2026-12-26
+
+### modules/payments/src/providers/http.ts
+- **Purpose:** Provider HTTP wrapper with injectable fetch, 15 second timeout, JSON parse, and status error mapping.
+- **Exports:** `requestProvider`, `requestProviderJson`, `mapHttpStatusError`, `ProviderFetch`, `JSON_HEADERS`, `PROVIDER_REQUEST_TIMEOUT_MS`.
+- **Last-changed:** 2026-12-26
+
+### modules/payments/src/providers/signature.ts
+- **Purpose:** Timing safe hex signature comparison with length and format checks.
+- **Exports:** `timingSafeHexEqual`.
+- **Last-changed:** 2026-12-26
+
+### modules/payments/src/providers/paystack.ts
+- **Purpose:** Paystack adapter for initialize, verify, transfer, raw-body webhook signature checks, and charge, transfer, and dedicated account webhook parsing.
+- **Exports:** `createPaystackAdapter`, `verifyPaystackWebhookSignature`, `PAYSTACK_PROVIDER_ID`, `PAYSTACK_BASE_URL`, `PAYSTACK_CAPABILITIES`.
+- **Last-changed:** 2026-12-26
+
+### modules/payments/src/providers/monnify.ts
+- **Purpose:** Test-mode Monnify adapter for initialize, verify, token caching, raw-body webhook signature checks, and `SUCCESSFUL_TRANSACTION` parsing.
+- **Exports:** `createMonnifyAdapter`, `verifyMonnifyWebhookSignature`, `MONNIFY_PROVIDER_ID`, `MONNIFY_PROVIDER_LABEL`, `MONNIFY_SANDBOX_BASE_URL`, `MONNIFY_CAPABILITIES`.
+- **Last-changed:** 2026-12-26
+
+### modules/payments/tests/providers/helpers.ts
+- **Purpose:** Fake HTTP helper that records calls and parses JSON request bodies for provider tests.
+- **Exports:** n/a (test helper)
+- **Last-changed:** 2026-12-26
+
+### modules/payments/tests/providers/paystack.test.ts
+- **Purpose:** Paystack adapter tests for request shapes, error mapping, timeouts, signatures, fixtures, and shared provider contract checks over fake HTTP.
+- **Exports:** n/a (test file)
+- **Last-changed:** 2026-12-26
+
+### modules/payments/tests/providers/monnify.test.ts
+- **Purpose:** Monnify adapter tests for auth, token cache, unit conversion, test mode lock, errors, signatures, fixtures, and shared provider contract checks over fake HTTP.
+- **Exports:** n/a (test file)
 - **Last-changed:** 2026-12-26
 
 ### modules/payments/src/webhook.ts
@@ -180,12 +220,12 @@
 - **Last-changed:** 2026-12-26
 
 ### modules/payments/PRD.md
-- **Purpose:** Draft payments PRD with custody rule, version plan, money module notes, webhook replay tests, and parity list. Uses adapter id `monnify`, label `Moniepoint (Monnify)`, and test mode only.
+- **Purpose:** Draft payments PRD with custody rule, version plan, money and provider adapter notes, webhook replay tests, and parity list. Uses adapter id `monnify`, label `Moniepoint (Monnify)`, and test mode only.
 - **Exports:** n/a (PRD document)
 - **Last-changed:** 2026-12-26
 
 ### modules/payments/README.md
-- **Purpose:** Payments package overview, custody rule, money helper notes, provider status, and test command.
+- **Purpose:** Payments package overview, custody rule, money helper notes, provider adapter usage, error codes, provider status, and test command.
 - **Exports:** n/a (package README)
 - **Last-changed:** 2026-12-26
 
@@ -235,7 +275,7 @@
 - **Last-changed:** 2026-12-26
 
 ### docs/status.md
-- **Purpose:** Current done, open, owner needs, and QA status after Directive 0.
+- **Purpose:** Current done, open, owner needs, and QA status after tasks A2a and A2b.
 - **Exports:** n/a (status document)
 - **Last-changed:** 2026-12-26
 

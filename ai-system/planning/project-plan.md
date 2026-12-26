@@ -1,7 +1,7 @@
 # Project Plan
 
 > **Metadata**
-> - last-updated-by: cloud-session (directive 0 execution)
+> - last-updated-by: cloud-session (execute-feature A2a and A2b)
 > - last-verified-against-code: 2026-12-26
 > - staleness-policy: re-verify if project scope or phase changes
 
@@ -20,7 +20,7 @@
 - [x] Directive 0 fixes: default light and dark theme, token aliases and discovery, Tailwind v3 and v4 output, PRD reference updates, and open question cleanup
 
 ## Phase 2 - Core Modules
-- [ ] Payments v1: Paystack adapter, bank transfer flow, webhooks, ledger, wallets, reconciliation, checkout and wallet UI
+- [ ] Payments v1: Paystack and Monnify adapters done. Bank transfer flow, webhooks, ledger, wallets, reconciliation, checkout and wallet UI pending.
 - [ ] Ads v1: fill engine, AdSense, Ad Manager, house ads, tracking, consent, labels, dashboard, adapters
 - [ ] Data-kit v1: load, clean, profile, chart, deterministic commentary, export, CLI, HTTP API, TS client, row scoping
 - [ ] Ads v2: self-serve native ads, advertiser accounts, campaigns, moderation, budgets, targeting, reports, payments link

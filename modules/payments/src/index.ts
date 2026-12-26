@@ -6,6 +6,22 @@ import {
 
 export * from "./money.js";
 export * from "./webhook.js";
+export * from "./providers/paystack.js";
+export * from "./providers/monnify.js";
+export type { ProviderFetch } from "./providers/http.js";
+export type {
+  InitializePaymentInput,
+  PaymentInitializationResult,
+  PaymentProviderStatus,
+  PaymentTransferInput,
+  PaymentTransferResult,
+  PaymentVerificationResult,
+  VerifyPaymentInput,
+  WebhookParseInput,
+  WebhookParseResult,
+  WebhookSignatureInput,
+  WebhookSignatureResult,
+} from "./providers/types.js";
 
 export const PAYMENTS_MODULE_VERSION = "0.1.0";
 
