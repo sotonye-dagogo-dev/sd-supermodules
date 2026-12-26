@@ -3,8 +3,8 @@
 Repo: `sotonye-dagogo-dev/crelab` at commit `1227545cb1de401ac2775f62b89d3bd53b85c04d`.
 Read date: 2026-12-23.
 
-Owner-confirmed facts: Crellab has Paystack and Moniepoint connected in test mode. Crellab may have a good config structure.
-Code note: the inspected repo names the second provider `Monnify`, not Moniepoint. See the open question below.
+Owner-confirmed facts: Crellab has Paystack and Moniepoint (Monnify) connected in test mode. Crellab may have a good config structure.
+Code note: the inspected repo uses adapter id `monnify` at `lib/payments/monnify.ts`. Docs label the provider `Moniepoint (Monnify)` and keep it `test mode only`. The owner naming check with the provider dashboard stays open in `analysis/open-questions.md` item 3.
 
 ## 1. Stack and exact versions
 
@@ -24,9 +24,9 @@ Code note: the inspected repo names the second provider `Monnify`, not Moniepoin
 | --- | --- | --- | --- | --- |
 | ads | no ad code found in inspected paths | n/a | verified-in-code | Search covered `app`, `lib`, `services`, and `config`. |
 | payments | `lib/payments/paystack.ts` | `paystackAdapter` at line 52 | verified-in-code | One provider adapter shape with init, verify, and webhook checks. |
-| payments | `lib/payments/monnify.ts` | `monnifyAdapter` at line 421 | verified-in-code | Amount helpers at lines 92 and 99. Webhook check at line 103. |
+| payments | `lib/payments/monnify.ts` | `monnifyAdapter` at line 421, adapter id `monnify` | verified-in-code | Amount helpers at lines 92 and 99. Webhook check at line 103. Docs label is `Moniepoint (Monnify)`. Test mode only. |
 | payments | `app/api/webhooks/paystack/route.ts` | `POST` at line 13 | verified-in-code | Handles `charge.success`, transfer events, and dedicated account events. |
-| payments | `app/api/webhooks/monnify/route.ts` | `POST` at line 26 | verified-in-code | Handles `SUCCESSFUL_TRANSACTION`. Test mode only. |
+| payments | `app/api/webhooks/monnify/route.ts` | `POST` at line 26 | verified-in-code | Handles `SUCCESSFUL_TRANSACTION`. Adapter id `monnify`, label `Moniepoint (Monnify)`. Test mode only. |
 | wallets | `services/WalletService.ts` | `WalletService` at line 94 | verified-in-code | Wallet operations and idempotent top-ups. |
 | wallets | `services/EscrowService.ts` | `EscrowService` at line 245 | verified-in-code | Escrow hold and release flow. |
 | data | no standalone analytics package found | n/a | verified-in-code | Admin analytics routes exist under `app/api/admin/analytics`. |
@@ -50,7 +50,7 @@ Code note: the inspected repo names the second provider `Monnify`, not Moniepoin
 
 - Provider selection and test mode live in `config/platform.config.ts` lines 50 to 54. Provider modules read environment settings directly. Shared rules move credentials into one server config object. Status: verified-in-code.
 - The adapter shape is close to the shared provider interface. Shared rules add one contract test suite for all adapters. Status: verified-in-code.
-- Provider names differ between the directive and the code. The code has `MONNIFY`. Status: verified-in-code.
+- The code uses adapter id `monnify`. Docs label the provider `Moniepoint (Monnify)`. The owner naming check with the provider dashboard stays open. Status: verified-in-code for the adapter id. Test mode only. Status: owner-confirmed for test mode.
 - The payout and refund code paths exist in `lib/payments/monnify.ts`. Shared rules need explicit custody notes before reuse. Status: verified-in-code.
 - The config object mixes public copy, fees, and provider switches. Shared rules split public config from server-only config. Status: verified-in-code.
 - No production claim is verified. Owner says both providers are in test mode. Status: owner-confirmed for test mode.
@@ -62,11 +62,11 @@ Code note: the inspected repo names the second provider `Monnify`, not Moniepoin
 3. Move the webhook route logic into reusable handlers. Add replay tests from sanitized payloads.
 4. Move the platform config shape into `@sd-supermodules/shared` config with JSON Schema validation.
 5. Keep host-specific category, booking, and copy settings in Crellab.
-6. Mark the Monnify adapter as test mode only until the owner confirms a live transaction.
+6. Mark the `monnify` adapter as `test mode only` until the owner confirms a live transaction. Use label `Moniepoint (Monnify)` in docs.
 
 ## 7. Questions for the owner
 
-- The directive names Moniepoint. The code uses Monnify. Which provider is correct?
-- Is the `monnify` config entry the same provider as Moniepoint, or a second one?
-- When will live credentials be available?
+- Confirm the label `Moniepoint (Monnify)` in the provider dashboard. Docs use adapter id `monnify`.
+- Is the `monnify` config entry the same provider as Moniepoint? Docs treat it as one provider with two names.
+- When will live credentials be available? The adapter stays `test mode only` until then.
 - Which config keys must stay public and which must move to the server config?

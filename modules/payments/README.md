@@ -14,7 +14,7 @@ The provider holds the money. The kit keeps the ledger. Do not add a design that
 
 - Paystack: v1.
 - Bank transfer fallback: v1.
-- Moniepoint: test mode only until the owner confirms a live transaction.
+- Moniepoint (Monnify), adapter id `monnify`: test mode only until the owner confirms a live transaction.
 - Crellab code uses Monnify. Confirm the provider name with the owner.
 
 ## Tests

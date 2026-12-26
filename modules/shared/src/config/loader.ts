@@ -249,12 +249,15 @@ export function isServerConfig(value: unknown): value is BrandedServerConfig {
  * Remove server-only provider data before a value reaches client code.
  */
 export function toPublicConfig(config: ServerConfig | SharedConfig): SharedConfig {
-  const { version, currency, locale, tokens, pagination, features } = config;
+  const { version, currency, locale, tokens, tokenAliases, tokenDiscovery, pagination, features } =
+    config;
   return deepFreeze({
     version,
     currency,
     locale,
     tokens: cloneValue(tokens),
+    tokenAliases: cloneValue(tokenAliases),
+    tokenDiscovery: cloneValue(tokenDiscovery),
     pagination: cloneValue(pagination),
     features: cloneValue(features),
   });

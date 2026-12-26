@@ -1,8 +1,8 @@
 # System Architecture
 
 > **Metadata**
-> - last-updated-by: cloud-session (sync-context and update-ai-system)
-> - last-verified-against-code: 2026-12-25
+> - last-updated-by: cloud-session (directive 0 execution)
+> - last-verified-against-code: 2026-12-26
 > - staleness-policy: re-verify before trusting if any architecture-affecting commits have been made since last-verified-against-code
 
 > **Overview:** How the system is structured - layers, modules, data flow, and configuration. Agents designing or changing structure must read this first.
@@ -32,7 +32,7 @@ Host Project (Next.js / Angular / Python / etc.)
 | ads | Multi-source ad insertion, house ads, tracking | `modules/ads/PRD.md`, `modules/ads/src/index.ts` | shared |
 | data-kit | Data loading, cleaning, analysis, charting | `modules/data-kit/PRD.md`, `modules/data-kit/src/index.ts`, `modules/data-kit/core-py/` | shared |
 | payments | Provider-neutral payments, double-entry ledger, wallets, webhook replay | `modules/payments/PRD.md`, `modules/payments/src/index.ts`, `modules/payments/src/webhook.ts` | shared |
-| shared | Config, design tokens, event/ledger contracts, provider interface, storage interfaces, secret rules, contract harness | `modules/shared/README.md`, `modules/shared/src/` | none |
+| shared | Config, design tokens, event/ledger contracts, provider interface, storage interfaces, secret rules, contract harness | `modules/shared/README.md`, `modules/shared/src/`, `modules/shared/styles/tailwind-v4.css` | none |
 
 ---
 
@@ -48,7 +48,7 @@ Host project supplies server settings through the branded server config object. 
 
 ### CI and Release Flow
 
-The owner copied the CI and release workflow templates from the old `ci/` folder into `.github/workflows/` and removed `ci/`. CI runs Node and Python jobs, contract tests, secret scan, workflow lint, and the writing check. Release runs Changesets in dry-run mode until the owner enables publish. `scripts/check-writing.mjs` still expects `ci/` and fails when the folder is absent.
+The owner copied the CI and release workflow templates from the old `ci/` folder into `.github/workflows/` and removed `ci/`. CI runs Node and Python jobs, contract tests, secret scan, workflow lint, and the writing check. Release runs Changesets in dry-run mode until the owner enables publish. `scripts/check-writing.mjs` skips folders that do not exist, so the removed `ci/` folder no longer blocks lint.
 
 ---
 
@@ -58,10 +58,14 @@ The owner copied the CI and release workflow templates from the old `ci/` folder
 |-----------|---------|----------|---------|
 | `currency` | Default ISO currency code | shared config | `NGN` |
 | `locale` | Default locale | shared config | `en-NG` |
-| `tokens` | Host token overrides | shared config | neutral token set |
+| `tokens` | Host token overrides | shared config | light theme values applied by mode |
+| `tokenAliases` | Map module token names to host CSS variables | shared config | empty |
+| `tokenDiscovery` | Read host CSS variables at runtime and fall back to defaults | shared config | `{ enabled: true }` |
 | `pagination.defaultPageSize` | Default page size | shared config | 25 |
 | `providers` | Server provider settings | server config only | empty |
 | `features` | Feature switches | shared config | empty |
+
+The shared tokens and config code lives in `modules/shared/src/tokens/tokens.ts`, `modules/shared/src/config/schema.ts`, and `modules/shared/src/config/loader.ts`. The token layer provides light and dark default themes, token resolution with aliases and runtime host discovery, a Tailwind v3 preset, and Tailwind v4 `@theme` CSS output. The default theme notes and contrast results live in `modules/shared/docs/default-theme.md`.
 
 ---
 

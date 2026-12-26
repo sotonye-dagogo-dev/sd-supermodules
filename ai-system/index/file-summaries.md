@@ -1,8 +1,8 @@
 # File Summaries (Index-First Lookup)
 
 > **Metadata**
-> - last-updated-by: cloud-session (sync-context and update-ai-system)
-> - last-verified-against-code: 2026-12-25
+> - last-updated-by: cloud-session (directive 0 execution and update-ai-system)
+> - last-verified-against-code: 2026-12-26
 > - staleness-policy: auto-regenerable
 
 > **Overview:** 1-3 lines per source file.
@@ -15,19 +15,34 @@
 - **Last-changed:** 2026-12-23
 
 ### modules/shared/src/config/schema.ts
-- **Purpose:** JSON Schema definitions for shared config, server config, and provider server settings.
+- **Purpose:** JSON Schema definitions for shared config, server config, provider server settings, token aliases, and token discovery.
 - **Exports:** `sharedConfigSchema`, `serverConfigSchema`, `SharedConfig`, `ServerConfig`.
-- **Last-changed:** 2026-12-23
+- **Last-changed:** 2026-12-26
 
 ### modules/shared/src/config/loader.ts
-- **Purpose:** JSON Schema config loader with path errors, defaults, server config branding, and public config stripping.
+- **Purpose:** JSON Schema config loader with path errors, defaults, server config branding, and public config stripping. Keeps token aliases and discovery in public config.
 - **Exports:** `validateConfig`, `loadConfig`, `loadServerConfig`, `isServerConfig`, `toPublicConfig`, `ConfigValidationError`.
-- **Last-changed:** 2026-12-23
+- **Last-changed:** 2026-12-26
 
 ### modules/shared/src/tokens/tokens.ts
-- **Purpose:** Default CSS token variables, token merge, CSS output, and Tailwind preset.
-- **Exports:** `DEFAULT_TOKENS`, `mergeTokens`, `renderTokensCss`, `buildTokensCss`, `createTailwindPreset`, `tailwindPreset`.
-- **Last-changed:** 2026-12-23
+- **Purpose:** Light and dark default themes for color, spacing, radius, type, motion, and elevation. Token merge, theme CSS, alias resolution, runtime host discovery, alias warnings, Tailwind v3 preset, and Tailwind v4 `@theme` output.
+- **Exports:** `LIGHT_TOKENS`, `DARK_TOKENS`, `DEFAULT_TOKENS`, `mergeTokens`, `renderTokensCss`, `buildTokensCss`, `renderThemeCss`, `buildThemeCss`, `resolveThemeTokens`, `validateTokenAliases`, `detectHostTokenSource`, `createTailwindPreset`, `tailwindPreset`, `renderTailwindThemeCss`, `buildTailwindThemeCss`.
+- **Last-changed:** 2026-12-26
+
+### modules/shared/styles/tailwind-v4.css
+- **Purpose:** Generated Tailwind v4 `@theme` CSS output for the default light token set.
+- **Exports:** n/a (CSS file)
+- **Last-changed:** 2026-12-26
+
+### modules/shared/docs/default-theme.md
+- **Purpose:** Default light and dark theme design notes, token scales, WCAG AA contrast table, alias and discovery notes, and static UI gate results.
+- **Exports:** n/a (design document)
+- **Last-changed:** 2026-12-26
+
+### modules/shared/README.md
+- **Purpose:** Shared package overview, config, tokens, aliases, discovery, and Tailwind v3 and v4 usage.
+- **Exports:** n/a (package README)
+- **Last-changed:** 2026-12-26
 
 ### modules/shared/src/events/events.ts
 - **Purpose:** Versioned event contract and validation for ads, payments, and ledger events.
@@ -145,24 +160,39 @@
 - **Last-changed:** 2026-12-23
 
 ### modules/ads/PRD.md
-- **Purpose:** Draft ads module PRD with version plan, capabilities, stack rows, readiness checklist, and evidence.
+- **Purpose:** Draft ads module PRD with version plan, capabilities, stack rows, readiness checklist, and evidence. myharvesthub is the v1 and v2 base. Along is greenfield and the pilot. Transact Store reboot is a greenfield consumer.
 - **Exports:** n/a (PRD document)
-- **Last-changed:** 2026-12-23
+- **Last-changed:** 2026-12-26
 
 ### modules/data-kit/PRD.md
-- **Purpose:** Draft data kit PRD with tiers, benchmark results, delivery list, and evidence.
+- **Purpose:** Draft data kit PRD with tiers, benchmark results, delivery list, and evidence. Transact Store reboot is greenfield with skipped analysis.
 - **Exports:** n/a (PRD document)
-- **Last-changed:** 2026-12-23
+- **Last-changed:** 2026-12-26
 
 ### modules/payments/PRD.md
-- **Purpose:** Draft payments PRD with custody rule, version plan, webhook replay tests, and parity list.
+- **Purpose:** Draft payments PRD with custody rule, version plan, webhook replay tests, and parity list. Uses adapter id `monnify`, label `Moniepoint (Monnify)`, and test mode only.
 - **Exports:** n/a (PRD document)
-- **Last-changed:** 2026-12-23
+- **Last-changed:** 2026-12-26
+
+### analysis/Crellab.md
+- **Purpose:** Evidence-based Crellab analysis with adapter id `monnify` and label `Moniepoint (Monnify)`.
+- **Exports:** n/a (analysis document)
+- **Last-changed:** 2026-12-26
+
+### analysis/Transact-Store.md
+- **Purpose:** Skipped analysis. Reboot planned. Greenfield consumer with no repository access needed.
+- **Exports:** n/a (analysis document)
+- **Last-changed:** 2026-12-26
+
+### analysis/open-questions.md
+- **Purpose:** Resolved and open questions with owner items.
+- **Exports:** n/a (analysis document)
+- **Last-changed:** 2026-12-26
 
 ### scripts/check-writing.mjs
-- **Purpose:** Check docs for em dashes and complex words.
+- **Purpose:** Check docs for em dashes and complex words. Skips folders that do not exist.
 - **Exports:** CLI script.
-- **Last-changed:** 2026-12-23
+- **Last-changed:** 2026-12-26
 
 ### scripts/check-client-secrets.mjs
 - **Purpose:** Block secret names and key formats in client code.
@@ -185,14 +215,14 @@
 - **Last-changed:** 2026-12-23
 
 ### docs/adoption.md
-- **Purpose:** Host adoption guide with config, migrations, and Renovate example.
+- **Purpose:** Host adoption guide with config, migrations, Tailwind v3 and v4 usage, token alias examples, and Renovate example.
 - **Exports:** n/a (guide)
-- **Last-changed:** 2026-12-23
+- **Last-changed:** 2026-12-26
 
 ### docs/status.md
-- **Purpose:** Current done, open, owner needs, and QA status.
+- **Purpose:** Current done, open, owner needs, and QA status after Directive 0.
 - **Exports:** n/a (status document)
-- **Last-changed:** 2026-12-23
+- **Last-changed:** 2026-12-26
 
 ### .github/workflows/ci.yml and .github/workflows/release.yml
 - **Purpose:** CI and release workflows copied by the owner from the old `ci/` staging folder.

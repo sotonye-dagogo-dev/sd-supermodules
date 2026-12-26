@@ -67,16 +67,64 @@ For the Python core, add a `pep621` rule with package name `sd-supermodules-data
 
 ## Design tokens
 
-Import the CSS variables once in the host global stylesheet:
+The module default theme is a fallback. The host design system is the authority.
+The default theme has light and dark modes. It includes color, spacing, radius, type, motion, and elevation tokens.
+
+### Light, dark, and host overrides
+
+Write the theme CSS once in the host global stylesheet. The output includes `:root`, a system dark media query, a `[data-theme="dark"]` block, and a reduced motion rule.
 
 ```ts
-import { buildTokensCss, loadConfig } from "@sd-supermodules/shared";
+import { buildThemeCss, loadConfig } from "@sd-supermodules/shared";
 
 const config = loadConfig({ tokens: { "--color-primary": "#00623b" } });
-const css = buildTokensCss(config);
+const css = buildThemeCss(config);
 ```
 
-Map the same tokens in Tailwind with `createTailwindPreset(config)`.
+Use `data-theme="dark"` or `data-theme="light"` on the root element to force a mode.
+
+Map module token names to host CSS variables with `tokenAliases`. Runtime discovery reads host CSS variables in the browser. A missing alias target adds a warning and keeps the default value.
+
+```ts
+import { loadConfig, resolveThemeTokens } from "@sd-supermodules/shared";
+
+const config = loadConfig({
+  tokenAliases: { "--color-primary": "--color-accent" },
+  tokenDiscovery: { enabled: true },
+  tokens: { "--color-surface": "#ffffff" },
+});
+
+const { tokens, warnings } = resolveThemeTokens({ config });
+```
+
+Precedence is: selected default mode, then host CSS discovery or aliases, then explicit config `tokens`.
+
+### Tailwind v3 preset
+
+Hosts with `tailwind.config.ts` use the preset. The preset maps semantic class names to CSS variables.
+
+```ts
+import { createTailwindPreset, loadConfig } from "@sd-supermodules/shared";
+
+const config = loadConfig({ tokens: { "--color-primary": "#00623b" } });
+export default {
+  presets: [createTailwindPreset(config)],
+};
+```
+
+### Tailwind v4 `@theme`
+
+Hosts with Tailwind v4 use `@theme` in CSS and no config file.
+The repo has a generated reference file at `modules/shared/styles/tailwind-v4.css`.
+The file has an `@theme` block with all default token names.
+Build the same CSS from config with `buildTailwindThemeCss(config)` and write it to the host app.
+
+```css
+@import "tailwindcss";
+@import "./tailwind-v4.css";
+```
+
+Import the theme CSS from `buildThemeCss` after the `@theme` block so host overrides and dark mode values win.
 
 ## Checks in the host
 

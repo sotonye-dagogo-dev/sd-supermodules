@@ -2,8 +2,8 @@
 
 > **Metadata**
 >
-> - last-updated-by: cloud-session (sync-context and update-ai-system)
-> - last-verified-against-code: 2026-12-25
+> - last-updated-by: cloud-session (directive 0 execution)
+> - last-verified-against-code: 2026-12-26
 > - staleness-policy: re-verify when scripts, runtime versions, or CI steps change
 
 > **Overview:** Project facts for checking work. Agents read this file first (see `protocols/environment-readiness.md`). Fill what you know. An agent fills the rest by detection and writes it back here. Keep each cell short.
@@ -35,7 +35,7 @@
 | secret scan | `gitleaks git --redact --no-banner` | 2, 3 | 1 s | Gitleaks must be on PATH. CI installs v8.24.3. |
 | worktree secret scan | `gitleaks detect --source . --no-git --redact` | 1, 2, 3 | 1 s | Same gitleaks binary. |
 | release dry run | `npm run release:dry` | 3 | 3 s | Runs Changesets status and `npm pack --dry-run`. No publish. |
-| writing check | `node scripts/check-writing.mjs` | 0, 1, 2, 3 | 1 s | Blocked by `scripts/check-writing.mjs` when `ci/` is absent. The owner copied workflows to `.github/workflows/` and removed `ci/`. |
+| writing check | `node scripts/check-writing.mjs` | 0, 1, 2, 3 | 1 s | Scans markdown files and skips folders that do not exist. The removed `ci/` folder no longer blocks it. |
 
 ## Headless notes
 
@@ -44,10 +44,11 @@
 - `scripts/actionlint.sh` downloads actionlint to `/tmp/opencode/bin` when no binary is found.
 - Gitleaks is not in the base image. Download it to `/tmp/opencode/bin` or use the CI job.
 - Python benchmark extras are `duckdb`, `polars`, and `pandas`. They are not needed for unit tests.
-- The workflow templates were copied to `.github/workflows/` and `ci/` was removed on 2026-12-25. `scripts/check-writing.mjs` still scans `ci/` and fails with ENOENT.
+- The workflow templates were copied to `.github/workflows/` and `ci/` was removed on 2026-12-25. `scripts/check-writing.mjs` skips missing folders, so lint passes without `ci/`.
 - The data-kit benchmark script is `modules/data-kit/benchmarks/engine_benchmark.py`.
 
 ## Last verified
 
 - 2026-12-23, cloud-session corrective directive: `npm ci`, build, typecheck, lint, format checks, tests, contract tests, workflow lint, gitleaks history and worktree scan, and release dry run all passed.
 - 2026-12-25, cloud-session template update and directive plan: `npm ci`, build, typecheck, format checks, tests, contract tests, Ruff, pytest, workflow lint, gitleaks history and worktree scan, release dry run, and writing check passed. `npm run lint` is blocked by the missing `ci/` path in `scripts/check-writing.mjs`.
+- 2026-12-26, cloud-session directive 0: `npm ci`, build, typecheck, format checks, lint, writing check, client secret check, TypeScript and Python tests, contract tests, workflow lint, gitleaks history and worktree scans (8.30.1), and release dry run passed.

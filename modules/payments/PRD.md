@@ -2,7 +2,7 @@
 
 Status: draft
 Version: 0.1.0
-Last updated: 2026-12-23
+Last updated: 2026-12-26
 
 ## 1. Purpose
 
@@ -14,7 +14,7 @@ The payments kit gives host projects one provider-neutral API for payments, wall
 - Product teams that need one payment flow across provider adapters.
 - First pilot: Crellab.
 - Second adopter: myharvesthub, after the parity tests in section 15 pass.
-- Later adopters: Transact Store and other hosts.
+- Later adopters: the Transact Store reboot and other hosts.
 
 ## 3. Goals and non-goals
 
@@ -48,36 +48,36 @@ Do not add a design that moves custody into the kit. Flag any design that adds s
 | Version | Scope                                                                                                                                                                                                                                                 |
 | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | v1      | Paystack adapter, bank transfer fallback, webhook verification and replay protection, double-entry ledger, wallets, holds and escrow, multi-currency with NGN default, fee and commission rules, reconciliation, checkout UI, wallet UI, rate limits. |
-| v2      | Moniepoint live after owner confirmation, subscriptions, split payments, payouts. Moniepoint stays test mode only until the owner confirms a live transaction.                                                                                        |
+| v2      | Moniepoint (Monnify) live via adapter id `monnify` after owner confirmation, subscriptions, split payments, payouts. Moniepoint (Monnify) stays `test mode only` until the owner confirms a live transaction.                                         |
 | Later   | Flutterwave and Stripe adapters, advanced escrow, reporting through the data kit.                                                                                                                                                                     |
 
 ## 4. Capabilities
 
-| capability                          | version | priority | notes                                                         |
-| ----------------------------------- | ------- | -------- | ------------------------------------------------------------- |
-| Paystack adapter                    | v1      | High     | Initialize, verify, and handle Paystack events.               |
-| Bank transfer fallback              | v1      | High     | Proof upload and owner review flow.                           |
-| Webhook verification and replay log | v1      | High     | Signature check and idempotent replay guard.                  |
-| Double-entry ledger                 | v1      | High     | Append-only entries. Debits equal credits.                    |
-| Wallets and balances                | v1      | High     | User, merchant, and platform wallets derive from the ledger.  |
-| Holds and escrow                    | v1      | High     | Hold then release or reverse for marketplace jobs.            |
-| Multi-currency                      | v1      | High     | NGN is the default. Currency code is required on each entry.  |
-| Fee and commission rules            | v1      | High     | Rules live in config and post ledger entries.                 |
-| Reconciliation job                  | v1      | High     | Compare ledger entries with provider records.                 |
-| Checkout UI                         | v1      | High     | Card, wallet, and bank transfer fallback states.              |
-| Wallet UI                           | v1      | Medium   | Top-up, spend, transfer, and history views.                   |
-| Rate limits                         | v1      | Medium   | Protect payment and webhook routes.                           |
-| Provider contract tests             | v1      | High     | Every adapter passes the shared suite.                        |
-| Webhook replay tests                | v1      | High     | Sanitized fixture replays cover duplicate and ignored events. |
-| Moniepoint test-mode adapter        | v1      | Medium   | Test mode only. No live use.                                  |
-| Moniepoint live enablement          | v2      | Medium   | Only after the owner confirms a live transaction.             |
-| Subscriptions                       | v2      | Medium   | Recurring charges through a provider adapter.                 |
-| Split payments                      | v2      | Medium   | Marketplace commission and seller share.                      |
-| Payouts                             | v2      | Medium   | Provider-backed payouts with audit records.                   |
-| Flutterwave adapter                 | Later   | Low      | Behind the same provider interface.                           |
-| Stripe adapter                      | Later   | Low      | Behind the same provider interface.                           |
-| Advanced escrow                     | Later   | Medium   | More hold rules and dispute states.                           |
-| Reporting through data kit          | Later   | Low      | Read-only ledger and payment reports.                         |
+| capability                             | version | priority | notes                                                         |
+| -------------------------------------- | ------- | -------- | ------------------------------------------------------------- |
+| Paystack adapter                       | v1      | High     | Initialize, verify, and handle Paystack events.               |
+| Bank transfer fallback                 | v1      | High     | Proof upload and owner review flow.                           |
+| Webhook verification and replay log    | v1      | High     | Signature check and idempotent replay guard.                  |
+| Double-entry ledger                    | v1      | High     | Append-only entries. Debits equal credits.                    |
+| Wallets and balances                   | v1      | High     | User, merchant, and platform wallets derive from the ledger.  |
+| Holds and escrow                       | v1      | High     | Hold then release or reverse for marketplace jobs.            |
+| Multi-currency                         | v1      | High     | NGN is the default. Currency code is required on each entry.  |
+| Fee and commission rules               | v1      | High     | Rules live in config and post ledger entries.                 |
+| Reconciliation job                     | v1      | High     | Compare ledger entries with provider records.                 |
+| Checkout UI                            | v1      | High     | Card, wallet, and bank transfer fallback states.              |
+| Wallet UI                              | v1      | Medium   | Top-up, spend, transfer, and history views.                   |
+| Rate limits                            | v1      | Medium   | Protect payment and webhook routes.                           |
+| Provider contract tests                | v1      | High     | Every adapter passes the shared suite.                        |
+| Webhook replay tests                   | v1      | High     | Sanitized fixture replays cover duplicate and ignored events. |
+| Moniepoint (Monnify) test-mode adapter | v1      | Medium   | Adapter id `monnify`. Test mode only. No live use.            |
+| Moniepoint (Monnify) live enablement   | v2      | Medium   | Only after the owner confirms a live transaction.             |
+| Subscriptions                          | v2      | Medium   | Recurring charges through a provider adapter.                 |
+| Split payments                         | v2      | Medium   | Marketplace commission and seller share.                      |
+| Payouts                                | v2      | Medium   | Provider-backed payouts with audit records.                   |
+| Flutterwave adapter                    | Later   | Low      | Behind the same provider interface.                           |
+| Stripe adapter                         | Later   | Low      | Behind the same provider interface.                           |
+| Advanced escrow                        | Later   | Medium   | More hold rules and dispute states.                           |
+| Reporting through data kit             | Later   | Low      | Read-only ledger and payment reports.                         |
 
 ## 5. Architecture
 
@@ -212,12 +212,12 @@ Threats and rules:
 
 ## 13. Milestones
 
-| Milestone | scope                                                               | exit check                                                                                             |
-| --------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| M1        | Ledger, wallet, hold, fee, and commission core                      | Ledger invariant tests pass. Storage contract tests pass.                                              |
-| M2        | Paystack adapter, bank transfer fallback, webhook verify and replay | Provider contract tests pass. Webhook replay tests pass.                                               |
-| M3        | Reconciliation, checkout UI, wallet UI, rate limits                 | Reconciliation tests pass. UI state tests and accessibility checks pass.                               |
-| M4        | v2 Moniepoint live, subscriptions, split payments, payouts          | Moniepoint live test passes only after owner confirmation. Subscription, split, and payout tests pass. |
+| Milestone | scope                                                                                         | exit check                                                                                                       |
+| --------- | --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| M1        | Ledger, wallet, hold, fee, and commission core                                                | Ledger invariant tests pass. Storage contract tests pass.                                                        |
+| M2        | Paystack adapter, bank transfer fallback, webhook verify and replay                           | Provider contract tests pass. Webhook replay tests pass.                                                         |
+| M3        | Reconciliation, checkout UI, wallet UI, rate limits                                           | Reconciliation tests pass. UI state tests and accessibility checks pass.                                         |
+| M4        | v2 Moniepoint (Monnify) live via adapter id `monnify`, subscriptions, split payments, payouts | Moniepoint (Monnify) live test passes only after owner confirmation. Subscription, split, and payout tests pass. |
 
 ## 14. Reference code
 
@@ -237,22 +237,22 @@ Code evidence:
 
 ### Crellab
 
-Owner-confirmed facts: Crellab has Paystack and Moniepoint connected in test mode. Status: `owner-confirmed`. Both stay test mode only. Status: `owner-confirmed`.
+Owner-confirmed facts: Crellab has Paystack and Moniepoint (Monnify) connected in test mode. Adapter id is `monnify`. Status: `owner-confirmed`. Both stay `test mode only`. Status: `owner-confirmed`.
 
 Code evidence:
 
 - Repo `sotonye-dagogo-dev/crelab`: `config/platform.config.ts` `DEFAULT_CONFIG` line 3 has provider selection and test mode flags at lines 50 to 54. Status: `verified-in-code`.
 - Repo `sotonye-dagogo-dev/crelab`: `lib/payments/paystack.ts` `paystackAdapter` line 52. Status: `verified-in-code`.
-- Repo `sotonye-dagogo-dev/crelab`: `lib/payments/monnify.ts` `monnifyAdapter` line 421, `nairaToKobo` line 92, and `koboToNaira` line 99. Status: `verified-in-code`.
+- Repo `sotonye-dagogo-dev/crelab`: `lib/payments/monnify.ts` `monnifyAdapter` line 421, `nairaToKobo` line 92, and `koboToNaira` line 99. Adapter id `monnify`. Status: `verified-in-code`.
 - Repo `sotonye-dagogo-dev/crelab`: `services/WalletService.ts` `WalletService` line 94 and `services/EscrowService.ts` `EscrowService` line 245. Status: `verified-in-code`.
 - Repo `sotonye-dagogo-dev/crelab`: `app/api/webhooks/paystack/route.ts` `POST` line 13 handles `charge.success`, transfer events, and dedicated account events. Status: `verified-in-code`.
 - Repo `sotonye-dagogo-dev/crelab`: `app/api/webhooks/monnify/route.ts` `POST` line 26 handles `SUCCESSFUL_TRANSACTION` at line 63. Status: `verified-in-code`.
-- Provider name note: the inspected code names the second provider `Monnify`. The owner refers to `Moniepoint`. Status of the link between the two names: `unverified`. See `analysis/open-questions.md` item 5.
-- Moniepoint is test mode only until the owner confirms a live transaction. Status: `owner-confirmed` for test mode.
+- Provider name note: docs use adapter id `monnify` and label `Moniepoint (Monnify)`. The owner naming check with the provider dashboard stays open in `analysis/open-questions.md` item 3.
+- Moniepoint (Monnify) stays `test mode only` until the owner confirms a live transaction. Status: `owner-confirmed` for test mode.
 
 ### Transact Store
 
-Repository access is missing. Status: `unverified`.
+Analysis is skipped. The reboot is planned and greenfield. No old repository analysis is needed. Status: `owner-confirmed` for the reboot plan.
 
 ## 15. Adoption plan
 
@@ -263,7 +263,7 @@ Repository access is missing. Status: `unverified`.
 3. Map wallet and escrow flows to the shared ledger and storage interfaces.
 4. Run webhook replay tests with sanitized samples.
 5. Keep both providers in test mode until the owner confirms a live transaction.
-6. Confirm the Monnify or Moniepoint name before live use.
+6. Confirm the `Moniepoint (Monnify)` label in the provider dashboard before live use.
 
 ### myharvesthub second
 
@@ -294,26 +294,27 @@ Parity test list:
 
 ### Later hosts
 
-1. Transact Store after repository access and a stack review.
+1. The Transact Store reboot after its stack review. It is a greenfield consumer of all modules.
 2. Other hosts after provider contract tests and security review.
 
 ## 16. Risks and open questions
 
 - Custody drift is a release blocker. Flag any design that holds funds or pools balances.
-- Moniepoint live access needs owner confirmation. See `analysis/open-questions.md` item 5.
-- The provider name differs between the owner statement and Crellab code. See `analysis/open-questions.md` item 5.
-- Real sanitized webhook payload shapes need owner confirmation. Add a new sample if code shapes differ.
-- myharvesthub repo mapping needs owner confirmation. See `analysis/open-questions.md` item 9.
-- Design system source is unknown. See `analysis/open-questions.md` item 1.
-- Package scope and name need owner approval. See `analysis/open-questions.md` item 3.
-- Copyright holder needs owner confirmation. See `analysis/open-questions.md` item 2.
+- Moniepoint (Monnify) live access needs owner confirmation. Adapter id is `monnify`. See `analysis/open-questions.md` item 3.
+- The owner naming check for `Moniepoint (Monnify)` with the provider dashboard is open. See `analysis/open-questions.md` item 3.
+- Real sanitized webhook payload shapes need owner confirmation. See `analysis/open-questions.md` item 5.
+- myharvesthub repo mapping needs owner confirmation. See `analysis/open-questions.md` item 4.
+- The module default theme is a fallback. Hosts keep their own design system. See `modules/shared/docs/default-theme.md` and resolved item 4.
+- Package scope and name need owner approval. See `analysis/open-questions.md` item 2.
+- Copyright holder needs owner confirmation. See `analysis/open-questions.md` item 1.
 - Provider terms, KYC and AML rules, and data protection duties need legal review.
 - Reconciliation must use provider records. A ledger-only check can hide provider differences.
 - A live cutover without parity tests can break real orders. Keep the old flow until all parity tests pass.
 
 ## 17. Change log
 
-| Date       | Change              | Reason                                                                                                                                                        |
-| ---------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 2026-12-21 | Initial draft       | Created from concept patch.                                                                                                                                   |
-| 2026-12-23 | Draft 0.1.0 rewrite | Added version plan, multi-currency, holds and escrow, fee rules, custody rule, sanitized webhook replay tests, evidence labels, and myharvesthub parity list. |
+| Date       | Change                              | Reason                                                                                                                                                                                |
+| ---------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-21 | Initial draft                       | Created from concept patch.                                                                                                                                                           |
+| 2026-12-23 | Draft 0.1.0 rewrite                 | Added version plan, multi-currency, holds and escrow, fee rules, custody rule, sanitized webhook replay tests, evidence labels, and myharvesthub parity list.                         |
+| 2026-12-26 | Directive 0.5, 0.7, 0.8 docs update | Renamed provider docs to adapter id `monnify` with label `Moniepoint (Monnify)`. Kept `test mode only`. Marked Transact Store reboot as greenfield. Updated open question references. |

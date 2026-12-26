@@ -2,7 +2,7 @@
 
 Status: draft
 Version: 0.1.0
-Last updated: 2026-12-23
+Last updated: 2026-12-26
 
 ## 1. Purpose
 
@@ -239,7 +239,7 @@ The kit keeps no database. Host storage stays under host control.
 - Repo `sotonye-dagogo-dev/crelab`: `app/api/admin/analytics/route.ts` `GET` line 13. Status: `verified-in-code`. Admin platform analytics overview.
 - Repo `sotonye-dagogo-dev/harvesthub-reboot`: `app/api/telemetry/off-platform-contact/route.ts` `POST` line 7. Status: `verified-in-code`. Lightweight telemetry marker with no full analytics sink yet.
 - Repo `sotonye-dagogo-dev/along-app`: `prisma/schema.prisma` `AnalyticsEvent` line 439 is a record model, not a full reporting kit. Status: `verified-in-code`.
-- Repo Transact Store: repository access is missing. Status: `unverified`.
+- Transact Store: the reboot is planned and analysis is skipped. No old repository analysis is needed. Treat the reboot as a greenfield consumer of all modules. Status: `owner-confirmed` for the reboot plan.
 - The data kit has no production use claim. Status: `unverified`.
 
 ## 15. Adoption plan
@@ -248,15 +248,15 @@ The kit keeps no database. Host storage stays under host control.
 2. Use Along analytics records as a test source for v2 events. Status of the source model: `verified-in-code`.
 3. Use Crellab admin analytics as a report pattern reference. Status of the route: `verified-in-code`.
 4. Use myharvesthub order and telemetry data for read-only report tests when the host agrees.
-5. Add Transact Store after repository access and a stack review.
+5. Add the Transact Store reboot after its stack review. It is a greenfield consumer of all modules.
 6. Each host supplies read-only data sources and token overrides. The kit owns no database.
 
 ## 16. Risks and open questions
 
-- The owner design system source is unknown. See `analysis/open-questions.md` item 1.
-- Package names and scope need owner approval. See `analysis/open-questions.md` item 3.
-- Transact Store repository access is missing. See `analysis/open-questions.md` item 7.
-- Copyright holder in `LICENSE` needs owner confirmation. See `analysis/open-questions.md` item 2.
+- The module default theme is a fallback. Hosts keep their own design system. See `modules/shared/docs/default-theme.md` and resolved item 4.
+- Package names and scope need owner approval. See `analysis/open-questions.md` item 2.
+- The Transact Store reboot is greenfield and analysis is skipped. See resolved item 6.
+- Copyright holder in `LICENSE` needs owner confirmation. See `analysis/open-questions.md` item 1.
 - Large exports can use much memory. Stream and chunk exports before v1 release.
 - AI answers can be wrong. The v3 provider must show facts and generated queries. AI never replaces rule-based output.
 - Raw row sharing with AI providers raises privacy risk. Default to summary statistics.
@@ -265,7 +265,8 @@ The kit keeps no database. Host storage stays under host control.
 
 ## 17. Change log
 
-| Date       | Change              | Reason                                                                                                                                  |
-| ---------- | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| 2026-12-21 | Initial draft       | Created from concept patch.                                                                                                             |
-| 2026-12-23 | Draft 0.1.0 rewrite | Added two tiers, version plan, deterministic tests, engine benchmark results, delivery list, generated query rule, and evidence labels. |
+| Date       | Change                            | Reason                                                                                                                                  |
+| ---------- | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-21 | Initial draft                     | Created from concept patch.                                                                                                             |
+| 2026-12-23 | Draft 0.1.0 rewrite               | Added two tiers, version plan, deterministic tests, engine benchmark results, delivery list, generated query rule, and evidence labels. |
+| 2026-12-26 | Directive 0.7 and 0.8 docs update | Marked Transact Store reboot as greenfield with skipped analysis. Updated adoption order and open question references.                  |

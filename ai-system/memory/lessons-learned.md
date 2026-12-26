@@ -1,8 +1,8 @@
 # Lessons Learned
 
 > **Metadata**
-> - last-updated-by: cloud-session (sync-context and update-ai-system)
-> - last-verified-against-code: 2026-12-25
+> - last-updated-by: cloud-session (directive 0 execution)
+> - last-verified-against-code: 2026-12-26
 > - staleness-policy: each entry has its own staleness - check supersedes links
 
 > **Overview:** Practical knowledge accumulated during development - things that worked well, things that didn't, and patterns worth repeating. Different from `repair-system.md` (tracks errors); this file tracks development process insights and architectural wisdom. Uses supersedes/superseded-by links for evolving practices.
@@ -85,4 +85,18 @@ Skip rule definition files in the writing checker. Keep the rule text as the sou
 A checker scans docs that define checker rules.
 
 **Supersedes:** None
+**Superseded by:** None
+
+## [Missing optional folders should skip cleanly]
+
+**Context:**
+Directive 0 removed the `ci/` staging folder after the owner copied workflows to `.github/workflows/`. `scripts/check-writing.mjs` failed with ENOENT until it returned early for missing folders.
+
+**What We Learned:**
+A folder scanner for optional paths must check whether the folder exists. The `existsSync` guard fixed lint without changing checks on existing folders.
+
+**Apply When:**
+A script walks folders that can be removed or created by an owner action.
+
+**Supersedes:** [Writing checker scans removed ci folder]
 **Superseded by:** None

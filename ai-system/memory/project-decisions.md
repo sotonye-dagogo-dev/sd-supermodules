@@ -1,8 +1,8 @@
 # Project Decisions
 
 > **Metadata**
-> - last-updated-by: (set on first entry)
-> - last-verified-against-code: (set after decision review)
+> - last-updated-by: cloud-session (directive 0 execution)
+> - last-verified-against-code: 2026-12-26
 > - staleness-policy: each entry has its own staleness - check supersedes links
 
 > **Overview:** Log of significant architectural, technical, and product decisions. Agents consult this before proposing changes to avoid contradicting prior reasoning. Uses supersedes/superseded-by links so contradictory entries are explicitly resolved rather than both appearing equally valid.
@@ -33,6 +33,44 @@
 ---
 
 ## Decisions
+
+### Module default theme is a fallback and host tokens win
+
+**Decision:** Ship a light and dark default theme with matching token names. Resolve tokens in this order: selected default mode, host CSS variable discovery through `tokenAliases` or matching token names, then explicit config `tokens`. A missing alias adds a warning and keeps the default value. Hosts can turn discovery off with `tokenDiscovery.enabled`.
+**Date:** 2026-12-26
+**Made by:** cloud-session (directive 0 execution)
+**Supersedes:** None
+**Superseded by:** None
+
+**Reason:**
+The host design system is authoritative. The module default theme is a safe fallback. The order lets a host discover its CSS variables at runtime and still keep one explicit config override path.
+
+**Alternatives Considered:**
+- Make module tokens the source of truth. Rejected because it conflicts with the host design system authority.
+- Give config tokens lower priority than discovery. Rejected because explicit config should be predictable.
+
+**Implications:**
+- Tailwind v3 uses the preset. Tailwind v4 uses the generated `@theme` CSS output.
+- Component styles read CSS variables and do not hardcode raw values.
+- Contrast tests guard WCAG AA for the default theme.
+
+### Skips missing folders in the writing checker
+
+**Decision:** `scripts/check-writing.mjs` returns when a target folder does not exist.
+**Date:** 2026-12-26
+**Made by:** cloud-session (directive 0 execution)
+**Supersedes:** None
+**Superseded by:** None
+
+**Reason:**
+The owner copied workflow files to `.github/workflows/` and removed the `ci/` staging folder. Task 0.D requires the tier 3 gates to pass. The guard is a small QA fix with no behavior change for existing folders.
+
+**Alternatives Considered:**
+- Create a temporary `ci/` folder for QA. Rejected because the folder should not remain and lint would still fail for the owner.
+
+**Implications:**
+- `npm run lint` passes without the removed folder.
+- New optional markdown folders can be removed without breaking the check.
 
 ### PDF extraction backend for the design-asset viewer
 

@@ -15,8 +15,19 @@ describe("config system", () => {
     expect(config.currency).toBe("NGN");
     expect(config.locale).toBe("en-NG");
     expect(config.tokens).toEqual({});
+    expect(config.tokenAliases).toEqual({});
+    expect(config.tokenDiscovery).toEqual({ enabled: true });
     expect(config.pagination.defaultPageSize).toBe(25);
     expect(config.features).toEqual({});
+  });
+
+  it("loads token aliases and discovery settings", () => {
+    const config = loadConfig({
+      tokenAliases: { "--color-primary": "--color-accent" },
+      tokenDiscovery: { enabled: false },
+    });
+    expect(config.tokenAliases).toEqual({ "--color-primary": "--color-accent" });
+    expect(config.tokenDiscovery).toEqual({ enabled: false });
   });
 
   it("uses the JSON Schema as the source of truth", () => {

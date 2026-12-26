@@ -1,8 +1,8 @@
 # Dependency Graph
 
 > **Metadata**
-> - last-updated-by: cloud-session (corrective directive)
-> - last-verified-against-code: 2026-12-23
+> - last-updated-by: cloud-session (directive 0 execution and update-ai-system)
+> - last-verified-against-code: 2026-12-26
 > - staleness-policy: auto-regenerable
 
 > **Overview:** Maps how modules depend on each other.
@@ -40,4 +40,4 @@ Host Project
 - `ruff`: Python lint and format (0.17.8).
 - `pytest`: Python tests (9.2.0).
 - `actionlint`: workflow lint (downloaded on demand by `scripts/actionlint.sh`).
-- `gitleaks`: secret scan (8.24.3 in CI and pre-commit; not a package dependency).
+- `gitleaks`: secret scan (8.24.3 in CI and pre-commit; 8.30.1 was used for the local directive 0 scan; not a package dependency).

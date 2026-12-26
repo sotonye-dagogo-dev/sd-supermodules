@@ -1,9 +1,9 @@
 # Development Task Queue
 
 > **Metadata**
-> - last-updated-by: cloud-session (plan-feature for directive set)
-> - last-verified-against-code: 2026-12-25
-> - last-synced: 2026-12-25
+> - last-updated-by: cloud-session (directive 0 execution)
+> - last-verified-against-code: 2026-12-26
+> - last-synced: 2026-12-26
 > - staleness-policy: re-verify before each session
 
 > **Overview:** Sprint-level task queue.
@@ -20,7 +20,7 @@
 | [M] | Complete evidence-based analysis and open questions | [x] |
 | [M] | Complete draft PRDs for ads, data-kit, and payments | [x] |
 | [S] | Record QA gates, test results, status, and sync docs | [x] |
-| [L] | Copy `ci/` workflows into `.github/workflows/` (owner action due runner rule) | [ ] |
+| [L] | Copy `ci/` workflows into `.github/workflows/` (owner action due runner rule) | [x] |
 | [L] | Apply host migrations for payments, wallets, holds, and replay log in host projects | [ ] |
 | [L] | Build ads v1 fill engine, AdSense, Ad Manager, tracking, consent, dashboard, and adapters | [ ] |
 | [L] | Build data-kit v1 CLI, HTTP API, pipeline, exports, and row scoping | [ ] |
@@ -36,14 +36,14 @@ Run Directive 0 first. Start A, B, and C after Directive 0 merges.
 | Id | Size | Task | Depends on | Status |
 | --- | --- | --- | --- | --- |
 | 0.1 | [XS] | Confirm framework `4.2.1` content and record result | none | [x] |
-| 0.2 | [L] | Build default theme with light and dark modes and contrast notes | 0.1 | [ ] |
-| 0.3 | [L] | Add host token aliases, runtime discovery, and alias warning | 0.2 | [ ] |
-| 0.4 | [M] | Add Tailwind v4 `@theme` output, keep v3 preset, add tests and adoption guide | 0.2 | [ ] |
-| 0.5 | [S] | Rename payments provider docs to adapter id `monnify` with label `Moniepoint (Monnify)` | 0.1 | [ ] |
-| 0.6 | [S] | Update ads PRD reference base for myharvesthub, Along, and Transact Store | 0.1 | [ ] |
-| 0.7 | [S] | Mark Transact Store analysis skipped and update adoption order in three PRDs | 0.1 | [ ] |
-| 0.8 | [S] | Clean up open questions to the directive list | 0.5, 0.6, 0.7 | [ ] |
-| 0.D | [S] | Run Directive 0 QA and update status | 0.2 to 0.8 | [ ] |
+| 0.2 | [L] | Build default theme with light and dark modes and contrast notes | 0.1 | [x] |
+| 0.3 | [L] | Add host token aliases, runtime discovery, and alias warning | 0.2 | [x] |
+| 0.4 | [M] | Add Tailwind v4 `@theme` output, keep v3 preset, add tests and adoption guide | 0.2 | [x] |
+| 0.5 | [S] | Rename payments provider docs to adapter id `monnify` with label `Moniepoint (Monnify)` | 0.1 | [x] |
+| 0.6 | [S] | Update ads PRD reference base for myharvesthub, Along, and Transact Store | 0.1 | [x] |
+| 0.7 | [S] | Mark Transact Store analysis skipped and update adoption order in three PRDs | 0.1 | [x] |
+| 0.8 | [S] | Clean up open questions to the directive list | 0.5, 0.6, 0.7 | [x] |
+| 0.D | [S] | Run Directive 0 QA and update status | 0.2 to 0.8 | [x] |
 | A1 | [M] | Payments money module in integer minor units | 0 | [ ] |
 | A2a | [M] | Paystack provider adapter and contract tests | A1 | [ ] |
 | A2b | [M] | Monnify test-mode provider adapter and contract tests | A1 | [ ] |
@@ -99,3 +99,4 @@ Run Directive 0 first. Start A, B, and C after Directive 0 merges.
 | Bootstrap project and create module PRDs | 2026-12-21 |
 | Corrective directive Tasks 0 to 6 and `docs/status.md` | 2026-12-23 |
 | Template update to real upstream `4.2.1` and directive set slice 1 plan | 2026-12-25 |
+| Directive 0 fixes, tasks 0.2 to 0.8 and 0.D | 2026-12-26 |
