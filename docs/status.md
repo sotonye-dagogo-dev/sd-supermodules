@@ -25,6 +25,7 @@ Last updated: 2026-12-26
   - 0.8: Closed design system source, Along ad status, and Transact Store access in `analysis/open-questions.md`. Kept the owner items.
   - 0.D: Full tier 3 QA passed. Added a missing-folder guard to `scripts/check-writing.mjs` so `npm run lint` passes without the removed `ci/` folder.
 - **Task A1 payments money module 2026-12-26.** Added `modules/payments/src/money.ts` with integer minor-unit helpers, NGN naira and kobo conversion, multi-currency scales, rounding, bounds checks, and rejection of floats, negatives, and unknown currencies. Added 9 tests.
+- **Tasks A2a and A2b payments provider adapters 2026-12-26.** Added the Paystack adapter with initialize, verify, transfer, raw-body webhook check, and charge, transfer, and dedicated account events. Added the Monnify adapter with initialize, verify, raw-body webhook check, and `SUCCESSFUL_TRANSACTION` parsing in test mode only. Both use the shared provider interface, injected HTTP, 15 second timeouts, typed errors, and pass the provider contract with fake HTTP tests. Added 19 tests.
 
 ## QA gates
 
@@ -35,16 +36,16 @@ Last updated: 2026-12-26
 | Typecheck             | passed         | `npm run typecheck` in all 4 packages.                                                                                |
 | Lint                  | passed         | ESLint, Ruff, writing check (211 files), and client secret check passed. The writing check now skips missing folders. |
 | Format check          | passed         | Prettier and Ruff format checks passed.                                                                               |
-| Unit tests            | passed         | 59 TypeScript tests and 4 Python tests passed.                                                                        |
-| Contract tests        | passed         | 3 contract tests passed.                                                                                              |
+| Unit tests            | passed         | 78 TypeScript tests and 4 Python tests passed.                                                                        |
+| Contract tests        | passed         | 3 shared contract tests passed. Payments adapters also run the provider contract inside their 19 provider tests.      |
 | Workflow lint         | passed         | `actionlint` found no issues in `.github/workflows/`.                                                                 |
 | Secret scan           | passed         | Gitleaks found no leaks in git history or worktree.                                                                   |
 | Release dry run       | passed         | Changesets status and `npm pack --dry-run` passed. No package was published.                                          |
-| UI quality gate       | not-applicable | Task A1 changes code and docs only. No UI files changed.                                                              |
+| UI quality gate       | not-applicable | Tasks A2a and A2b change code and docs only. No UI files changed.                                                     |
 
 ## What is open
 
-- Directive 0 tasks are done. Directive Set Slice 1 task A1 is done. Next are tasks A2a and A2b for payments provider adapters.
+- Directive 0 tasks are done. Directive Set Slice 1 tasks A1, A2a, and A2b are done. Next are tasks A3 and A4a.
 - The module default theme is a fallback. Host design systems stay the authority.
 - Transact Store analysis is skipped. The reboot is planned and greenfield.
 - Moniepoint (Monnify) uses adapter id `monnify` and stays `test mode only` until the owner confirms a live transaction.

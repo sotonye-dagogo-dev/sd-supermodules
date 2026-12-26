@@ -1,7 +1,7 @@
 # System Architecture
 
 > **Metadata**
-> - last-updated-by: cloud-session (execute-feature A1)
+> - last-updated-by: cloud-session (execute-feature A2a and A2b)
 > - last-verified-against-code: 2026-12-26
 > - staleness-policy: re-verify before trusting if any architecture-affecting commits have been made since last-verified-against-code
 
@@ -31,7 +31,7 @@ Host Project (Next.js / Angular / Python / etc.)
 |--------|---------------|-----------|--------------|
 | ads | Multi-source ad insertion, house ads, tracking | `modules/ads/PRD.md`, `modules/ads/src/index.ts` | shared |
 | data-kit | Data loading, cleaning, analysis, charting | `modules/data-kit/PRD.md`, `modules/data-kit/src/index.ts`, `modules/data-kit/core-py/` | shared |
-| payments | Provider-neutral payments, double-entry ledger, wallets, webhook replay | `modules/payments/PRD.md`, `modules/payments/src/index.ts`, `modules/payments/src/money.ts`, `modules/payments/src/webhook.ts` | shared |
+| payments | Provider-neutral payments, Paystack and test-mode Monnify adapters, double-entry ledger, wallets, webhook replay | `modules/payments/PRD.md`, `modules/payments/src/index.ts`, `modules/payments/src/money.ts`, `modules/payments/src/webhook.ts`, `modules/payments/src/providers/` | shared |
 | shared | Config, design tokens, event/ledger contracts, provider interface, storage interfaces, secret rules, contract harness | `modules/shared/README.md`, `modules/shared/src/`, `modules/shared/styles/tailwind-v4.css` | none |
 
 ---
@@ -44,7 +44,7 @@ Host application imports a module adapter, passes config and storage, invokes mo
 
 ### Provider and Storage Flow
 
-Host project supplies server settings through the branded server config object. Modules never store secrets and never hold customer funds. Provider adapters use one interface. Storage adapters use repository interfaces. Hosts run the reference migrations. Webhooks pass through signature checks, replay protection, and reconciliation. The payments money module keeps all amounts as integer minor units. It rejects floats, negatives, and unknown currencies. NGN is the default currency.
+Host project supplies server settings through the branded server config object. Modules never store secrets and never hold customer funds. Provider adapters use one interface. The Paystack adapter supports initialize, verify, transfer, and raw-body webhook checks. The Monnify adapter supports initialize, verify, and raw-body webhook checks in test mode only. Storage adapters use repository interfaces. Hosts run the reference migrations. Webhooks pass through signature checks, replay protection, and reconciliation. The payments money module keeps all amounts as integer minor units. It rejects floats, negatives, and unknown currencies. NGN is the default currency.
 
 ### CI and Release Flow
 

@@ -1,7 +1,7 @@
 # Architecture History
 
 > **Metadata**
-> - last-updated-by: cloud-session (execute-feature A1)
+> - last-updated-by: cloud-session (execute-feature A2a and A2b)
 > - last-verified-against-code: 2026-12-26
 > - staleness-policy: historical entries do not go stale - only the current architecture (in system-architecture.md) needs re-verification
 
@@ -35,3 +35,16 @@ All payment and ledger code must agree on one integer minor-unit representation.
 **Implications:**
 - Provider adapters and ledger services should call these helpers instead of local multiply or divide logic.
 - Supported currency changes are code changes to the registry, not free-form config values.
+
+### 2026-12-26 - Payment provider adapters
+
+**State:**
+The payments package has Paystack and Monnify adapters under `modules/payments/src/providers/`. Both implement the shared `ProviderAdapter` interface and use a small HTTP helper with a 15 second timeout, injected fetch, and typed errors. Paystack supports initialize, verify, transfer, raw-body webhook signature check, and charge, transfer, and dedicated account events. Monnify supports initialize, verify, raw-body webhook signature check, and `SUCCESSFUL_TRANSACTION` in test mode only. Tests use fake HTTP and run the shared provider contract.
+
+**Rationale:**
+Host repos need one provider shape and consistent failure handling. Test mode only for Monnify follows the PRD and avoids live transactions before owner confirmation.
+
+**Implications:**
+- Task A3 can build the webhook pipeline on these signature checks and parsers.
+- Task A9 should replace the temporary Monnify metadata fields for secret key and contract code with shared payments config.
+- Provider adapters call money helpers for all unit conversion and never log or return provider credentials.
