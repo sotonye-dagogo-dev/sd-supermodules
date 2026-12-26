@@ -1,0 +1,16 @@
+{
+  "event": "charge.failed",
+  "data": {
+    "id": 100002,
+    "reference": "SAMPLE_REF_FAILED",
+    "amount": 250000,
+    "currency": "NGN",
+    "status": "failed",
+    "metadata": {
+      "purpose": "WALLET_TOPUP",
+      "provider": "PAYSTACK",
+      "testMode": true,
+      "userId": "sample-user-1"
+    }
+  }
+}

@@ -2,7 +2,7 @@
 
 > **Metadata**
 >
-> - last-updated-by: cloud-session (execute-feature A2a and A2b)
+> - last-updated-by: cloud-session (execute-feature A3 to A.D)
 > - last-verified-against-code: 2026-12-26
 > - staleness-policy: re-verify when scripts, runtime versions, or CI steps change
 
@@ -14,7 +14,7 @@
 
 | Item | Value |
 | ---- | ----- |
-| Stack | Node 24.24.0, TypeScript 5.9.3, Turbo 2.11.17, Python 3.14.4 |
+| Stack | Node 24.24.0, TypeScript 5.9.3, Turbo 2.11.17, React 19.3.1, Python 3.14.4 |
 | Package manager | npm 11.21.3 |
 | Runtime version | Node >=20, npm >=10, Python >=3.11 |
 | Restore command (from lockfile) | `npm ci`; Python test tools: `python3 -m pip install pytest ruff` |
@@ -54,3 +54,4 @@
 - 2026-12-26, cloud-session directive 0: `npm ci`, build, typecheck, format checks, lint, writing check, client secret check, TypeScript and Python tests, contract tests, workflow lint, gitleaks history and worktree scans (8.30.1), and release dry run passed.
 - 2026-12-26, cloud-session task A1: `npm ci`, build, typecheck, format checks, lint, TypeScript 59, Python 4, contract 3, workflow lint, gitleaks history and worktree scans (8.30.1), and release dry run passed. UI quality gate: not-applicable (no UI files).
 - 2026-12-26, cloud-session tasks A2a and A2b: `npm ci`, build, typecheck, format checks, lint (ESLint, Ruff, writing check, client secret check), TypeScript 78, Python 4, contract 3, workflow lint, gitleaks history and worktree scans (8.30.1), and release dry run passed. UI quality gate: not-applicable (no UI files).
+- 2026-12-26, cloud-session tasks A3 to A.D: `npm ci`, build, typecheck, format checks, lint (ESLint, Ruff, writing check 214 files, client secret check), TypeScript 139, Python 4, contract 3, workflow lint, gitleaks history and worktree scans (8.30.1, 15 commits), and release dry run passed. UI quality gate: passed in static mode for payments checkout and wallet UI; live browser pass still open.

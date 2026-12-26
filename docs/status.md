@@ -26,30 +26,32 @@ Last updated: 2026-12-26
   - 0.D: Full tier 3 QA passed. Added a missing-folder guard to `scripts/check-writing.mjs` so `npm run lint` passes without the removed `ci/` folder.
 - **Task A1 payments money module 2026-12-26.** Added `modules/payments/src/money.ts` with integer minor-unit helpers, NGN naira and kobo conversion, multi-currency scales, rounding, bounds checks, and rejection of floats, negatives, and unknown currencies. Added 9 tests.
 - **Tasks A2a and A2b payments provider adapters 2026-12-26.** Added the Paystack adapter with initialize, verify, transfer, raw-body webhook check, and charge, transfer, and dedicated account events. Added the Monnify adapter with initialize, verify, raw-body webhook check, and `SUCCESSFUL_TRANSACTION` parsing in test mode only. Both use the shared provider interface, injected HTTP, 15 second timeouts, typed errors, and pass the provider contract with fake HTTP tests. Added 19 tests.
+- **Tasks A3 to A.D payments v1 core 2026-12-26.** Added the webhook pipeline with signature check, replay log, retry backoff, and failed fixture. Added the ledger and wallet service on the shared ledger with idempotency keys and optional overdraft policy. Added holds, escrow, fee rules, and commission rules. Added the ledger invariant suite. Added the bank transfer proof state machine, reconciliation reports and mismatch events, checkout service, storage interfaces and memory adapter, reference SQL and Prisma migrations, and Drizzle note. Added shared payments config and server provider fields. Added framework-neutral HTTP handlers and a Next.js Request and Response adapter with no Next.js package import. Added the UI spec, React checkout and wallet components with shared-token CSS, render tests, and static UI gate. Added the parity test list and PRD disagreement log. Added React 19, React DOM 19, and their types to the payments workspace for the UI build and tests. No Angular adapter was added.
 
 ## QA gates
 
-| Gate                  | Status         | Notes                                                                                                                 |
-| --------------------- | -------------- | --------------------------------------------------------------------------------------------------------------------- |
-| Install from lockfile | passed         | `npm ci` completed. No tracked file changed.                                                                          |
-| Build                 | passed         | `npm run build` in all 4 packages.                                                                                    |
-| Typecheck             | passed         | `npm run typecheck` in all 4 packages.                                                                                |
-| Lint                  | passed         | ESLint, Ruff, writing check (211 files), and client secret check passed. The writing check now skips missing folders. |
-| Format check          | passed         | Prettier and Ruff format checks passed.                                                                               |
-| Unit tests            | passed         | 78 TypeScript tests and 4 Python tests passed.                                                                        |
-| Contract tests        | passed         | 3 shared contract tests passed. Payments adapters also run the provider contract inside their 19 provider tests.      |
-| Workflow lint         | passed         | `actionlint` found no issues in `.github/workflows/`.                                                                 |
-| Secret scan           | passed         | Gitleaks found no leaks in git history or worktree.                                                                   |
-| Release dry run       | passed         | Changesets status and `npm pack --dry-run` passed. No package was published.                                          |
-| UI quality gate       | not-applicable | Tasks A2a and A2b change code and docs only. No UI files changed.                                                     |
+| Gate                  | Status          | Notes                                                                                                                                                                                  |
+| --------------------- | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Install from lockfile | passed          | `npm ci` completed after the lockfile update.                                                                                                                                          |
+| Build                 | passed          | `npm run build` in all 4 packages.                                                                                                                                                     |
+| Typecheck             | passed          | `npm run typecheck` in all 4 packages.                                                                                                                                                 |
+| Lint                  | passed          | ESLint, Ruff, writing check (214 files), and client secret check passed.                                                                                                               |
+| Format check          | passed          | Prettier and Ruff format checks passed.                                                                                                                                                |
+| Unit tests            | passed          | 139 TypeScript tests and 4 Python tests passed. Payments suite has 94 tests across 15 files.                                                                                           |
+| Contract tests        | passed          | 3 shared contract tests passed. Payments adapters run the provider contract inside their 19 provider tests.                                                                            |
+| Workflow lint         | passed          | `actionlint` found no issues in `.github/workflows/`.                                                                                                                                  |
+| Secret scan           | passed          | Gitleaks 8.30.1 found no leaks in 15 commits or the worktree.                                                                                                                          |
+| Release dry run       | passed          | Changesets status and `npm pack --dry-run` passed. No package was published.                                                                                                           |
+| UI quality gate       | passed (static) | Payments checkout and wallet UI: contrast math, token use, focus order, reduced motion, and responsive rules passed. A live browser pass remains open because no browser is available. |
 
 ## What is open
 
-- Directive 0 tasks are done. Directive Set Slice 1 tasks A1, A2a, and A2b are done. Next are tasks A3 and A4a.
+- Directive 0 tasks are done. Directive Set Slice 1 tasks A1 to A.D are done. Next are Directive B ads tasks and Directive C data-kit tasks.
 - The module default theme is a fallback. Host design systems stay the authority.
 - Transact Store analysis is skipped. The reboot is planned and greenfield.
 - Moniepoint (Monnify) uses adapter id `monnify` and stays `test mode only` until the owner confirms a live transaction.
-- Payment, wallet, hold, and replay-log host migrations are not built yet. Current reference migrations cover ledger, ads, and events.
+- Reference payments SQL and Prisma migrations cover payments, wallets, holds, processed webhook events, transfer proofs, and withdrawal requests. Hosts still need to apply them.
+- The parity test list is green for the current fixtures and code. Owner sign-off on myharvesthub cutover and sanitized live samples remains open.
 - The ads package has slot descriptor and event skeleton only. The full fill engine, dashboard, and stack adapters are v1 build work.
 - The data kit CLI, HTTP API, Angular component, and web component are planned for later slices.
 - The shared package manifest does not list `styles/` in `files`. The Tailwind v4 CSS file is a repo reference output until the owner approves a manifest change.

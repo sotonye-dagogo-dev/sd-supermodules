@@ -90,6 +90,99 @@ const sharedProperties: Record<string, JsonSchemaProperty> = {
     default: {},
     description: "Feature switches with safe defaults.",
   },
+  payments: {
+    type: "object",
+    additionalProperties: false,
+    default: {
+      defaultProvider: "paystack",
+      providerModes: {
+        paystack: { testMode: true },
+        monnify: { testMode: true },
+      },
+      currencies: ["NGN"],
+      bankTransferFallbackEnabled: true,
+      feeRules: [],
+      commissionBps: 0,
+      wallet: { allowOverdraft: false, maxOverdraftMinor: 0 },
+    },
+    description: "Payments provider choice, modes, fees, currencies, fallback, and wallet rules.",
+    properties: {
+      defaultProvider: {
+        type: "string",
+        enum: ["paystack", "monnify"],
+        default: "paystack",
+        description: "Default payment provider selection.",
+      },
+      providerModes: {
+        type: "object",
+        additionalProperties: false,
+        default: {
+          paystack: { testMode: true },
+          monnify: { testMode: true },
+        },
+        properties: {
+          paystack: {
+            type: "object",
+            additionalProperties: false,
+            default: { testMode: true },
+            properties: {
+              testMode: { type: "boolean", default: true },
+            },
+          },
+          monnify: {
+            type: "object",
+            additionalProperties: false,
+            default: { testMode: true },
+            properties: {
+              testMode: { type: "boolean", default: true },
+            },
+          },
+        },
+      },
+      currencies: {
+        type: "array",
+        items: { type: "string", pattern: "^[A-Z]{3}$" },
+        default: ["NGN"],
+        description: "Currencies enabled for payments.",
+      },
+      bankTransferFallbackEnabled: {
+        type: "boolean",
+        default: true,
+        description: "Controls the bank transfer proof fallback.",
+      },
+      feeRules: {
+        type: "array",
+        items: {
+          type: "object",
+          additionalProperties: false,
+          properties: {
+            name: { type: "string", minLength: 1 },
+            kind: { type: "string", enum: ["fixed", "percentage"] },
+            fixedMinor: { type: "integer", minimum: 0 },
+            bps: { type: "integer", minimum: 0, maximum: 10000 },
+          },
+        },
+        default: [],
+        description: "Fee rules in integer minor units or basis points.",
+      },
+      commissionBps: {
+        type: "integer",
+        minimum: 0,
+        maximum: 10000,
+        default: 0,
+        description: "Marketplace commission in basis points.",
+      },
+      wallet: {
+        type: "object",
+        additionalProperties: false,
+        default: { allowOverdraft: false, maxOverdraftMinor: 0 },
+        properties: {
+          allowOverdraft: { type: "boolean", default: false },
+          maxOverdraftMinor: { type: "integer", minimum: 0, default: 0 },
+        },
+      },
+    },
+  },
 };
 
 export const sharedConfigSchema: JsonSchema = {
@@ -130,6 +223,29 @@ export const serverConfigSchema: JsonSchema = {
   },
 };
 
+export interface PaymentFeeRuleConfig {
+  name?: string;
+  kind: "fixed" | "percentage";
+  fixedMinor?: number;
+  bps?: number;
+}
+
+export interface PaymentsConfig {
+  defaultProvider: "paystack" | "monnify";
+  providerModes: {
+    paystack: { testMode: boolean };
+    monnify: { testMode: boolean };
+  };
+  currencies: string[];
+  bankTransferFallbackEnabled: boolean;
+  feeRules: PaymentFeeRuleConfig[];
+  commissionBps: number;
+  wallet: {
+    allowOverdraft: boolean;
+    maxOverdraftMinor: number;
+  };
+}
+
 export interface SharedConfig {
   version: 1;
   currency: string;
@@ -143,6 +259,7 @@ export interface SharedConfig {
     defaultPageSize: number;
   };
   features: Record<string, boolean>;
+  payments: PaymentsConfig;
 }
 
 export interface ProviderServerConfig {

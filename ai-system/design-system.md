@@ -1,7 +1,7 @@
 # Design System
 
 > **Metadata**
-> - last-updated-by: cloud-session (directive 0 execution)
+> - last-updated-by: cloud-session (execute-feature A3 to A.D)
 > - last-verified-against-code: 2026-12-26
 > - staleness-policy: re-verify if UI components or styling dependencies change
 
@@ -61,3 +61,5 @@ All text pairs meet WCAG AA at 4.5:1 or more in light and dark modes. Focus ring
 - Native ad components carry a clear `Sponsored` label.
 - Component styles do not repeat raw color, spacing, or font values outside the token block.
 - Motion uses token durations. A `prefers-reduced-motion: reduce` rule sets motion durations to `0ms`.
+- Payments checkout and wallet components live in `modules/payments/src/ui/` and styles in `modules/payments/styles/payments.css`. They use shared token variables only. Status: `verified-in-code`.
+- The payments UI static gate passed contrast math, token use, focus order, reduced motion, and responsive rules. A live browser pass remains open. Status: `verified-in-code`.

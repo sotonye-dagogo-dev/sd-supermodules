@@ -2,7 +2,7 @@
 
 > **Metadata**
 >
-> - last-updated-by: cloud-session (directive 0 execution)
+> - last-updated-by: cloud-session (execute-feature A3 to A.D, sync-context, and update-ai-system)
 > - last-verified-against-code: 2026-12-26
 > - staleness-policy: append-only - never modify past entries
 
@@ -609,6 +609,126 @@ Task A3 (webhook pipeline and replay log) and task A4a (ledger service, chart of
 - Paystack webhook signatures use `webhookSecret` with an `apiKey` fallback.
 - Monnify secret key and contract code use `metadata` until task A9 adds shared payments config.
 - Monnify requires `testMode: true` and fails other modes with `test_mode_required`.
+
+**Chain Ledger:**
+- chain: cloud-session.md -> execute-feature.md | ran
+- chain: cloud-session.md -> sync-context.md | ran
+- chain: cloud-session.md -> update-ai-system.md | ran
+- chain: execute-feature.md -> sync-context.md | ran
+- chain: execute-feature.md -> update-ai-system.md | ran
+- chain: sync-context.md -> checkpoints/in-progress.md | ran
+- chain: update-ai-system.md -> None | ran
+
+---
+
+## Session 11 - 2026-12-26
+
+### execute-feature.md
+
+**Completed:**
+Executed Directive Set Slice 1 tasks A3, A4a, A4b, A4c, A5, A6, A7, A8, A9, A10, A11a, A11b, A12, and A.D from `ai-system/planning/task-queue.md`.
+
+- Added `modules/payments/src/webhook-pipeline.ts` with raw body read, signature verify, parse, replay log, route or handler dispatch, result record, status mapping, and retry backoff. Added failed webhook fixture and pipeline tests.
+- Added `modules/payments/src/domain.ts`, `repositories.ts`, `ledger-service.ts`, `fees.ts`, and `escrow.ts`. Ledger and wallet operations use idempotency keys and the shared `Ledger`. Holds and escrow support release, partial release, refund, capture, partial capture, fee rules, commission, and the optional overdraft policy.
+- Added the ledger invariant suite for debits equal credits, append-only entries, balance sum, no negative balance, idempotent retry, and concurrent spend.
+- Added `modules/payments/src/bank-transfer.ts` with proof states and allowed transitions, `reconciliation.ts` with mismatch reports and events without ledger edits, and `checkout.ts` with provider selection, fallback, webhook or verify confirmation, one ledger post per payment, and events.
+- Added `modules/payments/src/http.ts` framework-neutral handlers and `modules/payments/src/adapters/next.ts` Next.js Request and Response adapter with no Next.js package import.
+- Added shared `payments` config and server provider fields in `modules/shared/src/config/` with tests.
+- Added `modules/payments/docs/ui-spec.md`, React components in `modules/payments/src/ui/`, CSS in `modules/payments/styles/payments.css`, and render and static UI tests. Added React 19, React DOM 19, and their types to the payments workspace manifest and lockfile.
+- Added `modules/payments/docs/migrations.md`, reference SQL and Prisma migrations, and the Drizzle note.
+- Added `modules/payments/docs/parity.md` with 20 host parity items and the myharvesthub and Crellab disagreement log. Updated PRD and README.
+- Updated `docs/status.md`, `ai-system/planning/task-queue.md`, `ai-system/planning/project-plan.md`, `ai-context.md`, `ai-system/system-architecture.md`, `ai-system/design-system.md`, test plan, test results, QA profile, project decisions, lessons, dev history, architecture history, indexes, and checkpoint.
+
+**Files Modified:**
+- `modules/payments/src/**` - new payments v1 core modules, providers updates, adapters, and UI components.
+- `modules/payments/styles/payments.css` - token-only UI styles.
+- `modules/payments/migrations/**` - reference SQL and Prisma schema.
+- `modules/payments/docs/**` - migrations, UI spec, and parity docs.
+- `modules/payments/tests/**` - new unit, integration, fixture, repository, HTTP, and UI tests.
+- `modules/payments/package.json`, `modules/payments/tsconfig.json`, and `package-lock.json` - UI exports, `styles` files entry, JSX, and React 19 dependencies.
+- `modules/payments/PRD.md` and `modules/payments/README.md` - v1 implementation facts, change log, and parity references.
+- `modules/payments/src/index.ts` and `modules/payments/src/webhook.ts` - exports and webhook parsing updates.
+- `modules/shared/src/config/schema.ts`, `modules/shared/src/config/loader.ts`, and `modules/shared/tests/payments-config.test.ts` - payments config section and tests.
+- `docs/status.md` - tasks A3 to A.D completion, QA results, and open items.
+- `ai-system/planning/task-queue.md` and `ai-system/planning/project-plan.md` - mark tasks A3 to A.D and payments v1 complete.
+- `ai-system/checkpoints/in-progress.md` - updated preflight, progress, and dependency note.
+
+**QA Gates:**
+- Install: passed (`npm ci` from the updated lockfile).
+- Build: passed (`npm run build`, 4 packages).
+- Typecheck: passed (`npm run typecheck`, 4 packages).
+- Format check: passed (Prettier and Ruff).
+- Lint: passed (ESLint, Ruff, writing check 214 files, client secret check).
+- Unit tests: passed (139 TypeScript tests across 23 files and 4 Python tests). Payments suite has 94 tests across 15 files. Shared suite has 40 tests across 7 files.
+- Contract tests: passed (3 shared contract tests). Payments provider contract checks run inside the 19 provider tests.
+- Workflow lint: passed (`actionlint`, no issues).
+- Secret scan worktree: passed (gitleaks 8.30.1, no leaks).
+- Secret scan history: passed (gitleaks 8.30.1, 15 commits, no leaks).
+- Release dry run: passed (Changesets status and `npm pack --dry-run`; no publish).
+- UI quality gate: passed in static mode for payments checkout and wallet UI. Contrast math from shared tokens, token use, focus order, reduced motion, and responsive rules passed. A live browser pass remains blocked by no browser in the runner.
+
+**verify-work.md Result:**
+Pass for A3 to A.D done-when criteria. Requirement match and generalization passed. Custody rule holds: provider holds money and kit keeps ledger only. Monnify stays test mode only. No Angular adapter, no live provider or database call, no `.github/workflows/` change, and no security boundary change. React 19 and React DOM 19 were added as payments workspace dependencies for the UI build and render tests; review this manifest and lockfile change at handoff.
+
+**Assumptions Made:**
+- Webhook replay uses provider and event id keys with insert-if-absent before dispatch.
+- Ledger, wallet, checkout, and escrow idempotency keys are required to prevent double posts.
+- Reconciliation reports mismatches and emits events without editing the ledger.
+- UI checks run in static mode because no browser is available.
+- React 19 and React DOM 19 are acceptable workspace dependencies for the payments UI.
+- Manifest and lockfile changes need owner review even though the directive expects UI components.
+
+**Chain Ledger:**
+- chain: cloud-session.md -> execute-feature.md | ran
+- chain: execute-feature.md -> checkpoints/in-progress.md | ran
+
+### sync-context.md (final)
+
+**Completed:**
+Refreshed all four index files for tasks A3 to A.D. Updated `index/state.md`, `index/repo-map.md`, `index/file-summaries.md` with summaries for every new payments source, test, style, migration, and doc file, and `index/dependency-graph.md` with React dependencies. Verified `index/state.md` stays under 30 lines and dates are 2026-12-26. Rechecked `system-architecture.md`, `design-system.md`, `planning/task-queue.md`, `planning/project-plan.md`, `testing/test-plan.md`, `testing/test-results.md`, `testing/qa-profile.md`, `docs/status.md`, and `ai-context.md`. Verified the task-queue change is traced by the active checkpoint and this session log.
+
+**Flags:**
+- No architecture drift. The payments module stays inside the shared contracts and owns no database or secret storage.
+- React 19 and React DOM 19 added to the payments workspace for UI builds and render tests. This is recorded as a decision to review.
+- Shared manifest still does not list `styles/` in `files`; unchanged from Directive 0.
+
+**Chain Ledger:**
+- chain: sync-context.md -> checkpoints/in-progress.md | ran
+- chain: execute-feature.md -> sync-context.md | ran
+
+### update-ai-system.md
+
+**Completed:**
+Deep sync of `ai-system/` docs against repo state after tasks A3 to A.D. Rechecked all four index files, `system-architecture.md`, `design-system.md`, `planning/project-plan.md`, `summaries/dev-history.md`, `memory/architecture-history.md`, `memory/lessons-learned.md`, `memory/project-decisions.md`, `testing/test-plan.md`, `testing/test-results.md`, and `testing/qa-profile.md`. Added payments v1 decisions, lessons, and history. Freshness metadata is set to 2026-12-26. No new repair seeds are needed because no repair fix landed in this task. No `repair-system.md` fixes were logged.
+
+**Architecture Drift:**
+- None. Payments uses shared config, ledger, event, provider, and storage contracts. HTTP handlers stay framework neutral. The Next.js adapter uses standard Request and Response only. UI components use shared tokens.
+
+**Chain Ledger:**
+- chain: update-ai-system.md -> None | ran
+- chain: execute-feature.md -> update-ai-system.md | ran
+
+### cloud-session.md Handoff
+
+**Attempted:**
+Executed `execute-feature.md` for Directive Set Slice 1 tasks A3 to A.D, then ran mandatory `sync-context.md` and `update-ai-system.md`.
+
+**Completed:**
+Implemented and verified the payments v1 core: webhook pipeline, ledger and wallet service, holds and escrow, fees, ledger invariants, bank transfer proof state machine, reconciliation, checkout, storage repositories and reference migrations, shared config, HTTP and Next.js adapters, UI spec and React components, parity docs, and full QA. Updated status, task queue, project plan, PRD, README, architecture, design system, test plan, test results, QA profile, indexes, decisions, lessons, history, and session logs.
+
+**Stopped:**
+No hard stop condition hit during this continuation. No `.github/workflows/`, security boundary, live provider, or database change. No commit, push, or pull request. One scope note for owner review: React 19, React DOM 19, and their types were added to `modules/payments/package.json` and `package-lock.json` for the UI build and tests. The initial preflight marked dependency changes as not authorized, so review and approve this addition before merge.
+
+**Remaining Work:**
+Directive B ads v1 and Directive C data-kit v1 tasks remain. Owner answers in `analysis/open-questions.md` remain open. Payments live cutover needs owner sign-off on the parity list and sanitized live samples. A live browser UI pass remains open when a browser is available. Hosts must apply the reference payments migrations.
+
+**Decisions to Review:**
+- React 19, React DOM 19, and types added to the payments workspace manifest and lockfile.
+- Shared public `payments` config and server-only provider secrets.
+- Webhook replay guard and ledger idempotency keys.
+- Overdraft denied by default and allowed by config.
+- Reconciliation reports mismatches without editing the ledger.
+- UI static gate passed; live browser pass open.
 
 **Chain Ledger:**
 - chain: cloud-session.md -> execute-feature.md | ran

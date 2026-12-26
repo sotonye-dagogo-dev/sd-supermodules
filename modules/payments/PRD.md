@@ -87,7 +87,7 @@ Do not add a design that moves custody into the kit. Flag any design that adds s
 - Storage interfaces live in `modules/shared/src/storage/interfaces.ts`. Status: `verified-in-code`.
 - Event types live in `modules/shared/src/events/events.ts`. Status: `verified-in-code`.
 - Server config and secret access live in `modules/shared/src/secrets/server-config.ts`. Status: `verified-in-code`.
-- The current payments skeleton in `modules/payments/src/index.ts` states the custody rule and builds a versioned payment success event. Status: `verified-in-code`.
+- The payments package entry point in `modules/payments/src/index.ts` states the custody rule, builds versioned payment events, and exports the money, provider, webhook, ledger, escrow, bank transfer, reconciliation, checkout, HTTP, and Next.js modules. Status: `verified-in-code`.
 - The money module in `modules/payments/src/money.ts` keeps integer minor units, supports multi-currency with NGN as the default, and rejects floats, negatives, and unknown currencies. Status: `verified-in-code`.
 - The Paystack adapter in `modules/payments/src/providers/paystack.ts` supports `initialize`, `verify`, `transfer`, raw-body webhook signature check, and webhook parsing for charge, transfer, and dedicated account events. Status: `verified-in-code`.
 - The Monnify adapter in `modules/payments/src/providers/monnify.ts` uses adapter id `monnify` and supports `initialize`, `verify`, raw-body webhook signature check, and `SUCCESSFUL_TRANSACTION` parsing. It stays test mode only. Status: `verified-in-code`.
@@ -95,8 +95,18 @@ Do not add a design that moves custody into the kit. Flag any design that adds s
 - Webhook parsing and replay helpers live in `modules/payments/src/webhook.ts`. Status: `verified-in-code`.
 - Sanitized webhook fixtures and replay tests live in `modules/payments/tests/fixtures/` and `modules/payments/tests/webhook-replay.test.ts`. Status: `verified-in-code`.
 - Reference SQL and Prisma migrations for the ledger, ads, and events live in `modules/shared/migrations/`. Status: `verified-in-code`.
-- The module owns no database. The host runs migrations. Payment, wallet, hold, and replay-log tables need a host migration before v1 release.
-- The checkout UI and wallet UI wrap the core. They use tokens and contain no provider logic.
+- The module owns no database. The host runs migrations. Reference payments migrations now exist for payment, wallet, hold, replay-log, proof, and withdrawal tables. Hosts must apply them before v1 release.
+- The checkout UI and wallet UI wrap the core. They use tokens and contain no provider logic. Status: `verified-in-code`.
+- Storage repositories and the in-memory adapter live in `modules/payments/src/repositories.ts`. Status: `verified-in-code`.
+- The ledger and wallet service lives in `modules/payments/src/ledger-service.ts`. Escrow, holds, and fee rules live in `modules/payments/src/escrow.ts` and `modules/payments/src/fees.ts`. Status: `verified-in-code`.
+- The webhook pipeline lives in `modules/payments/src/webhook-pipeline.ts`. Status: `verified-in-code`.
+- The bank transfer proof state machine lives in `modules/payments/src/bank-transfer.ts`. Status: `verified-in-code`.
+- Reconciliation lives in `modules/payments/src/reconciliation.ts`. Status: `verified-in-code`.
+- Checkout lives in `modules/payments/src/checkout.ts`. The shared payments config section lives in `modules/shared/src/config/schema.ts`. Status: `verified-in-code`.
+- Framework-neutral HTTP handlers live in `modules/payments/src/http.ts`. The Next.js adapter lives in `modules/payments/src/adapters/next.ts`. No Angular adapter is in this slice. Status: `verified-in-code`.
+- Reference SQL and Prisma migrations for payments, wallets, holds, processed webhook events, transfer proofs, and withdrawal requests live in `modules/payments/migrations/`. Status: `verified-in-code`.
+- Checkout and wallet components live in `modules/payments/src/ui/` with styles in `modules/payments/styles/payments.css` and the spec in `modules/payments/docs/ui-spec.md`. Status: `verified-in-code`.
+- The parity test list and host disagreement log live in `modules/payments/docs/parity.md`. Status: `verified-in-code`.
 
 Reference design inputs:
 
@@ -139,12 +149,12 @@ const serverConfig = createServerConfig({
 
 ## 8. Stack support
 
-| stack                | adapter      | status            | owner of tests       |
-| -------------------- | ------------ | ----------------- | -------------------- |
-| TypeScript / Node.js | node-adapter | building for v1   | sd-supermodules team |
-| Next.js UI           | nextjs-ui    | planned for v1    | sd-supermodules team |
-| Angular UI           | angular-ui   | planned for later | sd-supermodules team |
-| HTTP API             | http-api     | planned for v1    | sd-supermodules team |
+| stack                | adapter      | status             | owner of tests       |
+| -------------------- | ------------ | ------------------ | -------------------- |
+| TypeScript / Node.js | node-adapter | implemented for v1 | sd-supermodules team |
+| Next.js UI           | nextjs-ui    | implemented for v1 | sd-supermodules team |
+| Angular UI           | angular-ui   | planned for later  | sd-supermodules team |
+| HTTP API             | http-api     | implemented for v1 | sd-supermodules team |
 
 ## 9. Data and events
 
@@ -175,7 +185,7 @@ Storage uses the shared repository interfaces. The host runs the migrations.
 
 Threats and rules:
 
-- Verify every webhook signature before parsing or acting. Status: implemented principle in the shared webhook helper contract; provider crypto verification is a v1 adapter task.
+- Verify every webhook signature before parsing or acting. Status: implemented in provider adapters and the webhook pipeline; verified in tests.
 - Reject replayed events with an idempotency key. Status: `createWebhookReplayGuard` in `modules/payments/src/webhook.ts`. Status: `verified-in-code`.
 - Store money as integer minor units. Status: `verified-in-code` in the shared ledger.
 - Keep the ledger append-only. There are no update or delete methods. Status: `verified-in-code`.
@@ -211,7 +221,9 @@ Threats and rules:
 - Webhook configuration and replay guide.
 - Payment flow examples for card, wallet, bank transfer fallback, hold, and release.
 - Ledger and reporting reference.
-- Checkout and wallet UI guide.
+- Checkout and wallet UI guide at `modules/payments/docs/ui-spec.md`.
+- Storage and migration notes at `modules/payments/docs/migrations.md`.
+- Parity test list and host disagreement log at `modules/payments/docs/parity.md`.
 - PRD at `modules/payments/PRD.md`.
 
 ## 13. Milestones
@@ -317,10 +329,13 @@ Parity test list:
 
 ## 17. Change log
 
-| Date       | Change                              | Reason                                                                                                                                                                                               |
-| ---------- | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 2026-12-21 | Initial draft                       | Created from concept patch.                                                                                                                                                                          |
-| 2026-12-23 | Draft 0.1.0 rewrite                 | Added version plan, multi-currency, holds and escrow, fee rules, custody rule, sanitized webhook replay tests, evidence labels, and myharvesthub parity list.                                        |
-| 2026-12-26 | Directive 0.5, 0.7, 0.8 docs update | Renamed provider docs to adapter id `monnify` with label `Moniepoint (Monnify)`. Kept `test mode only`. Marked Transact Store reboot as greenfield. Updated open question references.                |
-| 2026-12-26 | Task A1 money module                | Added integer minor-unit money helpers with NGN kobo conversion, multi-currency scales, rounding, bounds checks, and rejection of floats, negatives, and unknown currencies.                         |
-| 2026-12-26 | Tasks A2a and A2b provider adapters | Added Paystack and Monnify adapters on the shared provider interface with fake HTTP tests, contract checks, raw-body signature checks, safe error mapping, timeouts, and test mode lock for Monnify. |
+| Date       | Change                                    | Reason                                                                                                                                                                                                                                                                                                                                                                                        |
+| ---------- | ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-21 | Initial draft                             | Created from concept patch.                                                                                                                                                                                                                                                                                                                                                                   |
+| 2026-12-23 | Draft 0.1.0 rewrite                       | Added version plan, multi-currency, holds and escrow, fee rules, custody rule, sanitized webhook replay tests, evidence labels, and myharvesthub parity list.                                                                                                                                                                                                                                 |
+| 2026-12-26 | Directive 0.5, 0.7, 0.8 docs update       | Renamed provider docs to adapter id `monnify` with label `Moniepoint (Monnify)`. Kept `test mode only`. Marked Transact Store reboot as greenfield. Updated open question references.                                                                                                                                                                                                         |
+| 2026-12-26 | Task A1 money module                      | Added integer minor-unit money helpers with NGN kobo conversion, multi-currency scales, rounding, bounds checks, and rejection of floats, negatives, and unknown currencies.                                                                                                                                                                                                                  |
+| 2026-12-26 | Tasks A2a and A2b provider adapters       | Added Paystack and Monnify adapters on the shared provider interface with fake HTTP tests, contract checks, raw-body signature checks, safe error mapping, timeouts, and test mode lock for Monnify.                                                                                                                                                                                          |
+| 2026-12-26 | Tasks A3 to A.D payments v1 core          | Added webhook pipeline and replay log, ledger and wallet service, holds, escrow, fee rules, overdraft control, ledger invariant suite, bank transfer proof state machine, reconciliation, checkout service, storage repositories, reference SQL and Prisma migrations, shared payments config section, HTTP handlers, Next.js adapter, UI spec and React components, and parity list.         |
+| 2026-12-26 | myharvesthub and Crellab disagreement log | myharvesthub runs Paystack live with bank transfer fallback. Crellab runs Paystack and Monnify in test mode. They also differ on provider set, Prisma vs Drizzle storage, host proof route vs wallet and escrow services, settlement path, config shape, and Tailwind v3 vs v4. The shared defaults are recorded in `modules/payments/docs/parity.md`.                                        |
+| 2026-12-26 | Task A.D QA and docs                      | Ran tier 3 QA: 139 TypeScript tests, 4 Python tests, 3 contract tests, build, typecheck, lint, format, workflow lint, secret scans, and release dry run passed. UI static gate passed with a live browser pass still open. Added React 19, React DOM 19, and their types to the payments workspace for the UI build and render tests. Updated status, README, UI, migration, and parity docs. |

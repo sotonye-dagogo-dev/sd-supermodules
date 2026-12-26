@@ -1,3 +1,8 @@
+/**
+ * Provider-neutral payments core.
+ * The provider holds the money. The kit keeps the ledger.
+ */
+
 import {
   createEvent,
   type EventEnvelope,
@@ -8,6 +13,17 @@ export * from "./money.js";
 export * from "./webhook.js";
 export * from "./providers/paystack.js";
 export * from "./providers/monnify.js";
+export * from "./domain.js";
+export * from "./repositories.js";
+export * from "./ledger-service.js";
+export * from "./fees.js";
+export * from "./escrow.js";
+export * from "./webhook-pipeline.js";
+export * from "./bank-transfer.js";
+export * from "./reconciliation.js";
+export * from "./checkout.js";
+export * from "./http.js";
+export * from "./adapters/next.js";
 export type { ProviderFetch } from "./providers/http.js";
 export type {
   InitializePaymentInput,

@@ -1,7 +1,7 @@
 # Project Decisions
 
 > **Metadata**
-> - last-updated-by: cloud-session (execute-feature A2a and A2b)
+> - last-updated-by: cloud-session (execute-feature A3 to A.D)
 > - last-verified-against-code: 2026-12-26
 > - staleness-policy: each entry has its own staleness - check supersedes links
 
@@ -149,3 +149,84 @@ The shared interface keeps provider behavior consistent across hosts. Injected H
 - Task A9 should move Monnify secret key and contract code fields into shared payments config and keep backward compatibility for `metadata` if needed.
 - Tests must inject fake HTTP and never call provider networks.
 - Paystack transfer stays Paystack only until a later scope adds Monnify transfers.
+
+### Payments config stays public while provider secrets stay server-only
+
+**Decision:** The shared public config has a `payments` section for `defaultProvider`, `providerModes`, `currencies`, `bankTransferFallbackEnabled`, `feeRules`, `commissionBps`, and `wallet` overdraft policy. Provider credentials and settings stay in the branded server config under `providers`. Both providers default to test mode.
+**Date:** 2026-12-26
+**Made by:** cloud-session (execute-feature A3 to A.D)
+**Supersedes:** None
+**Superseded by:** None
+
+**Reason:**
+Hosts need to choose providers, modes, currencies, fallback, fees, and wallet policy in public config without exposing credentials. Server provider fields keep secrets out of public config and client code.
+
+**Alternatives Considered:**
+- Put provider credentials in the public `payments` section. Rejected because client config would carry secret fields.
+- Read environment variables in adapters. Rejected by the server config secret rule.
+
+**Implications:**
+- `publicConfig` keeps payment switches and strips provider credentials.
+- Monnify reads its secret key from `metadata.secretKey` then `webhookSecret`, and its contract code from `metadata.contractCode`, until a dedicated field is approved.
+- Monnify still blocks live mode with `test_mode_required`.
+
+### Webhooks and ledger operations use async idempotency and replay guards
+
+**Decision:** Webhook events pass through signature checks, parse, an insert-if-absent replay log keyed by provider event id, route or handler dispatch, result recording, and bounded retry backoff. Ledger, wallet, checkout, and escrow operations use idempotency keys. A duplicate webhook or retried operation posts no second ledger entry.
+**Date:** 2026-12-26
+**Made by:** cloud-session (execute-feature A3 to A.D)
+**Supersedes:** None
+**Superseded by:** None
+
+**Reason:**
+Provider retries, duplicate callbacks, and host retries are normal. A replay guard and idempotency keys keep the ledger correct without requiring host transactions in every code path.
+
+**Alternatives Considered:**
+- Rely on payment status checks alone. Rejected because concurrent or partial failures can still post twice.
+- Let the host wrap all flows in one transaction. Rejected because the storage interface must stay provider and database neutral.
+
+**Implications:**
+- Storage repositories must enforce unique replay keys and unique withdrawal idempotency keys.
+- A failed retry returns a retry status and backoff instead of posting money.
+- Tests cover duplicate webhook replays, duplicate confirmations, and concurrent spend.
+
+### Ledger, escrow, and reconciliation rules
+
+**Decision:** `LedgerService` posts through the shared `Ledger` and wraps money validation failures as `LedgerServiceError` with code `invalid_amount`. Wallet overdraft is denied by default and allowed only by `payments.wallet.allowOverdraft` and `maxOverdraftMinor`. `EscrowService` supports hold, release, partial release, refund, capture, and partial capture with configured fee and commission rules. `reconcilePayments` compares provider and ledger records in integer minor units, emits a `reconciliation.mismatch` event, and never edits the ledger.
+**Date:** 2026-12-26
+**Made by:** cloud-session (execute-feature A3 to A.D)
+**Supersedes:** None
+**Superseded by:** None
+
+**Reason:**
+The custody rule says the provider holds the money and the kit keeps the ledger. Reconciliation must report differences instead of hiding them, and overdraft needs an explicit host choice.
+
+**Alternatives Considered:**
+- Let reconciliation adjust ledger entries. Rejected because it would hide provider differences and mutate an append-only ledger.
+- Allow overdraft by default. Rejected because hosts need a safe default.
+
+**Implications:**
+- Hosts that want overdraft must set both the flag and the maximum minor-unit limit.
+- Mismatch events carry the differences for host review.
+- Fee rules use fixed minor units or basis points only.
+
+### Payments adapters, HTTP, React UI, and dependency addition
+
+**Decision:** HTTP handlers stay framework neutral in `modules/payments/src/http.ts`. The Next.js adapter in `src/adapters/next.ts` uses standard Request and Response and adds no Next.js package import. UI components are React 19 TSX components in `src/ui/` with shared-token CSS in `styles/payments.css`. React 19, React DOM 19, and their types were added to `modules/payments/package.json` and `package-lock.json` for builds and server render tests.
+**Date:** 2026-12-26
+**Made by:** cloud-session (execute-feature A3 to A.D)
+**Supersedes:** None
+**Superseded by:** None
+
+**Reason:**
+A framework-neutral handler set avoids coupling payments to Next.js while still giving hosts a route adapter. React is needed to compile and test the UI components. No Angular adapter is in this slice.
+
+**Alternatives Considered:**
+- Import Next.js server types and packages. Rejected because the module should stay provider and framework neutral.
+- Skip UI build and render tests. Rejected because A11b requires components and the UI static gate.
+- Add an Angular adapter. Rejected by the slice scope.
+
+**Implications:**
+- The payments manifest and lockfile now carry React dependencies. Review this dependency addition at handoff.
+- UI checks ran in static mode only because no browser is available.
+- Hosts import UI from `@sd-supermodules/payments/ui` and CSS from `@sd-supermodules/payments/styles/payments.css`.
