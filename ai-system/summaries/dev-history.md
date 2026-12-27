@@ -2,8 +2,8 @@
 
 > **Metadata**
 >
-> - last-updated-by: cloud-session (execute-feature A3 to A.D)
-> - last-verified-against-code: 2026-12-26
+> - last-updated-by: cloud-session (execute-feature B1 to B.D)
+> - last-verified-against-code: 2026-12-27
 > - staleness-policy: historical entries do not go stale
 
 > **Overview:** Chronological log of completed development work. Each sprint ends with a summary entry. Agents add entries after completing tasks. Useful for understanding what has been built, when decisions were made, and what patterns have emerged.
@@ -207,3 +207,36 @@ Completed Directive Set Slice 1 tasks A3, A4a, A4b, A4c, A5, A6, A7, A8, A9, A10
 
 **Next Sprint Focus:**
 Directive B ads v1 and Directive C data-kit v1 tasks. Owner sign-off on payments parity cutover and open questions remain.
+
+---
+
+## [2026-12-27] - Tasks B1 to B.D Ads v1
+
+**Summary:**
+Completed Directive Set Slice 1 tasks B1, B2, B3a, B3b, B3c, B4, B5, B6, B7, B8, B9, B10, B11, B12, and B.D. The ads package now provides the full v1 flow: slot JSON Schema, fill engine, house, AdSense, Ad Manager, and fake providers, consent gate and adapters, targeting, frequency caps, tracking, HTTP and Next.js adapters, CDN script, storage repositories and reference migrations, native React renderers, admin pages, revenue readiness doc, and Along pilot guide. Full tier 3 QA and the UI static gate passed.
+
+**Completed:**
+
+- Added shared ads config, richer ad events, and ad storage contract additions with tests.
+- Added the slot JSON Schema and validator, the fill engine with waterfall order and timeouts, and the all-skipped `all_failed` result.
+- Added house, AdSense, Ad Manager, and fake providers with fake HTTP and provider contract tests.
+- Added native React renderers for five placement types with a configurable `Sponsored` label, reserved space in every state, and shared-token CSS.
+- Added the consent gate, Along boolean cookie adapter, category consent adapter, and GDPR and NDPR notes.
+- Added viewability and click tracking with dedupe keys, page view ids, event batching, and retries.
+- Added frequency caps, page, category, and locale targeting, and ad-block house fallback.
+- Added HTTP handlers, a Next.js adapter with no Next.js package import, and the CDN script with lazy loading after consent.
+- Added ads storage repositories, an in-memory adapter, and reference SQL and Prisma migrations.
+- Added the admin service and React admin pages with a host role guard and audit log.
+- Added `modules/ads/docs/revenue-readiness.md` and `modules/ads/docs/pilot-along.md`. Rewrote `modules/ads/README.md`.
+- Updated status, task queue, project plan, architecture, design system, indexes, test plan, test results, QA profile, decisions, lessons, and session log.
+
+**Key Changes:**
+
+- Network ad code is never edited. Consent is checked before any third-party script loads.
+- Native ads always carry a configurable `Sponsored` label and reserve space in every state.
+- Self-serve native ads and the Angular adapter stay v2 and were not built.
+- React 19, React DOM 19, and their types were added to the ads workspace manifest and lockfile for UI builds and render tests.
+- UI checks ran in static mode because the runner has no browser. A live browser pass stays open.
+
+**Next Sprint Focus:**
+Directive C data-kit v1 tasks. Owner sign-off on ads manifest review, payments parity cutover, readme readiness checklist, and open questions remain.

@@ -259,6 +259,7 @@ export function toPublicConfig(config: ServerConfig | SharedConfig): SharedConfi
     pagination,
     features,
     payments,
+    ads,
   } = config;
   return deepFreeze({
     version,
@@ -270,5 +271,6 @@ export function toPublicConfig(config: ServerConfig | SharedConfig): SharedConfi
     pagination: cloneValue(pagination),
     features: cloneValue(features),
     payments: cloneValue(payments),
+    ads: cloneValue(ads),
   });
 }

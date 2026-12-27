@@ -21,6 +21,8 @@ export interface AdImpressionPayload {
   placement: string;
   provider: string;
   viewerId?: string;
+  dedupeKey?: string;
+  pageViewId?: string;
 }
 
 export interface AdClickPayload {
@@ -29,6 +31,8 @@ export interface AdClickPayload {
   placement: string;
   provider: string;
   viewerId?: string;
+  dedupeKey?: string;
+  pageViewId?: string;
 }
 
 export interface PaymentSucceededPayload {
@@ -125,11 +129,11 @@ interface PayloadRule {
 const payloadRules: Record<EventName, PayloadRule> = {
   "ad.impression": {
     required: ["adId", "slotId", "placement", "provider"],
-    strings: ["adId", "slotId", "placement", "provider", "viewerId"],
+    strings: ["adId", "slotId", "placement", "provider", "viewerId", "dedupeKey", "pageViewId"],
   },
   "ad.click": {
     required: ["adId", "slotId", "placement", "provider"],
-    strings: ["adId", "slotId", "placement", "provider", "viewerId"],
+    strings: ["adId", "slotId", "placement", "provider", "viewerId", "dedupeKey", "pageViewId"],
   },
   "payment.succeeded": {
     required: ["paymentId", "provider", "reference", "amount", "currency"],

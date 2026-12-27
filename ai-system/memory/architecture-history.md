@@ -1,8 +1,8 @@
 # Architecture History
 
 > **Metadata**
-> - last-updated-by: cloud-session (execute-feature A3 to A.D)
-> - last-verified-against-code: 2026-12-26
+> - last-updated-by: cloud-session (execute-feature B1 to B.D)
+> - last-verified-against-code: 2026-12-27
 > - staleness-policy: historical entries do not go stale - only the current architecture (in system-architecture.md) needs re-verification
 
 > **Overview:** Chronological record of how the system architecture has evolved. Useful for understanding why things are structured the way they are, and for identifying patterns in how the codebase has grown.
@@ -61,4 +61,18 @@ Hosts need one payments core without database, secret, or custody ownership. Ide
 - Payments code depends on the shared ledger and config contracts. Hosts must apply the reference migrations.
 - Monnify stays test mode only. No Angular adapter exists in this slice.
 - React 19 and React DOM 19 are payments workspace dependencies for UI builds and render tests.
+- Live browser UI verification remains open until a browser is available.
+
+### 2026-12-27 - Ads v1 core, providers, adapters, UI, and migrations
+
+**State:**
+The ads module now has a v1 core on top of the shared config, event, provider, and storage contracts. It includes the slot JSON Schema, a fill engine with timeouts and all-skipped handling, house, AdSense, Ad Manager, and fake providers, a consent gate with Along cookie and category adapters, targeting, frequency caps, viewability and click tracking with batching, storage repositories with an in-memory adapter, reference SQL and Prisma migrations, framework-neutral HTTP handlers, a Next.js Request and Response adapter, a CDN script with viewport lazy load, React native renderers for five placements, admin pages with a host role guard and audit log, and host docs.
+
+**Rationale:**
+Hosts need one ad slot contract across stacks without owning ad logic or a database. The consent gate must sit before any third-party script load. Network ad code must stay unchanged. Reference migrations and repository interfaces let hosts keep their own database tools. Static UI checks and token-only CSS keep the UI portable while no browser is available.
+
+**Implications:**
+- Ads code depends on the shared config, event, provider, and storage contracts. Hosts must apply the reference migrations.
+- Self-serve native ads and the Angular adapter stay v2 and were not built.
+- React 19 and React DOM 19 are ads workspace dependencies for UI builds and render tests.
 - Live browser UI verification remains open until a browser is available.

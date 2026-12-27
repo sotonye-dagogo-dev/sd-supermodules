@@ -26,6 +26,12 @@ export interface LedgerRepository {
 
 export type AdStatus = "draft" | "active" | "paused" | "ended";
 
+export interface AdTargeting {
+  readonly pages?: readonly string[];
+  readonly categories?: readonly string[];
+  readonly locales?: readonly string[];
+}
+
 export interface AdRecord {
   readonly id: string;
   readonly slotId: string;
@@ -35,6 +41,15 @@ export interface AdRecord {
   readonly endsAt?: string;
   readonly creativeUrl?: string;
   readonly targetUrl?: string;
+  readonly creativeType?: "image" | "text";
+  readonly headline?: string;
+  readonly body?: string;
+  readonly altText?: string;
+  readonly placements?: readonly string[];
+  readonly priority?: number;
+  readonly targeting?: AdTargeting;
+  readonly createdAt?: string;
+  readonly updatedAt?: string;
 }
 
 export interface AdEventRecord {
@@ -43,11 +58,17 @@ export interface AdEventRecord {
   readonly slotId: string;
   readonly type: "impression" | "click";
   readonly occurredAt: string;
+  readonly dedupeKey?: string;
+  readonly placement?: string;
+  readonly provider?: string;
+  readonly viewerId?: string;
+  readonly pageViewId?: string;
 }
 
 export interface AdsRepository {
   saveAd(ad: AdRecord): Promise<AdRecord>;
   getAd(id: string): Promise<AdRecord | null>;
+  listAds(options?: ListOptions): Promise<Page<AdRecord>>;
   listActiveAds(slotId: string, at: string, options?: ListOptions): Promise<Page<AdRecord>>;
   appendEvent(event: AdEventRecord): Promise<AdEventRecord>;
   listEvents(adId: string, options?: ListOptions): Promise<Page<AdEventRecord>>;

@@ -1,8 +1,8 @@
 # Project Decisions
 
 > **Metadata**
-> - last-updated-by: cloud-session (execute-feature A3 to A.D)
-> - last-verified-against-code: 2026-12-26
+> - last-updated-by: cloud-session (execute-feature B1 to B.D)
+> - last-verified-against-code: 2026-12-27
 > - staleness-policy: each entry has its own staleness - check supersedes links
 
 > **Overview:** Log of significant architectural, technical, and product decisions. Agents consult this before proposing changes to avoid contradicting prior reasoning. Uses supersedes/superseded-by links so contradictory entries are explicitly resolved rather than both appearing equally valid.
@@ -230,3 +230,45 @@ A framework-neutral handler set avoids coupling payments to Next.js while still 
 - The payments manifest and lockfile now carry React dependencies. Review this dependency addition at handoff.
 - UI checks ran in static mode only because no browser is available.
 - Hosts import UI from `@sd-supermodules/payments/ui` and CSS from `@sd-supermodules/payments/styles/payments.css`.
+
+### Ads config is public while network provider settings stay server-only
+
+**Decision:** Add a backward-compatible public `ads` section to shared config with `sourceOrder`, `fillTimeoutMs`, `label`, `consent`, `tracking`, `frequencyCaps`, `fallback`, `networkPolicy`, and `slotMappings`. Keep AdSense `clientId` and Ad Manager `networkCode` and other provider settings in the branded server config under `providers`. `toPublicConfig` strips server settings.
+**Date:** 2026-12-27
+**Made by:** cloud-session (execute-feature B1 to B.D)
+**Supersedes:** None
+**Superseded by:** None
+
+**Reason:**
+Hosts need to choose sources, labels, consent, caps, and slot mappings in public config. Network account fields are server settings and must not leak into client config.
+
+**Alternatives Considered:**
+- Put network ids in public config. Rejected because provider account fields belong in server config only.
+- Require a config file. Rejected because the PRD says first value must work with no config file.
+
+**Implications:**
+- The default source order is house ads only until a host enables a network.
+- Client code reads public settings through `publicConfig`.
+- Ads tests cover config defaults, validation, and server stripping.
+
+### Ads v1 uses a slot contract, fill waterfall, and consent gate
+
+**Decision:** Ads slots validate against the JSON Schema in `modules/ads/schemas/ad-slot.schema.json`. The fill engine walks `ads.sourceOrder` with per-source timeouts and treats an all-skipped attempt as `all_failed`. House fallback runs on no fill and on ad-block detection when enabled. Network scripts load only through the consent gate and are never edited. Native ads always carry a configurable `Sponsored` label and reserve space in every state. Events use dedupe keys and page view ids with an event batcher. The module owns no database and no self-serve advertiser flow.
+**Date:** 2026-12-27
+**Made by:** cloud-session (execute-feature B1 to B.D)
+**Supersedes:** None
+**Superseded by:** None
+
+**Reason:**
+One slot contract keeps hosts and stacks consistent. A consent gate before script loads is a release blocker. Never editing network ad code and keeping a clear label are hard rules. Self-serve ads are v2.
+
+**Alternatives Considered:**
+- Let providers load scripts on creation. Rejected because it can bypass consent.
+- Allow hosts to restyle network ad code. Rejected by the hard rule.
+- Build the advertiser flow now. Rejected because self-serve is v2 scope.
+
+**Implications:**
+- Providers use the shared provider interface and fake HTTP tests.
+- HTTP handlers stay framework neutral and the Next.js adapter uses standard Request and Response.
+- The CDN script lazy loads network scripts near the viewport after consent.
+- React 19, React DOM 19, and their types were added to `modules/ads/package.json` and `package-lock.json` for UI builds and render tests. Review this dependency addition at handoff.

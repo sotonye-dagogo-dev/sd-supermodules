@@ -1,8 +1,8 @@
 # Design System
 
 > **Metadata**
-> - last-updated-by: cloud-session (execute-feature A3 to A.D)
-> - last-verified-against-code: 2026-12-26
+> - last-updated-by: cloud-session (execute-feature B1 to B.D)
+> - last-verified-against-code: 2026-12-27
 > - staleness-policy: re-verify if UI components or styling dependencies change
 
 > **Overview:** Visual language, component patterns, and UX principles. UI components read CSS variables (design tokens). The host design system is authoritative. The module default theme is a fallback.
@@ -63,3 +63,5 @@ All text pairs meet WCAG AA at 4.5:1 or more in light and dark modes. Focus ring
 - Motion uses token durations. A `prefers-reduced-motion: reduce` rule sets motion durations to `0ms`.
 - Payments checkout and wallet components live in `modules/payments/src/ui/` and styles in `modules/payments/styles/payments.css`. They use shared token variables only. Status: `verified-in-code`.
 - The payments UI static gate passed contrast math, token use, focus order, reduced motion, and responsive rules. A live browser pass remains open. Status: `verified-in-code`.
+- Ads native renderers live in `modules/ads/src/ui/` and admin pages in `modules/ads/src/admin/ui/` with styles in `modules/ads/styles/ads.css`. They use shared token variables only, reserve slot space in every state, and show the configurable `Sponsored` label. Status: `verified-in-code`.
+- The ads UI static gate passed contrast math, token use, focus-visible rules, reduced motion, and responsive rules. Its spec is `modules/ads/docs/ui-spec.md`. A live browser pass remains open. Status: `verified-in-code`.

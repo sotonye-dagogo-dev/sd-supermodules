@@ -1,9 +1,9 @@
 # Development Task Queue
 
 > **Metadata**
-> - last-updated-by: cloud-session (execute-feature A3 to A.D)
-> - last-verified-against-code: 2026-12-26
-> - last-synced: 2026-12-26
+> - last-updated-by: cloud-session (execute-feature B1 to B.D, sync-context, and update-ai-system)
+> - last-verified-against-code: 2026-12-27
+> - last-synced: 2026-12-27
 > - staleness-policy: re-verify before each session
 
 > **Overview:** Sprint-level task queue.
@@ -22,7 +22,7 @@
 | [S] | Record QA gates, test results, status, and sync docs | [x] |
 | [L] | Copy `ci/` workflows into `.github/workflows/` (owner action due runner rule) | [x] |
 | [L] | Apply host migrations for payments, wallets, holds, and replay log in host projects | [ ] |
-| [L] | Build ads v1 fill engine, AdSense, Ad Manager, tracking, consent, dashboard, and adapters | [ ] |
+| [L] | Build ads v1 fill engine, AdSense, Ad Manager, tracking, consent, dashboard, and adapters | [x] |
 | [L] | Build data-kit v1 CLI, HTTP API, pipeline, exports, and row scoping | [ ] |
 | [L] | Build payments v1 Paystack adapter, bank transfer flow, wallets, reconciliation, and UI | [x] |
 
@@ -31,7 +31,7 @@
 ## Directive Set Slice 1 Tasks
 
 Plan details, file lists, risks, and QA plan: `ai-system/planning/directive-set-slice-1-plan.md`.
-Directive 0 merged. Tasks A1 to A.D are complete. Next are Directive B and Directive C tasks.
+Directive 0 merged. Tasks A1 to A.D and B1 to B.D are complete. Next are Directive C tasks.
 
 | Id | Size | Task | Depends on | Status |
 | --- | --- | --- | --- | --- |
@@ -61,21 +61,21 @@ Directive 0 merged. Tasks A1 to A.D are complete. Next are Directive B and Direc
 | A11b | [L] | Checkout and wallet React components using shared tokens | A1 to A10, A11a | [x] |
 | A12 | [M] | Payments parity test list and PRD disagreement log | A7, A10, A11b | [x] |
 | A.D | [S] | Run Directive A QA and update status | A1 to A12 | [x] |
-| B1 | [S] | Ads slot contract JSON Schema | 0 | [ ] |
-| B2 | [M] | Ads fill engine with waterfall order and timeouts | B1 | [ ] |
-| B3a | [M] | House ads provider and contract tests | B1 | [ ] |
-| B3b | [M] | AdSense and Ad Manager providers with consent gate | B1, B5 | [ ] |
-| B3c | [S] | Fake ads provider for tests | B1 | [ ] |
-| B4 | [L] | Native React renderers for five placement types | B1, B3a | [ ] |
-| B5 | [M] | Consent gate, Along cookie adapter, and GDPR and NDPR notes | B1 | [ ] |
-| B6 | [M] | Impression and click tracking with dedupe and batching | B1, B2 | [ ] |
-| B7 | [M] | Frequency caps, targeting, and ad-block fallback | B2, B6 | [ ] |
-| B8 | [L] | Ads HTTP API, CDN script, and Next.js adapter | B2, B6, B7 | [ ] |
-| B9 | [M] | Ads storage repositories and reference migrations | B1, B6, B7 | [ ] |
-| B10 | [L] | Ads basic admin pages with host role guard | B8, B9 | [ ] |
-| B11 | [S] | Ads revenue readiness doc | B1 | [ ] |
-| B12 | [S] | Along pilot guide | B8 | [ ] |
-| B.D | [S] | Run Directive B QA and update status | B1 to B12 | [ ] |
+| B1 | [S] | Ads slot contract JSON Schema | 0 | [x] |
+| B2 | [M] | Ads fill engine with waterfall order and timeouts | B1 | [x] |
+| B3a | [M] | House ads provider and contract tests | B1 | [x] |
+| B3b | [M] | AdSense and Ad Manager providers with consent gate | B1, B5 | [x] |
+| B3c | [S] | Fake ads provider for tests | B1 | [x] |
+| B4 | [L] | Native React renderers for five placement types | B1, B3a | [x] |
+| B5 | [M] | Consent gate, Along cookie adapter, and GDPR and NDPR notes | B1 | [x] |
+| B6 | [M] | Impression and click tracking with dedupe and batching | B1, B2 | [x] |
+| B7 | [M] | Frequency caps, targeting, and ad-block fallback | B2, B6 | [x] |
+| B8 | [L] | Ads HTTP API, CDN script, and Next.js adapter | B2, B6, B7 | [x] |
+| B9 | [M] | Ads storage repositories and reference migrations | B1, B6, B7 | [x] |
+| B10 | [L] | Ads basic admin pages with host role guard | B8, B9 | [x] |
+| B11 | [S] | Ads revenue readiness doc | B1 | [x] |
+| B12 | [S] | Along pilot guide | B8 | [x] |
+| B.D | [S] | Run Directive B QA and update status | B1 to B12 | [x] |
 | C1 | [M] | Data-kit engine boundary and benchmark rerun if engine changes | 0 | [ ] |
 | C2 | [L] | Data-kit loaders with streaming, encoding, and size limits | C1 | [ ] |
 | C3 | [M] | Data-kit profiler and typed JSON report | C1 | [ ] |
@@ -103,3 +103,4 @@ Directive 0 merged. Tasks A1 to A.D are complete. Next are Directive B and Direc
 | Task A1 payments money module | 2026-12-26 |
 | Tasks A2a and A2b payments provider adapters | 2026-12-26 |
 | Tasks A3 to A.D payments v1 core, config, HTTP, UI, parity, and QA | 2026-12-26 |
+| Tasks B1 to B.D ads v1 core, providers, consent, tracking, UI, adapters, storage, admin, docs, and QA | 2026-12-27 |

@@ -1,8 +1,8 @@
 # Lessons Learned
 
 > **Metadata**
-> - last-updated-by: cloud-session (execute-feature A3 to A.D)
-> - last-verified-against-code: 2026-12-26
+> - last-updated-by: cloud-session (execute-feature B1 to B.D)
+> - last-verified-against-code: 2026-12-27
 > - staleness-policy: each entry has its own staleness - check supersedes links
 
 > **Overview:** Practical knowledge accumulated during development - things that worked well, things that didn't, and patterns worth repeating. Different from `repair-system.md` (tracks errors); this file tracks development process insights and architectural wisdom. Uses supersedes/superseded-by links for evolving practices.
@@ -167,6 +167,20 @@ Check whether the workspace already provides peer packages before editing a mani
 
 **Apply When:**
 A module adds framework components or tests that import a package not listed in its manifest.
+
+**Supersedes:** None
+**Superseded by:** None
+
+## [Gate network scripts before load and test skipped attempts]
+
+**Context:**
+Directive B added AdSense and Ad Manager providers, a consent gate, and a fill engine. Network scripts must wait for consent, and a fill where every provider skips is a failure rather than an empty result.
+
+**What We Learned:**
+Check consent inside the script load path, not only in the UI. Keep network script text unchanged and return a typed consent or timeout result. In the fill engine, distinguish skipped, failed, and empty results so an all-skipped attempt reports `all_failed`. Static CDN tests should assert consent checks, lazy viewport loading, and inline script support.
+
+**Apply When:**
+Adding ad network providers, consent flows, or fill waterfalls with multiple sources.
 
 **Supersedes:** None
 **Superseded by:** None

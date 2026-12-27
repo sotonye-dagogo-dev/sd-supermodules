@@ -738,3 +738,140 @@ Directive B ads v1 and Directive C data-kit v1 tasks remain. Owner answers in `a
 - chain: execute-feature.md -> update-ai-system.md | ran
 - chain: sync-context.md -> checkpoints/in-progress.md | ran
 - chain: update-ai-system.md -> None | ran
+
+---
+
+## Session 12 - 2026-12-27
+
+### resume-session.md
+
+**Completed:**
+Resumed the interrupted run on branch `opencode/issue-1-51927541461-wip`. Read the checkpoint, live state, task queue, and session log. The WIP commit `f2933fd` changed only `checkpoints/in-progress.md`. No code change was lost. Ran the drift check via `sync-context.md` against checkpoint claims, recent commits, task queue state, and index files. Drift severity: none. Updated the preflight receipt and resume point in `checkpoints/in-progress.md`.
+
+**Flags:**
+No drift. The next task is B1 in Directive B.
+
+**Chain Ledger:**
+- chain: resume-session.md -> sync-context.md | ran
+- chain: resume-session.md -> update-ai-system.md | skipped(no-drift)
+
+### execute-feature.md
+
+**Completed:**
+Executed Directive Set Slice 1 tasks B1, B2, B3a, B3b, B3c, B4, B5, B6, B7, B8, B9, B10, B11, B12, and B.D from `ai-system/planning/task-queue.md`.
+
+- Added shared ads config, richer ad events, and ad storage contract additions with tests in `modules/shared/tests/ads-config.test.ts`.
+- Added `modules/ads/schemas/ad-slot.schema.json`, slot schema and validator, and `createAdSlot` validation.
+- Added `modules/ads/src/fill.ts` with waterfall order, per-source timeouts, failure and timeout fallback, all-skipped `all_failed`, and ad-block house fallback.
+- Added house, AdSense, Ad Manager, fake, and network script providers with fake HTTP and provider contract tests. Network script text is never edited.
+- Added native React renderers for `feed_post`, `comment_item`, `gallery_card`, `banner`, and `sidebar` with a configurable `Sponsored` label, reserved space in every state, and shared-token CSS.
+- Added the consent gate, Along boolean cookie adapter, category adapter, and consent notes with GDPR and NDPR points.
+- Added viewability and click tracking with dedupe keys, page view ids, event batching, and retries.
+- Added frequency caps, page, category, and locale targeting, and ad-block fallback.
+- Added framework-neutral HTTP handlers, a Next.js Request and Response adapter with no Next.js package import, and the CDN script with lazy loading after consent.
+- Added ads storage repositories, an in-memory adapter, and reference SQL and Prisma migrations.
+- Added the admin service and React admin pages with a host role guard and audit log.
+- Added `modules/ads/docs/consent.md`, `migrations.md`, `revenue-readiness.md`, `pilot-along.md`, and `ui-spec.md`. Rewrote `modules/ads/README.md`.
+- Added React 19, React DOM 19, and their types to `modules/ads/package.json` and the matching workspace entry in `package-lock.json` for UI builds and render tests.
+- Updated PRD, docs status, task queue, project plan, architecture, design system, test plan, test results, QA profile, decisions, lessons, indexes, history, and checkpoint.
+
+**Files Modified:**
+- `modules/ads/src/**` - new ads v1 core modules, providers, adapters, admin service, and UI components.
+- `modules/ads/schemas/ad-slot.schema.json` - slot JSON Schema.
+- `modules/ads/styles/ads.css` - token-only UI and admin styles.
+- `modules/ads/migrations/**` - reference SQL and Prisma schema.
+- `modules/ads/docs/**` - consent, migrations, revenue readiness, Along pilot, and UI spec docs.
+- `modules/ads/tests/**` - new and updated unit, contract, repository, HTTP, CDN, admin, and UI tests.
+- `modules/ads/package.json`, `modules/ads/tsconfig.json`, and `package-lock.json` - UI exports, `test:contract` script, JSX, and React 19 dependencies.
+- `modules/ads/PRD.md` and `modules/ads/README.md` - v1 implementation facts, docs list, and change log.
+- `modules/shared/src/config/schema.ts`, `modules/shared/src/config/loader.ts`, `modules/shared/src/events/events.ts`, `modules/shared/src/storage/interfaces.ts`, `modules/shared/src/storage/memory.ts`, and `modules/shared/tests/ads-config.test.ts` - ads config, event, and storage contract additions and tests.
+- `docs/status.md` - tasks B1 to B.D completion, QA results, and open items.
+- `ai-system/planning/task-queue.md` and `ai-system/planning/project-plan.md` - mark tasks B1 to B.D and ads v1 complete.
+- `ai-system/checkpoints/in-progress.md` - preflight, scope, plan, and progress.
+
+**QA Gates:**
+- Install: passed (`npm ci` from the updated lockfile).
+- Build: passed (`npm run build`, 4 packages).
+- Typecheck: passed (`npm run typecheck`, 4 packages).
+- Format check: passed (Prettier and Ruff).
+- Lint: passed (ESLint, Ruff, writing check 219 files, client secret check).
+- Unit tests: passed (229 TypeScript tests and 4 Python tests). Shared 44 across 8 files, payments 94 across 15 files, ads 89 across 13 files, data-kit client 2.
+- Contract tests: passed (3 shared and 5 ads).
+- Workflow lint: passed (`actionlint`, no issues).
+- Secret scan worktree: passed (gitleaks 8.30.1, no leaks).
+- Secret scan history: passed (gitleaks 8.30.1, 17 commits, no leaks).
+- Release dry run: passed (Changesets status and `npm pack --dry-run`; no publish).
+- UI quality gate: passed in static mode for payments and ads UI. Contrast math, token use, focus-visible, reduced motion, and responsive rules passed. A live browser pass remains blocked by no browser in the runner.
+
+**verify-work.md Result:**
+Pass for B1 to B.D done-when criteria. Requirement match and generalization passed. POSITIVE rule check: network ad code is never edited, native ads always carry the configurable `Sponsored` label, every slot reserves space, scripts lazy load, and the self-serve flow is not built because it is v2. No live provider or database call ran. No `.github/workflows/` change and no security boundary change. React 19 and React DOM 19 were added as ads workspace dependencies for the UI build and render tests; review this manifest and lockfile change at handoff.
+
+**Assumptions Made:**
+- The shared config and storage/event contract extensions stay backward-compatible with defaults.
+- Network provider tests inject fake HTTP and never call live networks.
+- The CDN script uses the public config only and waits for consent before any network script.
+- UI checks run in static mode because no browser is available.
+- React 19 and React DOM 19 are acceptable workspace dependencies for the ads UI, matching the payments precedent.
+- Manifest and lockfile changes need owner review even though the directive expects UI components.
+
+**Chain Ledger:**
+- chain: cloud-session.md -> execute-feature.md | ran
+- chain: execute-feature.md -> checkpoints/in-progress.md | ran
+
+### sync-context.md (final)
+
+**Completed:**
+Refreshed all four index files for tasks B1 to B.D. Updated `index/state.md`, `index/repo-map.md`, `index/file-summaries.md` with summaries for every new ads source, test, style, schema, migration, and doc file plus shared changes, and `index/dependency-graph.md` with React dependencies for ads. Verified `index/state.md` stays under 30 lines and dates are 2026-12-27. Rechecked `system-architecture.md`, `design-system.md`, `planning/task-queue.md`, `planning/project-plan.md`, `testing/test-plan.md`, `testing/test-results.md`, `testing/qa-profile.md`, `docs/status.md`, and `ai-context.md`. Verified the task-queue change is traced by the active checkpoint and this session log.
+
+**Flags:**
+- No architecture drift. The ads module stays inside the shared contracts and owns no database or secret storage.
+- React 19 and React DOM 19 added to the ads workspace for UI builds and render tests. This is recorded as a decision to review.
+- Self-serve native ads stay v2 and were not built. No Angular adapter exists.
+- UI static gate passed; live browser pass remains open.
+
+**Chain Ledger:**
+- chain: sync-context.md -> checkpoints/in-progress.md | ran
+- chain: execute-feature.md -> sync-context.md | ran
+
+### update-ai-system.md
+
+**Completed:**
+Deep sync of `ai-system/` docs against repo state after tasks B1 to B.D. Rechecked all four index files, `system-architecture.md`, `design-system.md`, `planning/project-plan.md`, `summaries/dev-history.md`, `memory/architecture-history.md`, `memory/lessons-learned.md`, `memory/project-decisions.md`, `testing/test-plan.md`, `testing/test-results.md`, and `testing/qa-profile.md`. Added ads v1 decisions, lessons, and history. Freshness metadata is set to 2026-12-27. No new repair seeds are needed because no repair fix landed in this task. No `repair-system.md` fixes were logged.
+
+**Architecture Drift:**
+- None. Ads uses shared config, event, provider, and storage contracts. HTTP handlers stay framework neutral. The Next.js adapter uses standard Request and Response only. UI components use shared tokens. Network ad code is never edited and the consent gate blocks third-party scripts.
+
+**Chain Ledger:**
+- chain: update-ai-system.md -> None | ran
+- chain: execute-feature.md -> update-ai-system.md | ran
+
+### cloud-session.md Handoff
+
+**Attempted:**
+Executed `execute-feature.md` for Directive Set Slice 1 tasks B1 to B.D, then ran mandatory `sync-context.md` and `update-ai-system.md`.
+
+**Completed:**
+Implemented and verified ads v1: slot JSON Schema, fill engine, house, AdSense, Ad Manager, and fake providers, consent gate and adapters, targeting, frequency caps, tracking, HTTP and Next.js adapters, CDN script, storage repositories and reference migrations, native React renderers, admin pages, revenue readiness doc, Along pilot guide, and full QA. Updated status, task queue, project plan, PRD, README, architecture, design system, test plan, test results, QA profile, indexes, decisions, lessons, history, and session logs.
+
+**Stopped:**
+No hard stop condition hit. No `.github/workflows/`, security boundary, live provider, or database change. No commit, push, or pull request. One scope note for owner review: React 19, React DOM 19, and their types were added to `modules/ads/package.json` and `package-lock.json` for the UI build and tests. Review and approve this addition before merge.
+
+**Remaining Work:**
+Directive C data-kit v1 tasks remain. Owner answers in `analysis/open-questions.md` remain open. Ads revenue readiness cells for Along, Crellab, and myharvesthub need owner confirmation before paid networks turn on. A live browser UI pass remains open when a browser is available. Hosts must apply the reference ads and payments migrations.
+
+**Decisions to Review:**
+- React 19, React DOM 19, and types added to the ads workspace manifest and lockfile.
+- Shared public `ads` config and server-only network provider settings.
+- Slot contract, fill waterfall with per-source timeout, and `all_failed` for all-skipped attempts.
+- Consent gate before script load and unchanged network ad code.
+- Configurable `Sponsored` label and reserved space for every slot.
+- UI static gate passed; live browser pass open.
+
+**Chain Ledger:**
+- chain: cloud-session.md -> execute-feature.md | ran
+- chain: cloud-session.md -> sync-context.md | ran
+- chain: cloud-session.md -> update-ai-system.md | ran
+- chain: execute-feature.md -> sync-context.md | ran
+- chain: execute-feature.md -> update-ai-system.md | ran
+- chain: sync-context.md -> checkpoints/in-progress.md | ran
+- chain: update-ai-system.md -> None | ran

@@ -1,8 +1,8 @@
 # Project Plan
 
 > **Metadata**
-> - last-updated-by: cloud-session (execute-feature A3 to A.D, sync-context, and update-ai-system)
-> - last-verified-against-code: 2026-12-26
+> - last-updated-by: cloud-session (execute-feature B1 to B.D, sync-context, and update-ai-system)
+> - last-verified-against-code: 2026-12-27
 > - staleness-policy: re-verify if project scope or phase changes
 
 > **Overview:** High-level feature checklist organized by development phase for `sd-supermodules`.
@@ -21,7 +21,7 @@
 
 ## Phase 2 - Core Modules
 - [x] Payments v1: Paystack and test-mode Monnify adapters, bank transfer flow, webhook pipeline, ledger, wallets, holds, escrow, fees, reconciliation, checkout, storage and migrations, config, HTTP and Next.js adapters, UI, and parity list
-- [ ] Ads v1: fill engine, AdSense, Ad Manager, house ads, tracking, consent, labels, dashboard, adapters
+- [x] Ads v1: fill engine, AdSense, Ad Manager, house ads, tracking, consent, labels, dashboard, adapters, storage, and docs
 - [ ] Data-kit v1: load, clean, profile, chart, deterministic commentary, export, CLI, HTTP API, TS client, row scoping
 - [ ] Ads v2: self-serve native ads, advertiser accounts, campaigns, moderation, budgets, targeting, reports, payments link
 
