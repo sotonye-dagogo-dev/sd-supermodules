@@ -1,0 +1,20 @@
+{
+  "dataset_summary": "Dataset has {row_count} rows and {column_count} columns.",
+  "column_summary": "Column {column} has {distinct} distinct values and {missing_text}.",
+  "column_missing_none": "no missing values",
+  "column_missing_some": "{missing} missing values",
+  "column_numeric_summary": "Column {column} mean is {mean} with min {minimum} and max {maximum}.",
+  "missing": "Column {column} has {missing} missing values, which is {missing_rate} percent of rows.",
+  "constant": "Column {column} has one distinct value.",
+  "all_null": "Column {column} has no non-null values.",
+  "duplicates": "Dataset has {duplicate_rows} duplicate rows out of {row_count} rows.",
+  "outliers": "Column {column} has {outlier_count} potential outliers by {method}.",
+  "trend": "Column {column} moves from {first_value} at {first_period} to {last_value} at {last_period}, a change of {change_percent} percent.",
+  "seasonality": "Column {column} peaks in {high_group} and is lowest in {low_group} across {group_column}.",
+  "correlation": "Columns {left} and {right} have a correlation of {correlation}.",
+  "skew": "Column {column} has a {direction} distribution with skew {skew}.",
+  "top_bottom_categories": "Column {column} top value is {top_value} with {top_count} rows and bottom value is {bottom_value} with {bottom_count} rows.",
+  "concentration": "The top {top_n} values in column {column} hold {share} percent of rows.",
+  "column_quality": "Column {column} is mostly empty with {missing_rate} percent missing values.",
+  "pipeline_change": "Step {step} ({type}) changes rows from {rows_before} to {rows_after}."
+}

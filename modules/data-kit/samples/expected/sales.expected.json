@@ -1,0 +1,666 @@
+{
+  "charts": [
+    {
+      "accessible": true,
+      "data": [
+        {
+          "label": "28000.00 to 58400.00",
+          "value": 6
+        },
+        {
+          "label": "58400.00 to 88800.00",
+          "value": 2
+        },
+        {
+          "label": "88800.00 to 119200.00",
+          "value": 0
+        },
+        {
+          "label": "119200.00 to 149600.00",
+          "value": 2
+        },
+        {
+          "label": "149600.00 to 180000.00",
+          "value": 2
+        }
+      ],
+      "encoding": {
+        "x": "label",
+        "y": "value"
+      },
+      "format": "sd-chart-spec/1",
+      "text_summary": "Distribution of amount: histogram chart with 5 points. Highest is 28000.00 to 58400.00 at 6.0.",
+      "title": "Distribution of amount",
+      "type": "histogram"
+    },
+    {
+      "accessible": true,
+      "data": [
+        {
+          "label": "2.00 to 3.20",
+          "value": 5
+        },
+        {
+          "label": "3.20 to 4.40",
+          "value": 2
+        },
+        {
+          "label": "4.40 to 5.60",
+          "value": 1
+        },
+        {
+          "label": "5.60 to 6.80",
+          "value": 1
+        },
+        {
+          "label": "6.80 to 8.00",
+          "value": 2
+        }
+      ],
+      "encoding": {
+        "x": "label",
+        "y": "value"
+      },
+      "format": "sd-chart-spec/1",
+      "text_summary": "Distribution of quantity: histogram chart with 5 points. Highest is 2.00 to 3.20 at 5.0.",
+      "title": "Distribution of quantity",
+      "type": "histogram"
+    },
+    {
+      "accessible": true,
+      "data": [
+        {
+          "label": "Abuja",
+          "value": 4
+        },
+        {
+          "label": "Kano",
+          "value": 4
+        },
+        {
+          "label": "Lagos",
+          "value": 4
+        }
+      ],
+      "encoding": {
+        "x": "label",
+        "y": "value"
+      },
+      "format": "sd-chart-spec/1",
+      "text_summary": "Count by region: bar chart with 3 points. Highest is Abuja at 4.0.",
+      "title": "Count by region",
+      "type": "bar"
+    },
+    {
+      "accessible": true,
+      "data": [
+        {
+          "label": "Clothing",
+          "value": 4
+        },
+        {
+          "label": "Electronics",
+          "value": 4
+        },
+        {
+          "label": "Food",
+          "value": 4
+        }
+      ],
+      "encoding": {
+        "x": "label",
+        "y": "value"
+      },
+      "format": "sd-chart-spec/1",
+      "text_summary": "Count by category: bar chart with 3 points. Highest is Clothing at 4.0.",
+      "title": "Count by category",
+      "type": "bar"
+    },
+    {
+      "accessible": true,
+      "data": [
+        {
+          "label": "2026-01-15",
+          "value": 120000.0
+        },
+        {
+          "label": "2026-01-20",
+          "value": 45000.0
+        },
+        {
+          "label": "2026-01-25",
+          "value": 28000.0
+        },
+        {
+          "label": "2026-02-15",
+          "value": 150000.0
+        },
+        {
+          "label": "2026-02-20",
+          "value": 52000.0
+        },
+        {
+          "label": "2026-02-25",
+          "value": 31000.0
+        },
+        {
+          "label": "2026-03-15",
+          "value": 138000.0
+        },
+        {
+          "label": "2026-03-20",
+          "value": 61000.0
+        },
+        {
+          "label": "2026-03-25",
+          "value": 29500.0
+        },
+        {
+          "label": "2026-04-15",
+          "value": 180000.0
+        },
+        {
+          "label": "2026-04-20",
+          "value": 70000.0
+        },
+        {
+          "label": "2026-04-25",
+          "value": 35000.0
+        }
+      ],
+      "encoding": {
+        "x": "label",
+        "y": "value"
+      },
+      "format": "sd-chart-spec/1",
+      "text_summary": "amount over order_date: line chart with 12 points. Highest is 2026-04-15 at 180000.0.",
+      "title": "amount over order_date",
+      "type": "line"
+    },
+    {
+      "accessible": true,
+      "data": [
+        {
+          "label": "2026-01-15",
+          "value": 2.0
+        },
+        {
+          "label": "2026-01-20",
+          "value": 5.0
+        },
+        {
+          "label": "2026-01-25",
+          "value": 3.0
+        },
+        {
+          "label": "2026-02-15",
+          "value": 2.0
+        },
+        {
+          "label": "2026-02-20",
+          "value": 6.0
+        },
+        {
+          "label": "2026-02-25",
+          "value": 4.0
+        },
+        {
+          "label": "2026-03-15",
+          "value": 2.0
+        },
+        {
+          "label": "2026-03-20",
+          "value": 7.0
+        },
+        {
+          "label": "2026-04-15",
+          "value": 3.0
+        },
+        {
+          "label": "2026-04-20",
+          "value": 8.0
+        },
+        {
+          "label": "2026-04-25",
+          "value": 4.0
+        }
+      ],
+      "encoding": {
+        "x": "label",
+        "y": "value"
+      },
+      "format": "sd-chart-spec/1",
+      "text_summary": "quantity over order_date: line chart with 11 points. Highest is 2026-04-20 at 8.0.",
+      "title": "quantity over order_date",
+      "type": "line"
+    },
+    {
+      "accessible": true,
+      "data": [
+        {
+          "x": 120000.0,
+          "y": 2.0
+        },
+        {
+          "x": 45000.0,
+          "y": 5.0
+        },
+        {
+          "x": 28000.0,
+          "y": 3.0
+        },
+        {
+          "x": 150000.0,
+          "y": 2.0
+        },
+        {
+          "x": 52000.0,
+          "y": 6.0
+        },
+        {
+          "x": 31000.0,
+          "y": 4.0
+        },
+        {
+          "x": 138000.0,
+          "y": 2.0
+        },
+        {
+          "x": 61000.0,
+          "y": 7.0
+        },
+        {
+          "x": 180000.0,
+          "y": 3.0
+        },
+        {
+          "x": 70000.0,
+          "y": 8.0
+        },
+        {
+          "x": 35000.0,
+          "y": 4.0
+        }
+      ],
+      "encoding": {
+        "x": "amount",
+        "y": "quantity"
+      },
+      "format": "sd-chart-spec/1",
+      "text_summary": "amount vs quantity: scatter chart with 11 points.",
+      "title": "amount vs quantity",
+      "type": "scatter"
+    }
+  ],
+  "commentary": {
+    "insight_count": 10,
+    "insights": [
+      {
+        "evidence": {
+          "column": "category",
+          "share": 1.0,
+          "top_n": 3,
+          "top_values": ["Clothing", "Electronics", "Food"]
+        },
+        "rank": 1,
+        "strength": 1.0,
+        "template": "concentration",
+        "text": "The top 3 values in column category hold 100 percent of rows.",
+        "type": "concentration"
+      },
+      {
+        "evidence": {
+          "column": "region",
+          "share": 1.0,
+          "top_n": 3,
+          "top_values": ["Abuja", "Kano", "Lagos"]
+        },
+        "rank": 2,
+        "strength": 1.0,
+        "template": "concentration",
+        "text": "The top 3 values in column region hold 100 percent of rows.",
+        "type": "concentration"
+      },
+      {
+        "evidence": {
+          "change_percent": 100.0,
+          "column": "quantity",
+          "first_period": "2026-01-15",
+          "first_value": 2.0,
+          "last_period": "2026-04-25",
+          "last_value": 4.0,
+          "period_column": "order_date"
+        },
+        "rank": 3,
+        "strength": 1.0,
+        "template": "trend",
+        "text": "Column quantity moves from 2 at 2026-01-15 to 4 at 2026-04-25, a change of 100 percent.",
+        "type": "trend"
+      },
+      {
+        "evidence": {
+          "change_percent": -70.83,
+          "column": "amount",
+          "first_period": "2026-01-15",
+          "first_value": 120000.0,
+          "last_period": "2026-04-25",
+          "last_value": 35000.0,
+          "period_column": "order_date"
+        },
+        "rank": 4,
+        "strength": 0.7083,
+        "template": "trend",
+        "text": "Column amount moves from 120000 at 2026-01-15 to 35000 at 2026-04-25, a change of -70.83 percent.",
+        "type": "trend"
+      },
+      {
+        "evidence": {
+          "column": "quantity",
+          "group_column": "order_date",
+          "high_group": "04",
+          "low_group": "03",
+          "spread": 0.5217
+        },
+        "rank": 5,
+        "strength": 0.5217,
+        "template": "seasonality",
+        "text": "Column quantity peaks in 04 and is lowest in 03 across order_date.",
+        "type": "seasonality"
+      },
+      {
+        "evidence": {
+          "correlation": -0.51,
+          "left": "amount",
+          "right": "quantity",
+          "sample_size": 11
+        },
+        "rank": 6,
+        "strength": 0.51,
+        "template": "correlation",
+        "text": "Columns amount and quantity have a correlation of -0.51.",
+        "type": "correlation"
+      },
+      {
+        "evidence": {
+          "column": "amount",
+          "group_column": "order_date",
+          "high_group": "04",
+          "low_group": "01",
+          "spread": 0.3917
+        },
+        "rank": 7,
+        "strength": 0.3917,
+        "template": "seasonality",
+        "text": "Column amount peaks in 04 and is lowest in 01 across order_date.",
+        "type": "seasonality"
+      },
+      {
+        "evidence": {
+          "column": "amount",
+          "direction": "right",
+          "skew": 0.7361
+        },
+        "rank": 8,
+        "strength": 0.3681,
+        "template": "skew",
+        "text": "Column amount has a right distribution with skew 0.74.",
+        "type": "skew"
+      },
+      {
+        "evidence": {
+          "bottom_count": 4,
+          "bottom_value": "Food",
+          "column": "category",
+          "top_count": 4,
+          "top_value": "Clothing"
+        },
+        "rank": 9,
+        "strength": 0.3333,
+        "template": "top_bottom_categories",
+        "text": "Column category top value is Clothing with 4 rows and bottom value is Food with 4 rows.",
+        "type": "top_bottom_categories"
+      },
+      {
+        "evidence": {
+          "bottom_count": 4,
+          "bottom_value": "Lagos",
+          "column": "region",
+          "top_count": 4,
+          "top_value": "Abuja"
+        },
+        "rank": 10,
+        "strength": 0.3333,
+        "template": "top_bottom_categories",
+        "text": "Column region top value is Abuja with 4 rows and bottom value is Lagos with 4 rows.",
+        "type": "top_bottom_categories"
+      }
+    ],
+    "locale": "en"
+  },
+  "profile": {
+    "column_count": 5,
+    "columns": [
+      {
+        "count": 12,
+        "date_range": {
+          "max": "2026-04-25",
+          "min": "2026-01-15"
+        },
+        "distinct": 12,
+        "inferred_type": "date",
+        "maximum": "2026-04-25",
+        "mean": null,
+        "median": null,
+        "minimum": "2026-01-15",
+        "missing": 0,
+        "missing_rate": 0.0,
+        "name": "order_date",
+        "non_null": 12,
+        "numeric": false,
+        "quantiles": null,
+        "stdev": null,
+        "top_values": [
+          {
+            "count": 1,
+            "rate": 0.083333,
+            "value": "2026-01-15"
+          },
+          {
+            "count": 1,
+            "rate": 0.083333,
+            "value": "2026-01-20"
+          },
+          {
+            "count": 1,
+            "rate": 0.083333,
+            "value": "2026-01-25"
+          },
+          {
+            "count": 1,
+            "rate": 0.083333,
+            "value": "2026-02-15"
+          },
+          {
+            "count": 1,
+            "rate": 0.083333,
+            "value": "2026-02-20"
+          }
+        ]
+      },
+      {
+        "count": 12,
+        "date_range": null,
+        "distinct": 3,
+        "inferred_type": "string",
+        "maximum": "Lagos",
+        "mean": null,
+        "median": null,
+        "minimum": "Abuja",
+        "missing": 0,
+        "missing_rate": 0.0,
+        "name": "region",
+        "non_null": 12,
+        "numeric": false,
+        "quantiles": null,
+        "stdev": null,
+        "top_values": [
+          {
+            "count": 4,
+            "rate": 0.333333,
+            "value": "Abuja"
+          },
+          {
+            "count": 4,
+            "rate": 0.333333,
+            "value": "Kano"
+          },
+          {
+            "count": 4,
+            "rate": 0.333333,
+            "value": "Lagos"
+          }
+        ]
+      },
+      {
+        "count": 12,
+        "date_range": null,
+        "distinct": 3,
+        "inferred_type": "string",
+        "maximum": "Food",
+        "mean": null,
+        "median": null,
+        "minimum": "Clothing",
+        "missing": 0,
+        "missing_rate": 0.0,
+        "name": "category",
+        "non_null": 12,
+        "numeric": false,
+        "quantiles": null,
+        "stdev": null,
+        "top_values": [
+          {
+            "count": 4,
+            "rate": 0.333333,
+            "value": "Clothing"
+          },
+          {
+            "count": 4,
+            "rate": 0.333333,
+            "value": "Electronics"
+          },
+          {
+            "count": 4,
+            "rate": 0.333333,
+            "value": "Food"
+          }
+        ]
+      },
+      {
+        "count": 12,
+        "date_range": null,
+        "distinct": 12,
+        "inferred_type": "integer",
+        "maximum": 180000,
+        "mean": 78291.66666666667,
+        "median": 56500.0,
+        "minimum": 28000,
+        "missing": 0,
+        "missing_rate": 0.0,
+        "name": "amount",
+        "non_null": 12,
+        "numeric": true,
+        "quantiles": {
+          "p25": 34000.0,
+          "p50": 56500.0,
+          "p75": 124500.0,
+          "p90": 148800.0,
+          "p95": 163500.0
+        },
+        "stdev": 51623.015834885984,
+        "top_values": [
+          {
+            "count": 1,
+            "rate": 0.083333,
+            "value": 120000
+          },
+          {
+            "count": 1,
+            "rate": 0.083333,
+            "value": 138000
+          },
+          {
+            "count": 1,
+            "rate": 0.083333,
+            "value": 150000
+          },
+          {
+            "count": 1,
+            "rate": 0.083333,
+            "value": 180000
+          },
+          {
+            "count": 1,
+            "rate": 0.083333,
+            "value": 28000
+          }
+        ]
+      },
+      {
+        "count": 12,
+        "date_range": null,
+        "distinct": 7,
+        "inferred_type": "integer",
+        "maximum": 8,
+        "mean": 4.181818181818182,
+        "median": 4.0,
+        "minimum": 2,
+        "missing": 1,
+        "missing_rate": 0.083333,
+        "name": "quantity",
+        "non_null": 11,
+        "numeric": true,
+        "quantiles": {
+          "p25": 2.5,
+          "p50": 4.0,
+          "p75": 5.5,
+          "p90": 7.0,
+          "p95": 7.5
+        },
+        "stdev": 1.9917183909278768,
+        "top_values": [
+          {
+            "count": 3,
+            "rate": 0.272727,
+            "value": 2
+          },
+          {
+            "count": 2,
+            "rate": 0.181818,
+            "value": 3
+          },
+          {
+            "count": 2,
+            "rate": 0.181818,
+            "value": 4
+          },
+          {
+            "count": 1,
+            "rate": 0.090909,
+            "value": 5
+          },
+          {
+            "count": 1,
+            "rate": 0.090909,
+            "value": 6
+          }
+        ]
+      }
+    ],
+    "duplicate_rows": 0,
+    "memory_estimate_bytes": 3028,
+    "row_count": 12,
+    "schema_version": "1.0.0"
+  },
+  "row_count": 12,
+  "source": "sales.csv"
+}

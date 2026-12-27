@@ -1,7 +1,7 @@
 # System Architecture
 
 > **Metadata**
-> - last-updated-by: cloud-session (execute-feature B1 to B.D, sync-context, and update-ai-system)
+> - last-updated-by: cloud-session (execute-feature C1 to C.D, sync-context, and update-ai-system)
 > - last-verified-against-code: 2026-12-27
 > - staleness-policy: re-verify before trusting if any architecture-affecting commits have been made since last-verified-against-code
 
@@ -30,7 +30,7 @@ Host Project (Next.js / Angular / Python / etc.)
 | Module | Responsibility | Key Files | Dependencies |
 |--------|---------------|-----------|--------------|
 | ads | Multi-source ad slots, fill engine, house, AdSense, Ad Manager, and fake providers, consent gate, targeting, frequency caps, tracking, HTTP and Next.js adapters, CDN script, storage, native UI, and admin pages | `modules/ads/PRD.md`, `modules/ads/src/`, `modules/ads/migrations/`, `modules/ads/docs/` | shared, React for UI |
-| data-kit | Data loading, cleaning, analysis, charting | `modules/data-kit/PRD.md`, `modules/data-kit/src/index.ts`, `modules/data-kit/core-py/` | shared |
+| data-kit | Deterministic file loaders, profiler, pipeline, chart specs, rule-based commentary, CSV, Excel, and HTML exports, CLI, HTTP API, OpenAPI, and generated TypeScript client. No AI, network call, or owned database in v1. | `modules/data-kit/PRD.md`, `modules/data-kit/core-py/`, `modules/data-kit/src/`, `modules/data-kit/docs/`, `modules/data-kit/samples/` | shared for TypeScript config; optional Polars, DuckDB, pandas engines |
 | payments | Provider-neutral payments, Paystack and test-mode Monnify adapters, webhook pipeline, double-entry ledger, wallets, holds, escrow, fees, reconciliation, checkout, HTTP and Next.js adapters, and React UI | `modules/payments/PRD.md`, `modules/payments/src/`, `modules/payments/migrations/`, `modules/payments/docs/` | shared, React for UI |
 | shared | Config, design tokens, event/ledger contracts, provider interface, storage interfaces, secret rules, contract harness | `modules/shared/README.md`, `modules/shared/src/`, `modules/shared/styles/tailwind-v4.css` | none |
 
@@ -49,6 +49,8 @@ Host project supplies server settings through the branded server config object. 
 The payments core also provides `LedgerService` and wallet operations, holds and escrow, configured fee and commission rules, the `BankTransferService` proof state machine, `reconcilePayments`, and `CheckoutService`. Framework-neutral handlers live in `modules/payments/src/http.ts` and the Next.js `Request` and `Response` adapter lives in `modules/payments/src/adapters/next.ts` with no Next.js package import. Checkout and wallet UI components live in `modules/payments/src/ui/` and read shared token CSS from `modules/payments/styles/payments.css`. Reference payments migrations live in `modules/payments/migrations/` for SQL and Prisma, with a Drizzle note in `modules/payments/docs/migrations.md`. No custody moves into the kit.
 
 The ads core provides the slot contract from `modules/ads/schemas/ad-slot.schema.json`, the fill engine in `modules/ads/src/fill.ts`, house, AdSense, Ad Manager, and fake providers under `modules/ads/src/providers/`, the consent gate in `modules/ads/src/consent.ts`, targeting and frequency caps, viewability and click tracking in `modules/ads/src/tracking.ts`, and ad storage in `modules/ads/src/repositories.ts`. It never edits network ad code and checks consent before any third-party script loads. Framework-neutral handlers live in `modules/ads/src/http.ts`, the Next.js `Request` and `Response` adapter lives in `modules/ads/src/adapters/next.ts` with no Next.js package import, and the CDN script is in `modules/ads/src/cdn.ts`. Native renderers live in `modules/ads/src/ui/` and admin pages in `modules/ads/src/admin/ui/` with shared token CSS in `modules/ads/styles/ads.css`. Reference ads migrations live in `modules/ads/migrations/` for SQL and Prisma. The module owns no database and no advertiser flow. The self-serve flow is v2.
+
+The data kit core lives in `modules/data-kit/core-py/src/sd_data_kit/`. `engine.py` is the internal engine boundary. Polars is the default for in-memory work when installed, DuckDB handles large files and SQL, pandas is export only, and the pure Python engine is the fallback. Optional engines load lazily and raise `engine_unavailable` when missing. `loaders.py` streams CSV, JSON, and JSONL, reads Excel with the standard library, and reads Parquet through optional Polars. `profile.py`, `pipeline.py`, `charts.py`, `commentary.py`, and `export.py` provide the deterministic v1 core. Commentary uses JSON data templates in `templates/commentary_en.json` and makes no AI, RAG, or network call. HTML reports use inline SVG charts and host token variables. `api.py` uses the standard-library `ThreadingHTTPServer` with upload limits, file checks, a row scope hook, and an optional bounded memory store that is off by default. OpenAPI is generated from the route table into `modules/data-kit/openapi.json`, and `modules/data-kit/src/generated.ts` is generated from that document. The kit owns no database and writes no API upload to disk.
 
 ### CI and Release Flow
 
@@ -87,6 +89,8 @@ The owner copied the CI and release workflow templates from the old `ci/` folder
 | `features` | Feature switches | shared config | empty |
 
 The shared tokens and config code lives in `modules/shared/src/tokens/tokens.ts`, `modules/shared/src/config/schema.ts`, and `modules/shared/src/config/loader.ts`. The token layer provides light and dark default themes, token resolution with aliases and runtime host discovery, a Tailwind v3 preset, and Tailwind v4 `@theme` CSS output. The default theme notes and contrast results live in `modules/shared/docs/default-theme.md`.
+
+The data kit reads settings from Python arguments, request bodies, `ApiConfig`, `LoadLimits`, and shared host config. It reads no environment variables in the core. Source credentials stay in host server config. The API defaults to a 5 MB upload cap, accepted CSV, JSON, JSONL, NDJSON, XLSX, and Parquet extensions, storage off, and a row scope hook supplied by the host. The generated TypeScript client defaults to `http://localhost:8000` and accepts an injected fetch function.
 
 ---
 

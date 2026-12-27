@@ -1,7 +1,7 @@
 # Dependency Graph
 
 > **Metadata**
-> - last-updated-by: cloud-session (execute-feature B1 to B.D, sync-context, and update-ai-system)
+> - last-updated-by: cloud-session (execute-feature C1 to C.D, sync-context, and update-ai-system)
 > - last-verified-against-code: 2026-12-27
 > - staleness-policy: auto-regenerable
 
@@ -26,8 +26,8 @@ Host Project
 | `@sd-supermodules/shared` | none |
 | `@sd-supermodules/ads` | `@sd-supermodules/shared`, `react`, `react-dom` |
 | `@sd-supermodules/payments` | `@sd-supermodules/shared`, `react`, `react-dom` |
-| `@sd-supermodules/data-kit-client` | `@sd-supermodules/shared` |
-| `sd-supermodules-data-kit` (Python) | no runtime dependencies in v1 core |
+| `@sd-supermodules/data-kit-client` | `@sd-supermodules/shared`; generated from local `openapi.json` by `scripts/generate-client.mjs` with root Prettier dev dependency |
+| `sd-supermodules-data-kit` (Python) | no runtime dependencies in v1 core; optional Polars for Parquet, DuckDB and pandas for benchmarks, and pandas export only |
 
 ## External Dependencies
 

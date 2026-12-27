@@ -14,13 +14,17 @@
   },
   "files": [
     "dist",
+    "openapi.json",
     "README.md"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint src tests",
-    "test": "vitest run"
+    "test": "vitest run",
+    "generate:openapi": "python3 scripts/generate-openapi.py",
+    "generate:client": "node scripts/generate-client.mjs",
+    "check:generated": "python3 scripts/generate-openapi.py --check && node scripts/generate-client.mjs --check"
   },
   "dependencies": {
     "@sd-supermodules/shared": "0.1.0"

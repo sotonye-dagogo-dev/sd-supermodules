@@ -43,26 +43,39 @@ Last updated: 2026-12-27
   - B12: Added `modules/ads/docs/pilot-along.md`.
   - Added React 19, React DOM 19, and their types to `modules/ads/package.json` and the matching workspace entry in `package-lock.json` for the UI build and tests. Review this manifest and lockfile change at handoff.
   - No self-serve advertiser flow and no Angular adapter were built. Self-serve stays v2.
+- **Directive C data-kit v1 2026-12-27.** Completed tasks C1 to C11 and C.D.
+  - C1: Added the engine boundary with lazy optional Polars, DuckDB, and pandas export only, plus a pure Python fallback. Reran the benchmark and updated the PRD table.
+  - C2: Added CSV, Excel, JSON, JSONL, and Parquet loaders with path and stream input, encoding and delimiter detection, typed CSV values, limits, and clear errors. Parquet uses optional Polars.
+  - C3: Added the profiler with typed JSON output and `profile.schema.json`.
+  - C4: Added the JSON and YAML pipeline with JSON Schema checks, eight step types, step logs, and dry run.
+  - C5: Added `sd-chart-spec/1` specs, validation, and histogram, bar, line, and scatter suggestions.
+  - C6 and C6t: Added deterministic rule-based commentary with ten insight types, English data templates, snapshot and edge tests, and a no-network and no-AI proof test.
+  - C7: Added CSV, Excel, and HTML report exports with inline SVG charts and commentary. PDF is marked v1.1 because no small PDF dependency was added.
+  - C8: Added CLI commands `profile`, `clean`, `report`, `suggest-charts`, and `serve`.
+  - C9: Added the standard-library HTTP API, OpenAPI from route code, upload limits, file checks, no storage by default, optional bounded memory store, and row scope hook.
+  - C10: Generated the TypeScript client from `openapi.json` and added mock-server tests. Kept `createDataKitClient` and added `createDataKitApiClient`.
+  - C11: Added quick start, config reference, API reference, chart spec, sample guide, three sample datasets, and expected output files. Updated README and PRD.
+  - No AI, RAG, network call, database, event source, Angular component, or web component was added. No dependency or lockfile change was made. The package manifest added the generator scripts and `openapi.json` to `files`.
 
 ## QA gates
 
-| Gate                  | Status          | Notes                                                                                                                                                                      |
-| --------------------- | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Install from lockfile | passed          | `npm ci` completed after the lockfile update.                                                                                                                              |
-| Build                 | passed          | `npm run build` in all 4 packages.                                                                                                                                         |
-| Typecheck             | passed          | `npm run typecheck` in all 4 packages.                                                                                                                                     |
-| Lint                  | passed          | ESLint, Ruff, writing check (219 files), and client secret check passed.                                                                                                   |
-| Format check          | passed          | Prettier and Ruff format checks passed.                                                                                                                                    |
-| Unit tests            | passed          | 229 TypeScript tests and 4 Python tests passed. Shared 44 tests across 8 files, payments 94 tests across 15 files, ads 89 tests across 13 files, data-kit client 2 tests.  |
-| Contract tests        | passed          | 3 shared contract tests and 5 ads contract tests passed. Payments adapters run the provider contract inside their 19 provider tests.                                       |
-| Workflow lint         | passed          | `actionlint` found no issues in `.github/workflows/`.                                                                                                                      |
-| Secret scan           | passed          | Gitleaks 8.30.1 found no leaks in 17 commits or the worktree.                                                                                                              |
-| Release dry run       | passed          | Changesets status and `npm pack --dry-run` passed. No package was published.                                                                                               |
-| UI quality gate       | passed (static) | Payments and ads UI: contrast math, token use, focus order, reduced motion, and responsive rules passed. A live browser pass remains open because no browser is available. |
+| Gate                  | Status          | Notes                                                                                                                                                                                             |
+| --------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Install from lockfile | passed          | `npm ci` completed from the lockfile.                                                                                                                                                             |
+| Build                 | passed          | `npm run build` in all 4 packages.                                                                                                                                                                |
+| Typecheck             | passed          | `npm run typecheck` in all 4 packages.                                                                                                                                                            |
+| Lint                  | passed          | ESLint, Ruff, writing check (224 files), and client secret check passed.                                                                                                                          |
+| Format check          | passed          | Prettier and Ruff format checks passed.                                                                                                                                                           |
+| Unit tests            | passed          | 234 TypeScript tests and 74 Python tests passed. Shared 44 tests across 8 files, payments 94 across 15 files, ads 89 across 13 files, data-kit client 7 across 2 files. Python core has 74 tests. |
+| Contract tests        | passed          | 3 shared contract tests and 5 ads contract tests passed. Payments adapters run the provider contract inside their 19 provider tests.                                                              |
+| Workflow lint         | passed          | `actionlint` found no issues in `.github/workflows/`.                                                                                                                                             |
+| Secret scan           | passed          | Gitleaks 8.30.1 found no leaks in 18 commits or the worktree.                                                                                                                                     |
+| Release dry run       | passed          | Changesets status and `npm pack --dry-run` passed. No package was published.                                                                                                                      |
+| UI quality gate       | passed (static) | No app UI files were added by Directive C. The HTML report has static accessibility checks in Python tests. Payments and ads static UI checks still pass; a live browser pass remains open.       |
 
 ## What is open
 
-- Directive 0 tasks are done. Directive Set Slice 1 tasks A1 to A.D and B1 to B.D are done. Next are Directive C data-kit tasks.
+- Directive 0 tasks are done. Directive Set Slice 1 tasks A1 to A.D, B1 to B.D, and C1 to C.D are done.
 - The module default theme is a fallback. Host design systems stay the authority.
 - Transact Store analysis is skipped. The reboot is planned and greenfield.
 - Moniepoint (Monnify) uses adapter id `monnify` and stays `test mode only` until the owner confirms a live transaction.
@@ -71,7 +84,10 @@ Last updated: 2026-12-27
 - The parity test list is green for the current fixtures and code. Owner sign-off on myharvesthub cutover and sanitized live samples remains open.
 - Ads v1 is built and tests use fake providers and fake HTTP. No live network call ran. A live browser UI pass remains open.
 - Ads self-serve advertiser flow and the Angular adapter are v2 work and were not built.
-- The data kit CLI, HTTP API, Angular component, and web component are planned for later slices.
+- Data-kit v1 CLI, HTTP API, Python core, and TypeScript client are built. Angular and web components, event sources, scheduled reports, and the dashboard are v2. AI, RAG, question answering, and generated query display are v3.
+- Data-kit PDF export is v1.1. The HTML report has print CSS for host or browser print to PDF.
+- Data-kit optional engines Polars, DuckDB, and pandas were installed in the runner only. They are not package dependencies or lockfile changes. Parquet needs optional Polars. The core falls back to pure Python when engines are absent.
+- Data-kit database and REST source adapters are not built in v1 because the core makes no network call. Hosts supply files, streams, or read-only exports.
 - The shared package manifest does not list `styles/` in `files`. The Tailwind v4 CSS file is a repo reference output until the owner approves a manifest change.
 - React 19, React DOM 19, and their types were added to `modules/ads/package.json` and `package-lock.json` for the ads UI build and render tests. Review this manifest and lockfile change before merge.
 - Local commit, push, and PR creation are forbidden by the system rules for this session. The edited files are ready for the runner or owner to commit.

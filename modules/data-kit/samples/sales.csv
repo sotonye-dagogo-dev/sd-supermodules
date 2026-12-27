@@ -1,0 +1,13 @@
+order_date,region,category,amount,quantity
+2026-01-15,Lagos,Electronics,120000,2
+2026-01-20,Abuja,Food,45000,5
+2026-01-25,Kano,Clothing,28000,3
+2026-02-15,Lagos,Electronics,150000,2
+2026-02-20,Abuja,Food,52000,6
+2026-02-25,Kano,Clothing,31000,4
+2026-03-15,Lagos,Electronics,138000,2
+2026-03-20,Abuja,Food,61000,7
+2026-03-25,Kano,Clothing,29500,
+2026-04-15,Lagos,Electronics,180000,3
+2026-04-20,Abuja,Food,70000,8
+2026-04-25,Kano,Clothing,35000,4

@@ -464,35 +464,265 @@
 - **Exports:** n/a (test file)
 - **Last-changed:** 2026-12-26
 
+### modules/data-kit/README.md
+- **Purpose:** Data kit v1 package overview, tiers, quick start, layout, Python checks, generated client commands, and docs links.
+- **Exports:** n/a (package README)
+- **Last-changed:** 2026-12-27
+
+### modules/data-kit/package.json
+- **Purpose:** Data kit client manifest with `openapi.json` in `files`, generator scripts, and `check:generated`. No dependency change.
+- **Exports:** n/a (package manifest)
+- **Last-changed:** 2026-12-27
+
+### modules/data-kit/openapi.json
+- **Purpose:** Checked-in OpenAPI 3.1 document generated from the Python route table.
+- **Exports:** n/a (OpenAPI document)
+- **Last-changed:** 2026-12-27
+
 ### modules/data-kit/src/index.ts
-- **Purpose:** TypeScript client skeleton for the data kit.
-- **Exports:** `DATA_KIT_CLIENT_VERSION`, `createDataKitClient`.
-- **Last-changed:** 2026-12-23
+- **Purpose:** Public data kit client exports with the shared config helper and generated API client factory.
+- **Exports:** `DATA_KIT_CLIENT_VERSION`, `createDataKitClient`, `createDataKitApiClient`, generated API client and types.
+- **Last-changed:** 2026-12-27
+
+### modules/data-kit/src/generated.ts
+- **Purpose:** Generated TypeScript API client from `openapi.json` with multipart, JSON, query, binary download, and error handling. Do not edit by hand.
+- **Exports:** `DataKitApiClient`, `DataKitApiError`, request and response types, `DownloadReportQuery`.
+- **Last-changed:** 2026-12-27
+
+### modules/data-kit/scripts/generate-openapi.py
+- **Purpose:** Writes or checks `openapi.json` from `DataKitApi().build_openapi()`.
+- **Exports:** CLI script.
+- **Last-changed:** 2026-12-27
+
+### modules/data-kit/scripts/generate-client.mjs
+- **Purpose:** Generates or checks `src/generated.ts` from `openapi.json` and formats it with Prettier.
+- **Exports:** CLI script.
+- **Last-changed:** 2026-12-27
+
+### modules/data-kit/tests/index.test.ts
+- **Purpose:** Data kit client package tests for version and shared config currency exposure.
+- **Exports:** n/a (test file)
+- **Last-changed:** 2026-12-27
+
+### modules/data-kit/tests/client.test.ts
+- **Purpose:** Mock HTTP server tests for generated client multipart upload, JSON profile, pipeline, commentary, charts, report binary download, query strings, headers, signals, and typed errors.
+- **Exports:** n/a (test file)
+- **Last-changed:** 2026-12-27
+
+### modules/data-kit/docs/quick-start.md
+- **Purpose:** CLI, HTTP API, TypeScript client, and sample dataset quick start with commands and examples.
+- **Exports:** n/a (document)
+- **Last-changed:** 2026-12-27
+
+### modules/data-kit/docs/config-reference.md
+- **Purpose:** CLI, loader, API, pipeline, profiler, commentary, engine, shared config, and client config reference.
+- **Exports:** n/a (document)
+- **Last-changed:** 2026-12-27
+
+### modules/data-kit/docs/api-reference.md
+- **Purpose:** Python core API, HTTP endpoints, error codes, OpenAPI generation, and TypeScript client reference.
+- **Exports:** n/a (document)
+- **Last-changed:** 2026-12-27
+
+### modules/data-kit/docs/chart-spec.md
+- **Purpose:** `sd-chart-spec/1` shape, chart types, validation rules, auto-suggest rules, and accessibility notes.
+- **Exports:** n/a (document)
+- **Last-changed:** 2026-12-27
+
+### modules/data-kit/docs/sample-datasets.md
+- **Purpose:** Three sample datasets, expected output highlights, commands, and rebuild instructions.
+- **Exports:** n/a (document)
+- **Last-changed:** 2026-12-27
+
+### modules/data-kit/schemas/profile.schema.json
+- **Purpose:** JSON Schema for the typed dataset and column profile report.
+- **Exports:** n/a (JSON Schema)
+- **Last-changed:** 2026-12-27
+
+### modules/data-kit/schemas/pipeline.schema.json
+- **Purpose:** JSON Schema for pipeline config and the eight supported step types.
+- **Exports:** n/a (JSON Schema)
+- **Last-changed:** 2026-12-27
+
+### modules/data-kit/schemas/commentary.schema.json
+- **Purpose:** JSON Schema for deterministic commentary output, insights, evidence, and templates.
+- **Exports:** n/a (JSON Schema)
+- **Last-changed:** 2026-12-27
+
+### modules/data-kit/samples/sales.csv
+- **Purpose:** Twelve-row sales sample with dates, regions, categories, numeric values, and one missing quantity cell.
+- **Exports:** n/a (CSV sample)
+- **Last-changed:** 2026-12-27
+
+### modules/data-kit/samples/support-tickets.json
+- **Purpose:** Ten-row JSON support ticket sample with dates, response times, and one missing value.
+- **Exports:** n/a (JSON sample)
+- **Last-changed:** 2026-12-27
+
+### modules/data-kit/samples/sensor-readings.jsonl
+- **Purpose:** Twelve-row JSON Lines sensor sample with timestamps, two sensors, temperature, and humidity.
+- **Exports:** n/a (JSONL sample)
+- **Last-changed:** 2026-12-27
+
+### modules/data-kit/samples/expected/*.expected.json
+- **Purpose:** Expected profile, commentary, and chart output for each sample dataset, checked by `test_samples.py`.
+- **Exports:** n/a (expected output files)
+- **Last-changed:** 2026-12-27
+
+### modules/data-kit/core-py/README.md
+- **Purpose:** Python core scope, module layout, checks, and optional benchmark extras.
+- **Exports:** n/a (README document)
+- **Last-changed:** 2026-12-27
+
+### modules/data-kit/core-py/pyproject.toml
+- **Purpose:** Python package metadata, console script `sd-data-kit`, Ruff and pytest config, and optional dev, benchmark, and Parquet extras.
+- **Exports:** n/a (package config)
+- **Last-changed:** 2026-12-27
+
+### modules/data-kit/core-py/src/sd_data_kit/__init__.py
+- **Purpose:** Public Python core exports for loaders, profiler, pipeline, charts, commentary, exports, engine, CLI, API, and schemas.
+- **Exports:** all public core names.
+- **Last-changed:** 2026-12-27
+
+### modules/data-kit/core-py/src/sd_data_kit/__main__.py
+- **Purpose:** Runs the CLI with `python -m sd_data_kit`.
+- **Exports:** n/a (module entry point)
+- **Last-changed:** 2026-12-27
+
+### modules/data-kit/core-py/src/sd_data_kit/errors.py
+- **Purpose:** Typed data kit exceptions with stable error codes for load, pipeline, engine, and API failures.
+- **Exports:** `DataKitError`, `DataLoadError`, `PipelineError`, `EngineUnavailableError`, `RowScopeDenied`, supporting error types.
+- **Last-changed:** 2026-12-27
+
+### modules/data-kit/core-py/src/sd_data_kit/schema.py
+- **Purpose:** Small local JSON Schema validator with clear error paths and fail-closed unknown keyword checks.
+- **Exports:** `validate_schema`, `load_schema`.
+- **Last-changed:** 2026-12-27
+
+### modules/data-kit/core-py/src/sd_data_kit/engine.py
+- **Purpose:** Internal engine boundary hiding optional Polars, DuckDB, pandas export, and pure Python fallback with lazy imports.
+- **Exports:** `Engine`, `DataEngine`, `create_engine`, `default_engine_name`, `available_backends`.
+- **Last-changed:** 2026-12-27
+
+### modules/data-kit/core-py/src/sd_data_kit/loaders.py
+- **Purpose:** Path and stream loaders for CSV, Excel, JSON, JSONL, and Parquet with encoding, delimiter, header, typed CSV values, and limits.
+- **Exports:** `LoadLimits`, `load_records`, `iter_records`, `detect_format`, `detect_encoding`, `detect_delimiter`.
+- **Last-changed:** 2026-12-27
 
 ### modules/data-kit/core-py/src/sd_data_kit/profile.py
-- **Purpose:** Deterministic column and dataset profiling.
-- **Exports:** `ColumnProfile`, `DatasetProfile`, `profile_records`.
-- **Last-changed:** 2026-12-23
+- **Purpose:** Deterministic column and dataset profiling into typed JSON with schema version.
+- **Exports:** `ColumnProfile`, `DatasetProfile`, `profile_records`, `profile_to_dict`, `profile_to_json`, `PROFILE_SCHEMA_VERSION`.
+- **Last-changed:** 2026-12-27
 
-### modules/data-kit/core-py/src/sd_data_kit/commentary.py
-- **Purpose:** Deterministic rule-based commentary from profile facts.
-- **Exports:** `generate_commentary`.
-- **Last-changed:** 2026-12-23
+### modules/data-kit/core-py/src/sd_data_kit/pipeline.py
+- **Purpose:** JSON and YAML pipeline parser, schema validation, eight cleaning and transform steps, step logs, and dry run.
+- **Exports:** `PipelineLog`, `PipelineResult`, `parse_pipeline_text`, `load_pipeline_config`, `validate_pipeline`, `run_pipeline`.
+- **Last-changed:** 2026-12-27
 
 ### modules/data-kit/core-py/src/sd_data_kit/charts.py
-- **Purpose:** UI-agnostic bar chart spec builder.
-- **Exports:** `build_bar_chart_spec`.
-- **Last-changed:** 2026-12-23
+- **Purpose:** UI-agnostic `sd-chart-spec/1` builders, validation, text summaries, and deterministic chart suggestions.
+- **Exports:** `build_bar_chart_spec`, `build_histogram_spec`, `build_line_chart_spec`, `build_scatter_chart_spec`, `validate_chart_spec`, `suggest_charts`.
+- **Last-changed:** 2026-12-27
 
-### modules/data-kit/core-py/tests/test_core.py
-- **Purpose:** Tests for profiling, deterministic commentary, and chart specs.
-- **Exports:** n/a (test file)
-- **Last-changed:** 2026-12-23
+### modules/data-kit/core-py/src/sd_data_kit/commentary.py
+- **Purpose:** Deterministic rule-based commentary with ten ranked insight types, evidence, data templates, and no cause claims.
+- **Exports:** `Insight`, `CommentaryReport`, `build_commentary`, `generate_commentary`, `load_templates`.
+- **Last-changed:** 2026-12-27
+
+### modules/data-kit/core-py/src/sd_data_kit/templates/commentary_en.json
+- **Purpose:** English commentary sentence templates with placeholders for translation-ready output.
+- **Exports:** n/a (data file)
+- **Last-changed:** 2026-12-27
+
+### modules/data-kit/core-py/src/sd_data_kit/export.py
+- **Purpose:** CSV streaming export, minimal OOXML Excel export, and standalone HTML report with inline SVG charts, commentary, tokens, and print CSS.
+- **Exports:** `PDF_STATUS`, `export_csv`, `export_excel`, `build_html_report`, `export_html_report`.
+- **Last-changed:** 2026-12-27
+
+### modules/data-kit/core-py/src/sd_data_kit/cli.py
+- **Purpose:** CLI commands `profile`, `clean`, `report`, `suggest-charts`, and `serve` with output folders and clean exit codes.
+- **Exports:** `main`, `build_parser`.
+- **Last-changed:** 2026-12-27
+
+### modules/data-kit/core-py/src/sd_data_kit/api.py
+- **Purpose:** Standard-library HTTP API and route table with upload limits, file checks, multipart handling, memory store off by default, row scope hook, report downloads, and OpenAPI generation.
+- **Exports:** `ApiConfig`, `ApiRequest`, `ApiResponse`, `DataKitApi`, `create_server`, `serve`.
+- **Last-changed:** 2026-12-27
 
 ### modules/data-kit/benchmarks/engine_benchmark.py
 - **Purpose:** Compare DuckDB, Polars, and pandas load, query, total time, and memory.
 - **Exports:** CLI script.
 - **Last-changed:** 2026-12-23
+
+### modules/data-kit/core-py/tests/test_core.py
+- **Purpose:** Tests for profiling, deterministic commentary, and chart specs.
+- **Exports:** n/a (test file)
+- **Last-changed:** 2026-12-27
+
+### modules/data-kit/core-py/tests/test_engine.py
+- **Purpose:** Engine boundary tests for backend selection, lazy optional engines, missing-engine errors, pandas export-only guard, and fallback behavior.
+- **Exports:** n/a (test file)
+- **Last-changed:** 2026-12-27
+
+### modules/data-kit/core-py/tests/test_loaders.py
+- **Purpose:** Loader tests for CSV, Excel, JSON, JSONL, and Parquet, typed CSV values, encoding, delimiter, BOM, headers, stream input, limits, and errors.
+- **Exports:** n/a (test file)
+- **Last-changed:** 2026-12-27
+
+### modules/data-kit/core-py/tests/test_profile.py
+- **Purpose:** Profiler tests for types, missing data, quantiles, dates, top values, duplicates, and schema shape.
+- **Exports:** n/a (test file)
+- **Last-changed:** 2026-12-27
+
+### modules/data-kit/core-py/tests/test_pipeline.py
+- **Purpose:** Pipeline tests for JSON and YAML parsing, schema errors, all eight step types, joins, duplicate modes, logs, and dry run.
+- **Exports:** n/a (test file)
+- **Last-changed:** 2026-12-27
+
+### modules/data-kit/core-py/tests/test_charts.py
+- **Purpose:** Chart spec tests for builders, validation, summaries, histogram, bar, line, and scatter suggestions.
+- **Exports:** n/a (test file)
+- **Last-changed:** 2026-12-27
+
+### modules/data-kit/core-py/tests/test_commentary.py
+- **Purpose:** Commentary snapshot, determinism, ranking, template, edge case, and no-cause tests.
+- **Exports:** n/a (test file)
+- **Last-changed:** 2026-12-27
+
+### modules/data-kit/core-py/tests/test_export.py
+- **Purpose:** CSV, Excel, and HTML report export tests for content, tokens, inline SVG, print CSS, and errors.
+- **Exports:** n/a (test file)
+- **Last-changed:** 2026-12-27
+
+### modules/data-kit/core-py/tests/test_cli.py
+- **Purpose:** CLI tests for profile, clean, report, suggest-charts, help, output folders, dry run, and exit codes.
+- **Exports:** n/a (test file)
+- **Last-changed:** 2026-12-27
+
+### modules/data-kit/core-py/tests/test_api.py
+- **Purpose:** API tests for health, OpenAPI, upload limits, file checks, multipart, profile, pipeline, commentary, charts, report downloads, row scope, and memory store.
+- **Exports:** n/a (test file)
+- **Last-changed:** 2026-12-27
+
+### modules/data-kit/core-py/tests/test_no_network_ai.py
+- **Purpose:** Proof tests for forbidden AI and network imports, source call scan, and blocked socket use during core operations.
+- **Exports:** n/a (test file)
+- **Last-changed:** 2026-12-27
+
+### modules/data-kit/core-py/tests/test_samples.py
+- **Purpose:** Exact expected output tests for the three sample datasets.
+- **Exports:** n/a (test file)
+- **Last-changed:** 2026-12-27
+
+### modules/data-kit/core-py/tests/test_schema.py
+- **Purpose:** JSON Schema validator edge tests and OpenAPI drift check.
+- **Exports:** n/a (test file)
+- **Last-changed:** 2026-12-27
+
+### modules/data-kit/core-py/tests/snapshots/commentary_snapshot.json
+- **Purpose:** Fixed commentary snapshot output for deterministic regression.
+- **Exports:** n/a (snapshot file)
+- **Last-changed:** 2026-12-27
 
 ### modules/ads/PRD.md
 - **Purpose:** Draft ads module PRD with version plan, capabilities, stack rows, readiness checklist, evidence, and v1 implementation status. myharvesthub is the v1 and v2 base. Along is greenfield and the pilot. Transact Store reboot is a greenfield consumer.
@@ -515,9 +745,9 @@
 - **Last-changed:** 2026-12-27
 
 ### modules/data-kit/PRD.md
-- **Purpose:** Draft data kit PRD with tiers, benchmark results, delivery list, and evidence. Transact Store reboot is greenfield with skipped analysis.
+- **Purpose:** Draft data kit PRD with tiers, v1 architecture and decisions, engine boundary, updated benchmark results, docs, sample datasets, delivery list, and evidence. Transact Store reboot is greenfield with skipped analysis.
 - **Exports:** n/a (PRD document)
-- **Last-changed:** 2026-12-26
+- **Last-changed:** 2026-12-27
 
 ### modules/payments/PRD.md
 - **Purpose:** Draft payments PRD with custody rule, version plan, money and provider adapter notes, webhook replay tests, migrations, v1 core, parity list, and change log. Uses adapter id `monnify`, label `Moniepoint (Monnify)`, and test mode only.

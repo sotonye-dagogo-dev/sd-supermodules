@@ -1,7 +1,7 @@
 # Lessons Learned
 
 > **Metadata**
-> - last-updated-by: cloud-session (execute-feature B1 to B.D)
+> - last-updated-by: cloud-session (execute-feature C1 to C.D)
 > - last-verified-against-code: 2026-12-27
 > - staleness-policy: each entry has its own staleness - check supersedes links
 
@@ -181,6 +181,48 @@ Check consent inside the script load path, not only in the UI. Keep network scri
 
 **Apply When:**
 Adding ad network providers, consent flows, or fill waterfalls with multiple sources.
+
+**Supersedes:** None
+**Superseded by:** None
+
+## [Infer CSV types without dropping meaningful text]
+
+**Context:**
+Task C2 added CSV loaders and sample datasets. Numeric and date-like columns need useful profiles and charts while codes with leading zeros must stay text.
+
+**What We Learned:**
+Use strict canonical integer and float patterns with full-string matching. Keep values with leading zeros as strings and turn empty cells into null. Booleans map from true and false text. Dates stay ISO strings so profiles can detect date ranges without timezone drift.
+
+**Apply When:**
+Loading CSV or other text rows into a profiler, pipeline, or chart engine.
+
+**Supersedes:** None
+**Superseded by:** None
+
+## [Format generated code with the repo formatter inside the generator]
+
+**Context:**
+Task C10 generated `src/generated.ts` from OpenAPI. The raw template did not match Prettier wrapping, so `format:check` failed even when `check:generated` passed.
+
+**What We Learned:**
+Run Prettier inside the generator with the resolved repo config and compare against the formatted output. Keep the generated check and format check aligned on the same bytes.
+
+**Apply When:**
+Adding any checked-in generated TypeScript, JSON, or documentation artifact with a drift check.
+
+**Supersedes:** None
+**Superseded by:** None
+
+## [Prove no network and no AI from the import graph and runtime]
+
+**Context:**
+Directive C forbids AI, RAG, and network calls in the data-kit v1 core and requires a proof test.
+
+**What We Learned:**
+Test the package import graph for forbidden modules, scan the source for network and AI calls, and block socket creation during core operations. Deterministic commentary templates and a pure standard-library fallback make the proof concrete.
+
+**Apply When:**
+A module promises offline, deterministic, or no-AI behavior in v1.
 
 **Supersedes:** None
 **Superseded by:** None

@@ -1,0 +1,581 @@
+{
+  "charts": [
+    {
+      "accessible": true,
+      "data": [
+        {
+          "label": "0.90 to 1.92",
+          "value": 3
+        },
+        {
+          "label": "1.92 to 2.94",
+          "value": 3
+        },
+        {
+          "label": "2.94 to 3.96",
+          "value": 1
+        },
+        {
+          "label": "3.96 to 4.98",
+          "value": 1
+        },
+        {
+          "label": "4.98 to 6.00",
+          "value": 1
+        }
+      ],
+      "encoding": {
+        "x": "label",
+        "y": "value"
+      },
+      "format": "sd-chart-spec/1",
+      "text_summary": "Distribution of response_hours: histogram chart with 5 points. Highest is 0.90 to 1.92 at 3.0.",
+      "title": "Distribution of response_hours",
+      "type": "histogram"
+    },
+    {
+      "accessible": true,
+      "data": [
+        {
+          "label": "T-1001",
+          "value": 1
+        },
+        {
+          "label": "T-1002",
+          "value": 1
+        },
+        {
+          "label": "T-1003",
+          "value": 1
+        },
+        {
+          "label": "T-1004",
+          "value": 1
+        },
+        {
+          "label": "T-1005",
+          "value": 1
+        },
+        {
+          "label": "T-1006",
+          "value": 1
+        },
+        {
+          "label": "T-1007",
+          "value": 1
+        },
+        {
+          "label": "T-1008",
+          "value": 1
+        },
+        {
+          "label": "T-1009",
+          "value": 1
+        },
+        {
+          "label": "T-1010",
+          "value": 1
+        }
+      ],
+      "encoding": {
+        "x": "label",
+        "y": "value"
+      },
+      "format": "sd-chart-spec/1",
+      "text_summary": "Count by ticket_id: bar chart with 10 points. Highest is T-1001 at 1.0.",
+      "title": "Count by ticket_id",
+      "type": "bar"
+    },
+    {
+      "accessible": true,
+      "data": [
+        {
+          "label": "chat",
+          "value": 4
+        },
+        {
+          "label": "email",
+          "value": 4
+        },
+        {
+          "label": "phone",
+          "value": 2
+        }
+      ],
+      "encoding": {
+        "x": "label",
+        "y": "value"
+      },
+      "format": "sd-chart-spec/1",
+      "text_summary": "Count by channel: bar chart with 3 points. Highest is chat at 4.0.",
+      "title": "Count by channel",
+      "type": "bar"
+    },
+    {
+      "accessible": true,
+      "data": [
+        {
+          "label": "low",
+          "value": 4
+        },
+        {
+          "label": "high",
+          "value": 3
+        },
+        {
+          "label": "medium",
+          "value": 3
+        }
+      ],
+      "encoding": {
+        "x": "label",
+        "y": "value"
+      },
+      "format": "sd-chart-spec/1",
+      "text_summary": "Count by priority: bar chart with 3 points. Highest is low at 4.0.",
+      "title": "Count by priority",
+      "type": "bar"
+    },
+    {
+      "accessible": true,
+      "data": [
+        {
+          "label": "True",
+          "value": 8
+        },
+        {
+          "label": "False",
+          "value": 2
+        }
+      ],
+      "encoding": {
+        "x": "label",
+        "y": "value"
+      },
+      "format": "sd-chart-spec/1",
+      "text_summary": "Count by resolved: bar chart with 2 points. Highest is True at 8.0.",
+      "title": "Count by resolved",
+      "type": "bar"
+    },
+    {
+      "accessible": true,
+      "data": [
+        {
+          "label": "2026-03-01",
+          "value": 3.7
+        },
+        {
+          "label": "2026-03-02",
+          "value": 7.6
+        },
+        {
+          "label": "2026-03-03",
+          "value": 2.0
+        },
+        {
+          "label": "2026-03-04",
+          "value": 7.8
+        },
+        {
+          "label": "2026-03-05",
+          "value": 3.8
+        }
+      ],
+      "encoding": {
+        "x": "label",
+        "y": "value"
+      },
+      "format": "sd-chart-spec/1",
+      "text_summary": "response_hours over opened_at: line chart with 5 points. Highest is 2026-03-04 at 7.8.",
+      "title": "response_hours over opened_at",
+      "type": "line"
+    }
+  ],
+  "commentary": {
+    "insight_count": 10,
+    "insights": [
+      {
+        "evidence": {
+          "column": "channel",
+          "share": 1.0,
+          "top_n": 3,
+          "top_values": ["chat", "email", "phone"]
+        },
+        "rank": 1,
+        "strength": 1.0,
+        "template": "concentration",
+        "text": "The top 3 values in column channel hold 100 percent of rows.",
+        "type": "concentration"
+      },
+      {
+        "evidence": {
+          "column": "priority",
+          "share": 1.0,
+          "top_n": 3,
+          "top_values": ["low", "high", "medium"]
+        },
+        "rank": 2,
+        "strength": 1.0,
+        "template": "concentration",
+        "text": "The top 3 values in column priority hold 100 percent of rows.",
+        "type": "concentration"
+      },
+      {
+        "evidence": {
+          "column": "resolved",
+          "share": 1.0,
+          "top_n": 3,
+          "top_values": ["True", "False"]
+        },
+        "rank": 3,
+        "strength": 1.0,
+        "template": "concentration",
+        "text": "The top 3 values in column resolved hold 100 percent of rows.",
+        "type": "concentration"
+      },
+      {
+        "evidence": {
+          "bottom_count": 2,
+          "bottom_value": "False",
+          "column": "resolved",
+          "top_count": 8,
+          "top_value": "True"
+        },
+        "rank": 4,
+        "strength": 0.8,
+        "template": "top_bottom_categories",
+        "text": "Column resolved top value is True with 8 rows and bottom value is False with 2 rows.",
+        "type": "top_bottom_categories"
+      },
+      {
+        "evidence": {
+          "column": "response_hours",
+          "direction": "right",
+          "skew": 0.8447
+        },
+        "rank": 5,
+        "strength": 0.4223,
+        "template": "skew",
+        "text": "Column response_hours has a right distribution with skew 0.84.",
+        "type": "skew"
+      },
+      {
+        "evidence": {
+          "bottom_count": 2,
+          "bottom_value": "phone",
+          "column": "channel",
+          "top_count": 4,
+          "top_value": "chat"
+        },
+        "rank": 6,
+        "strength": 0.4,
+        "template": "top_bottom_categories",
+        "text": "Column channel top value is chat with 4 rows and bottom value is phone with 2 rows.",
+        "type": "top_bottom_categories"
+      },
+      {
+        "evidence": {
+          "bottom_count": 3,
+          "bottom_value": "medium",
+          "column": "priority",
+          "top_count": 4,
+          "top_value": "low"
+        },
+        "rank": 7,
+        "strength": 0.4,
+        "template": "top_bottom_categories",
+        "text": "Column priority top value is low with 4 rows and bottom value is medium with 3 rows.",
+        "type": "top_bottom_categories"
+      },
+      {
+        "evidence": {
+          "column": "response_hours",
+          "lower_bound": -0.15,
+          "method": "iqr",
+          "outlier_count": 1,
+          "upper_bound": 5.05
+        },
+        "rank": 8,
+        "strength": 0.3111,
+        "template": "outliers",
+        "text": "Column response_hours has 1 potential outliers by iqr.",
+        "type": "outliers"
+      },
+      {
+        "evidence": {
+          "column": "ticket_id",
+          "share": 0.3,
+          "top_n": 3,
+          "top_values": ["T-1001", "T-1002", "T-1003"]
+        },
+        "rank": 9,
+        "strength": 0.3,
+        "template": "concentration",
+        "text": "The top 3 values in column ticket_id hold 30 percent of rows.",
+        "type": "concentration"
+      },
+      {
+        "evidence": {
+          "column": "response_hours",
+          "missing": 1,
+          "missing_rate": 0.1
+        },
+        "rank": 10,
+        "strength": 0.1,
+        "template": "missing",
+        "text": "Column response_hours has 1 missing values, which is 10 percent of rows.",
+        "type": "missing_data"
+      }
+    ],
+    "locale": "en"
+  },
+  "profile": {
+    "column_count": 6,
+    "columns": [
+      {
+        "count": 10,
+        "date_range": null,
+        "distinct": 10,
+        "inferred_type": "string",
+        "maximum": "T-1010",
+        "mean": null,
+        "median": null,
+        "minimum": "T-1001",
+        "missing": 0,
+        "missing_rate": 0.0,
+        "name": "ticket_id",
+        "non_null": 10,
+        "numeric": false,
+        "quantiles": null,
+        "stdev": null,
+        "top_values": [
+          {
+            "count": 1,
+            "rate": 0.1,
+            "value": "T-1001"
+          },
+          {
+            "count": 1,
+            "rate": 0.1,
+            "value": "T-1002"
+          },
+          {
+            "count": 1,
+            "rate": 0.1,
+            "value": "T-1003"
+          },
+          {
+            "count": 1,
+            "rate": 0.1,
+            "value": "T-1004"
+          },
+          {
+            "count": 1,
+            "rate": 0.1,
+            "value": "T-1005"
+          }
+        ]
+      },
+      {
+        "count": 10,
+        "date_range": null,
+        "distinct": 3,
+        "inferred_type": "string",
+        "maximum": "phone",
+        "mean": null,
+        "median": null,
+        "minimum": "chat",
+        "missing": 0,
+        "missing_rate": 0.0,
+        "name": "channel",
+        "non_null": 10,
+        "numeric": false,
+        "quantiles": null,
+        "stdev": null,
+        "top_values": [
+          {
+            "count": 4,
+            "rate": 0.4,
+            "value": "chat"
+          },
+          {
+            "count": 4,
+            "rate": 0.4,
+            "value": "email"
+          },
+          {
+            "count": 2,
+            "rate": 0.2,
+            "value": "phone"
+          }
+        ]
+      },
+      {
+        "count": 10,
+        "date_range": null,
+        "distinct": 3,
+        "inferred_type": "string",
+        "maximum": "medium",
+        "mean": null,
+        "median": null,
+        "minimum": "high",
+        "missing": 0,
+        "missing_rate": 0.0,
+        "name": "priority",
+        "non_null": 10,
+        "numeric": false,
+        "quantiles": null,
+        "stdev": null,
+        "top_values": [
+          {
+            "count": 4,
+            "rate": 0.4,
+            "value": "low"
+          },
+          {
+            "count": 3,
+            "rate": 0.3,
+            "value": "high"
+          },
+          {
+            "count": 3,
+            "rate": 0.3,
+            "value": "medium"
+          }
+        ]
+      },
+      {
+        "count": 10,
+        "date_range": {
+          "max": "2026-03-05",
+          "min": "2026-03-01"
+        },
+        "distinct": 5,
+        "inferred_type": "date",
+        "maximum": "2026-03-05",
+        "mean": null,
+        "median": null,
+        "minimum": "2026-03-01",
+        "missing": 0,
+        "missing_rate": 0.0,
+        "name": "opened_at",
+        "non_null": 10,
+        "numeric": false,
+        "quantiles": null,
+        "stdev": null,
+        "top_values": [
+          {
+            "count": 2,
+            "rate": 0.2,
+            "value": "2026-03-01"
+          },
+          {
+            "count": 2,
+            "rate": 0.2,
+            "value": "2026-03-02"
+          },
+          {
+            "count": 2,
+            "rate": 0.2,
+            "value": "2026-03-03"
+          },
+          {
+            "count": 2,
+            "rate": 0.2,
+            "value": "2026-03-04"
+          },
+          {
+            "count": 2,
+            "rate": 0.2,
+            "value": "2026-03-05"
+          }
+        ]
+      },
+      {
+        "count": 10,
+        "date_range": null,
+        "distinct": 9,
+        "inferred_type": "number",
+        "maximum": 6.0,
+        "mean": 2.7666666666666666,
+        "median": 2.5,
+        "minimum": 0.9,
+        "missing": 1,
+        "missing_rate": 0.1,
+        "name": "response_hours",
+        "non_null": 9,
+        "numeric": true,
+        "quantiles": {
+          "p25": 1.8,
+          "p50": 2.5,
+          "p75": 3.1,
+          "p90": 4.8,
+          "p95": 5.4
+        },
+        "stdev": 1.531883372410141,
+        "top_values": [
+          {
+            "count": 1,
+            "rate": 0.111111,
+            "value": 0.9
+          },
+          {
+            "count": 1,
+            "rate": 0.111111,
+            "value": 1.2
+          },
+          {
+            "count": 1,
+            "rate": 0.111111,
+            "value": 1.8
+          },
+          {
+            "count": 1,
+            "rate": 0.111111,
+            "value": 2.0
+          },
+          {
+            "count": 1,
+            "rate": 0.111111,
+            "value": 2.5
+          }
+        ]
+      },
+      {
+        "count": 10,
+        "date_range": null,
+        "distinct": 2,
+        "inferred_type": "boolean",
+        "maximum": "True",
+        "mean": null,
+        "median": null,
+        "minimum": "False",
+        "missing": 0,
+        "missing_rate": 0.0,
+        "name": "resolved",
+        "non_null": 10,
+        "numeric": false,
+        "quantiles": null,
+        "stdev": null,
+        "top_values": [
+          {
+            "count": 8,
+            "rate": 0.8,
+            "value": true
+          },
+          {
+            "count": 2,
+            "rate": 0.2,
+            "value": false
+          }
+        ]
+      }
+    ],
+    "duplicate_rows": 0,
+    "memory_estimate_bytes": 2878,
+    "row_count": 10,
+    "schema_version": "1.0.0"
+  },
+  "row_count": 10,
+  "source": "support-tickets.json"
+}

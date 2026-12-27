@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sd-supermodules.dev/schemas/data-kit-profile.schema.json",
+  "title": "Data kit dataset profile",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "row_count",
+    "column_count",
+    "duplicate_rows",
+    "memory_estimate_bytes",
+    "columns"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "row_count": { "type": "integer", "minimum": 0 },
+    "column_count": { "type": "integer", "minimum": 0 },
+    "duplicate_rows": { "type": "integer", "minimum": 0 },
+    "memory_estimate_bytes": { "type": "integer", "minimum": 0 },
+    "columns": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "count",
+          "missing",
+          "distinct",
+          "numeric",
+          "minimum",
+          "maximum",
+          "mean",
+          "inferred_type",
+          "missing_rate",
+          "median",
+          "stdev",
+          "quantiles",
+          "top_values",
+          "date_range",
+          "non_null"
+        ],
+        "properties": {
+          "name": { "type": "string" },
+          "count": { "type": "integer", "minimum": 0 },
+          "missing": { "type": "integer", "minimum": 0 },
+          "distinct": { "type": "integer", "minimum": 0 },
+          "numeric": { "type": "boolean" },
+          "minimum": { "type": ["string", "number", "integer", "boolean", "null"] },
+          "maximum": { "type": ["string", "number", "integer", "boolean", "null"] },
+          "mean": { "type": ["number", "null"] },
+          "inferred_type": {
+            "type": "string",
+            "enum": ["null", "boolean", "integer", "number", "date", "datetime", "string", "mixed"]
+          },
+          "missing_rate": { "type": "number", "minimum": 0, "maximum": 1 },
+          "median": { "type": ["number", "null"] },
+          "stdev": { "type": ["number", "null"] },
+          "quantiles": {
+            "type": ["object", "null"],
+            "additionalProperties": { "type": "number" }
+          },
+          "top_values": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["value", "count", "rate"],
+              "properties": {
+                "value": { "type": ["string", "number", "integer", "boolean", "null"] },
+                "count": { "type": "integer", "minimum": 1 },
+                "rate": { "type": "number", "minimum": 0, "maximum": 1 }
+              }
+            }
+          },
+          "date_range": {
+            "type": ["object", "null"],
+            "additionalProperties": { "type": "string" }
+          },
+          "non_null": { "type": "integer", "minimum": 0 }
+        }
+      }
+    }
+  }
+}

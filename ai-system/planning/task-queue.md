@@ -1,7 +1,7 @@
 # Development Task Queue
 
 > **Metadata**
-> - last-updated-by: cloud-session (execute-feature B1 to B.D, sync-context, and update-ai-system)
+> - last-updated-by: cloud-session (execute-feature C1 to C.D, sync-context, and update-ai-system)
 > - last-verified-against-code: 2026-12-27
 > - last-synced: 2026-12-27
 > - staleness-policy: re-verify before each session
@@ -23,7 +23,7 @@
 | [L] | Copy `ci/` workflows into `.github/workflows/` (owner action due runner rule) | [x] |
 | [L] | Apply host migrations for payments, wallets, holds, and replay log in host projects | [ ] |
 | [L] | Build ads v1 fill engine, AdSense, Ad Manager, tracking, consent, dashboard, and adapters | [x] |
-| [L] | Build data-kit v1 CLI, HTTP API, pipeline, exports, and row scoping | [ ] |
+| [L] | Build data-kit v1 CLI, HTTP API, pipeline, exports, and row scoping | [x] |
 | [L] | Build payments v1 Paystack adapter, bank transfer flow, wallets, reconciliation, and UI | [x] |
 
 ---
@@ -31,7 +31,7 @@
 ## Directive Set Slice 1 Tasks
 
 Plan details, file lists, risks, and QA plan: `ai-system/planning/directive-set-slice-1-plan.md`.
-Directive 0 merged. Tasks A1 to A.D and B1 to B.D are complete. Next are Directive C tasks.
+Directive 0 merged. Tasks A1 to A.D, B1 to B.D, and C1 to C.D are complete.
 
 | Id | Size | Task | Depends on | Status |
 | --- | --- | --- | --- | --- |
@@ -76,19 +76,19 @@ Directive 0 merged. Tasks A1 to A.D and B1 to B.D are complete. Next are Directi
 | B11 | [S] | Ads revenue readiness doc | B1 | [x] |
 | B12 | [S] | Along pilot guide | B8 | [x] |
 | B.D | [S] | Run Directive B QA and update status | B1 to B12 | [x] |
-| C1 | [M] | Data-kit engine boundary and benchmark rerun if engine changes | 0 | [ ] |
-| C2 | [L] | Data-kit loaders with streaming, encoding, and size limits | C1 | [ ] |
-| C3 | [M] | Data-kit profiler and typed JSON report | C1 | [ ] |
-| C4 | [L] | Data-kit cleaning and transform pipeline with dry run | C1 | [ ] |
-| C5 | [M] | Data-kit chart specs and auto-suggest | C3 | [ ] |
-| C6 | [L] | Rule-based commentary engine with data templates | C3, C4 | [ ] |
-| C6t | [S] | Data-kit no-network and no-AI proof test | C6 | [ ] |
-| C7 | [M] | Data-kit CSV, Excel, and HTML report exports | C3, C4, C5, C6 | [ ] |
-| C8 | [M] | Data-kit CLI commands `profile`, `clean`, `report`, `suggest-charts` | C1 to C7 | [ ] |
-| C9 | [L] | Data-kit HTTP API with OpenAPI, upload limits, and row scope hook | C1 to C7 | [ ] |
-| C10 | [M] | Generated TypeScript client with mock server tests | C9 | [ ] |
-| C11 | [M] | Data-kit docs and three sample datasets | C8, C9, C10 | [ ] |
-| C.D | [S] | Run Directive C QA and update status | C1 to C11 | [ ] |
+| C1 | [M] | Data-kit engine boundary and benchmark rerun if engine changes | 0 | [x] |
+| C2 | [L] | Data-kit loaders with streaming, encoding, and size limits | C1 | [x] |
+| C3 | [M] | Data-kit profiler and typed JSON report | C1 | [x] |
+| C4 | [L] | Data-kit cleaning and transform pipeline with dry run | C1 | [x] |
+| C5 | [M] | Data-kit chart specs and auto-suggest | C3 | [x] |
+| C6 | [L] | Rule-based commentary engine with data templates | C3, C4 | [x] |
+| C6t | [S] | Data-kit no-network and no-AI proof test | C6 | [x] |
+| C7 | [M] | Data-kit CSV, Excel, and HTML report exports | C3, C4, C5, C6 | [x] |
+| C8 | [M] | Data-kit CLI commands `profile`, `clean`, `report`, `suggest-charts` | C1 to C7 | [x] |
+| C9 | [L] | Data-kit HTTP API with OpenAPI, upload limits, and row scope hook | C1 to C7 | [x] |
+| C10 | [M] | Generated TypeScript client with mock server tests | C9 | [x] |
+| C11 | [M] | Data-kit docs and three sample datasets | C8, C9, C10 | [x] |
+| C.D | [S] | Run Directive C QA and update status | C1 to C11 | [x] |
 
 ---
 
@@ -104,3 +104,4 @@ Directive 0 merged. Tasks A1 to A.D and B1 to B.D are complete. Next are Directi
 | Tasks A2a and A2b payments provider adapters | 2026-12-26 |
 | Tasks A3 to A.D payments v1 core, config, HTTP, UI, parity, and QA | 2026-12-26 |
 | Tasks B1 to B.D ads v1 core, providers, consent, tracking, UI, adapters, storage, admin, docs, and QA | 2026-12-27 |
+| Tasks C1 to C.D data-kit v1 core, CLI, API, client, docs, samples, and QA | 2026-12-27 |

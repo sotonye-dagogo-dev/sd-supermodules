@@ -1,7 +1,7 @@
 # Project Plan
 
 > **Metadata**
-> - last-updated-by: cloud-session (execute-feature B1 to B.D, sync-context, and update-ai-system)
+> - last-updated-by: cloud-session (execute-feature C1 to C.D, sync-context, and update-ai-system)
 > - last-verified-against-code: 2026-12-27
 > - staleness-policy: re-verify if project scope or phase changes
 
@@ -22,7 +22,7 @@
 ## Phase 2 - Core Modules
 - [x] Payments v1: Paystack and test-mode Monnify adapters, bank transfer flow, webhook pipeline, ledger, wallets, holds, escrow, fees, reconciliation, checkout, storage and migrations, config, HTTP and Next.js adapters, UI, and parity list
 - [x] Ads v1: fill engine, AdSense, Ad Manager, house ads, tracking, consent, labels, dashboard, adapters, storage, and docs
-- [ ] Data-kit v1: load, clean, profile, chart, deterministic commentary, export, CLI, HTTP API, TS client, row scoping
+- [x] Data-kit v1: load, clean, profile, chart, deterministic commentary, export, CLI, HTTP API, TS client, row scoping
 - [ ] Ads v2: self-serve native ads, advertiser accounts, campaigns, moderation, budgets, targeting, reports, payments link
 
 ## Phase 3 - Host Integration & Pilot Adoption

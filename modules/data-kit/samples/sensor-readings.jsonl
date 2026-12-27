@@ -1,0 +1,12 @@
+{"recorded_at":"2026-06-01T00:00:00Z","sensor":"north","temperature":22.4,"humidity":61}
+{"recorded_at":"2026-06-01T06:00:00Z","sensor":"north","temperature":21.8,"humidity":64}
+{"recorded_at":"2026-06-01T12:00:00Z","sensor":"north","temperature":25.1,"humidity":54}
+{"recorded_at":"2026-06-01T18:00:00Z","sensor":"north","temperature":26.3,"humidity":50}
+{"recorded_at":"2026-06-02T00:00:00Z","sensor":"north","temperature":23.0,"humidity":59}
+{"recorded_at":"2026-06-02T06:00:00Z","sensor":"north","temperature":22.1,"humidity":62}
+{"recorded_at":"2026-06-01T00:00:00Z","sensor":"south","temperature":27.2,"humidity":70}
+{"recorded_at":"2026-06-01T06:00:00Z","sensor":"south","temperature":26.5,"humidity":74}
+{"recorded_at":"2026-06-01T12:00:00Z","sensor":"south","temperature":30.4,"humidity":66}
+{"recorded_at":"2026-06-01T18:00:00Z","sensor":"south","temperature":31.2,"humidity":62}
+{"recorded_at":"2026-06-02T00:00:00Z","sensor":"south","temperature":28.1,"humidity":69}
+{"recorded_at":"2026-06-02T06:00:00Z","sensor":"south","temperature":27.5,"humidity":71}

@@ -1,7 +1,7 @@
 # Project Decisions
 
 > **Metadata**
-> - last-updated-by: cloud-session (execute-feature B1 to B.D)
+> - last-updated-by: cloud-session (execute-feature C1 to C.D)
 > - last-verified-against-code: 2026-12-27
 > - staleness-policy: each entry has its own staleness - check supersedes links
 
@@ -272,3 +272,26 @@ One slot contract keeps hosts and stacks consistent. A consent gate before scrip
 - HTTP handlers stay framework neutral and the Next.js adapter uses standard Request and Response.
 - The CDN script lazy loads network scripts near the viewport after consent.
 - React 19, React DOM 19, and their types were added to `modules/ads/package.json` and `package-lock.json` for UI builds and render tests. Review this dependency addition at handoff.
+
+### Data-kit v1 engine boundary and deterministic core
+
+**Decision:** The data kit uses an internal engine boundary in `modules/data-kit/core-py/src/sd_data_kit/engine.py`. Polars is the default for in-memory work when installed. DuckDB handles large files and SQL. pandas is export only and analysis calls fail with `pandas_export_only`. The pure Python engine is the fallback. Optional engines load lazily and raise `engine_unavailable` when missing. Chart specs use the own JSON format `sd-chart-spec/1`. The HTTP API uses the standard-library `http.server` with OpenAPI generated from route code. PDF export is marked v1.1 and the HTML report provides print CSS. Commentary uses deterministic rules and JSON data templates with no AI, RAG, or network call.
+**Date:** 2026-12-27
+**Made by:** cloud-session (execute-feature C1 to C.D)
+**Supersedes:** None
+**Superseded by:** None
+
+**Reason:**
+The standalone tier must work on any dataset with no AI, network call, or owned database. Optional engines and an own spec format avoid required runtime dependencies. A standard-library API is equal to FastAPI for the v1 route set and needs no ASGI server. A PDF package would add a dependency that is not justified for v1.
+
+**Alternatives Considered:**
+- Require Polars and DuckDB in the core. Rejected because the standalone tier needs a pure Python fallback and optional engines.
+- Use Vega-Lite chart specs. Rejected because the own format is smaller, easier to validate, and maps to inline SVG without a chart library.
+- Use FastAPI for the API. Rejected because the route set is small and a zero-dependency server keeps installs simple.
+- Add a PDF library. Rejected because the HTML report can print to PDF and PDF is marked v1.1.
+
+**Implications:**
+- Parquet loading needs optional Polars and returns `missing_engine` when it is absent.
+- Optional engine packages stay out of the core dependencies. The benchmark extras are DuckDB, pandas, and Polars.
+- The TypeScript client is generated from `openapi.json` and checked for drift.
+- v2 event sources, Angular and web components, and v3 AI and RAG stay outside v1.

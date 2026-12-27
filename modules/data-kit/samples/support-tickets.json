@@ -1,0 +1,82 @@
+[
+  {
+    "ticket_id": "T-1001",
+    "channel": "email",
+    "priority": "high",
+    "opened_at": "2026-03-01",
+    "response_hours": 2.5,
+    "resolved": true
+  },
+  {
+    "ticket_id": "T-1002",
+    "channel": "chat",
+    "priority": "low",
+    "opened_at": "2026-03-01",
+    "response_hours": 1.2,
+    "resolved": true
+  },
+  {
+    "ticket_id": "T-1003",
+    "channel": "phone",
+    "priority": "high",
+    "opened_at": "2026-03-02",
+    "response_hours": 4.5,
+    "resolved": false
+  },
+  {
+    "ticket_id": "T-1004",
+    "channel": "email",
+    "priority": "medium",
+    "opened_at": "2026-03-02",
+    "response_hours": 3.1,
+    "resolved": true
+  },
+  {
+    "ticket_id": "T-1005",
+    "channel": "chat",
+    "priority": "medium",
+    "opened_at": "2026-03-03",
+    "response_hours": null,
+    "resolved": false
+  },
+  {
+    "ticket_id": "T-1006",
+    "channel": "email",
+    "priority": "low",
+    "opened_at": "2026-03-03",
+    "response_hours": 2.0,
+    "resolved": true
+  },
+  {
+    "ticket_id": "T-1007",
+    "channel": "chat",
+    "priority": "high",
+    "opened_at": "2026-03-04",
+    "response_hours": 1.8,
+    "resolved": true
+  },
+  {
+    "ticket_id": "T-1008",
+    "channel": "phone",
+    "priority": "low",
+    "opened_at": "2026-03-04",
+    "response_hours": 6.0,
+    "resolved": true
+  },
+  {
+    "ticket_id": "T-1009",
+    "channel": "email",
+    "priority": "medium",
+    "opened_at": "2026-03-05",
+    "response_hours": 2.9,
+    "resolved": true
+  },
+  {
+    "ticket_id": "T-1010",
+    "channel": "chat",
+    "priority": "low",
+    "opened_at": "2026-03-05",
+    "response_hours": 0.9,
+    "resolved": true
+  }
+]

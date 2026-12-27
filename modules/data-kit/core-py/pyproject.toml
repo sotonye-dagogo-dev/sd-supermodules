@@ -10,8 +10,13 @@ requires-python = ">=3.11"
 license = { text = "MIT" }
 dependencies = []
 
+[project.scripts]
+sd-data-kit = "sd_data_kit.cli:main"
+
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.6"]
+benchmarks = ["duckdb", "pandas", "polars"]
+parquet = ["polars"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

@@ -2,7 +2,7 @@
 
 > **Metadata**
 >
-> - last-updated-by: cloud-session (execute-feature B1 to B.D, sync-context, and update-ai-system)
+> - last-updated-by: cloud-session (execute-feature C1 to C.D, sync-context, and update-ai-system)
 > - last-verified-against-code: 2026-12-27
 > - installed-ai-system-version: 4.2.1
 > - staleness-policy: re-verify before trusting if project structure has changed
@@ -57,4 +57,4 @@ Two catalogs worth knowing exist (read on demand, not up front):
 
 ## Active Development Focus
 
-Directive 0, Directive A payments v1, and Directive B ads v1 are complete. Next are Directive C data-kit v1 tasks. Moniepoint (Monnify) stays test mode only until the owner confirms a live transaction. Ads self-serve native ads stay v2 and were not built.
+Directive 0, Directive A payments v1, Directive B ads v1, and Directive C data-kit v1 are complete. Moniepoint (Monnify) stays test mode only until the owner confirms a live transaction. Ads self-serve native ads, data-kit event sources, and data-kit UI components stay v2 and were not built.

@@ -2,7 +2,7 @@
 
 > **Metadata**
 >
-> - last-updated-by: cloud-session (execute-feature B1 to B.D)
+> - last-updated-by: cloud-session (execute-feature C1 to C.D)
 > - last-verified-against-code: 2026-12-27
 > - staleness-policy: historical entries do not go stale
 
@@ -240,3 +240,36 @@ Completed Directive Set Slice 1 tasks B1, B2, B3a, B3b, B3c, B4, B5, B6, B7, B8,
 
 **Next Sprint Focus:**
 Directive C data-kit v1 tasks. Owner sign-off on ads manifest review, payments parity cutover, readme readiness checklist, and open questions remain.
+
+---
+
+## [2026-12-27] - Tasks C1 to C.D Data Kit v1
+
+**Summary:**
+Completed Directive Set Slice 1 tasks C1, C2, C3, C4, C5, C6, C6t, C7, C8, C9, C10, C11, and C.D. The data kit now provides the standalone v1 flow: engine boundary, loaders, typed profiler, JSON and YAML pipeline, `sd-chart-spec/1` charts, deterministic rule-based commentary with templates, CSV, Excel, and HTML exports, CLI, standard-library HTTP API with OpenAPI, generated TypeScript client, docs, and three sample datasets with expected output. PDF is marked v1.1. Full tier 3 QA passed.
+
+**Completed:**
+
+- Added the engine boundary with lazy optional Polars, DuckDB, pandas export only, and a pure Python fallback. Reran the benchmark and updated the PRD table.
+- Added path and stream loaders for CSV, Excel, JSON, JSONL, and Parquet with encoding and delimiter detection, typed CSV values, limits, and clear errors.
+- Added the profiler with typed JSON output and JSON Schema.
+- Added the pipeline with JSON Schema checks, eight step types, step logs, and dry run.
+- Added chart spec builders, validation, text summaries, and deterministic suggestions.
+- Added deterministic commentary with ten insight types, English JSON templates, ranking, snapshot tests, edge tests, and a no-network and no-AI proof test.
+- Added CSV, Excel, and HTML report exports with inline SVG charts, comments, tokens, and print CSS.
+- Added CLI commands `profile`, `clean`, `report`, `suggest-charts`, and `serve`.
+- Added the standard-library HTTP API with upload limits, file checks, no storage by default, optional bounded memory store, row scope hook, and OpenAPI from route code.
+- Generated the TypeScript client from `openapi.json` and added mock-server tests while keeping `createDataKitClient`.
+- Added quick start, config reference, API reference, chart spec, sample guide, three sample datasets, and expected output files.
+- Updated PRD, docs status, task queue, project plan, architecture, test plan, test results, QA profile, decisions, lessons, indexes, history, and session log.
+
+**Key Changes:**
+
+- The standalone core makes no AI, RAG, network, or database call. Optional engines load lazily.
+- Chart specs use the own format `sd-chart-spec/1` with an accessible flag and text summary.
+- The API uses `ThreadingHTTPServer` and generates OpenAPI from route code. The generated client is checked for drift.
+- PDF is marked v1.1. No dependency or lockfile change was made.
+- v2 event sources, Angular and web components, and v3 AI and RAG were not built.
+
+**Next Sprint Focus:**
+Owner review of manifest and generate-script additions, PDF v1.1 and v2 UI work, data-kit v2 event sources and dashboard, and open owner questions.
