@@ -1,0 +1,87 @@
+// Reference Prisma schema for ads tables.
+// The ads module owns no database. The host merges these models and runs migrations.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model AdSlot {
+  id              String   @id
+  placement       String
+  sizeHints       Json     @default("{}") @map("size_hints")
+  targetingContext Json    @default("{}") @map("targeting_context")
+  state           String   @default("empty")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  @@map("ad_slots")
+}
+
+model HouseAd {
+  id          String    @id
+  slotId      String    @map("slot_id")
+  provider    String    @default("house")
+  status      String
+  creativeUrl String?   @map("creative_url")
+  targetUrl   String?   @map("target_url")
+  creativeType String?  @map("creative_type")
+  headline    String?
+  body        String?
+  altText     String?   @map("alt_text")
+  placements  Json      @default("[]")
+  startsAt    DateTime  @map("starts_at")
+  endsAt      DateTime? @map("ends_at")
+  priority    Int       @default(0)
+  targeting   Json      @default("{}")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  @@index([slotId, status, startsAt])
+  @@map("house_ads")
+}
+
+model AdEvent {
+  id         String   @id
+  adId       String   @map("ad_id")
+  slotId     String   @map("slot_id")
+  type       String
+  occurredAt DateTime @map("occurred_at")
+  dedupeKey  String?  @unique @map("dedupe_key")
+  placement  String?
+  provider   String?
+  viewerId   String?  @map("viewer_id")
+  pageViewId String?  @map("page_view_id")
+
+  @@index([slotId, occurredAt])
+  @@map("ad_events")
+}
+
+model AdDailyReport {
+  slotId      String   @map("slot_id")
+  day         DateTime @db.Date
+  impressions BigInt   @default(0)
+  clicks      BigInt   @default(0)
+  clickRate   Float    @default(0) @map("click_rate")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@id([slotId, day])
+  @@map("ad_daily_reports")
+}
+
+model AdAdminAudit {
+  id      String   @id
+  actorId String   @map("actor_id")
+  at      DateTime
+  action  String
+  adId    String   @map("ad_id")
+  before  Json?
+  after   Json
+
+  @@index([adId, at])
+  @@map("ad_admin_audit")
+}

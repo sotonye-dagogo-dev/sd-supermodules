@@ -72,16 +72,29 @@ export function createMemoryAdsRepository(): AdsRepository {
       const value = ads.get(id);
       return value ? cloneRecord(value) : null;
     },
+    async listAds(options) {
+      const items = [...ads.values()].sort((left, right) => left.id.localeCompare(right.id));
+      return paginate(items, options);
+    },
     async listActiveAds(slotId, at, options) {
       const atMs = Date.parse(at);
       const active = [...ads.values()]
-        .filter((ad) => ad.slotId === slotId && ad.status === "active")
+        .filter((ad) => (ad.slotId === slotId || ad.slotId === "*") && ad.status === "active")
         .filter((ad) => Date.parse(ad.startsAt) <= atMs)
         .filter((ad) => ad.endsAt === undefined || Date.parse(ad.endsAt) > atMs)
-        .sort((left, right) => left.id.localeCompare(right.id));
+        .sort(
+          (left, right) =>
+            (right.priority ?? 0) - (left.priority ?? 0) || left.id.localeCompare(right.id),
+        );
       return paginate(active, options);
     },
     async appendEvent(event) {
+      if (event.dedupeKey) {
+        const duplicate = events.find((item) => item.dedupeKey === event.dedupeKey);
+        if (duplicate) {
+          return cloneRecord(duplicate);
+        }
+      }
       const copy = Object.freeze(cloneRecord(event));
       events.push(copy);
       return cloneRecord(copy);

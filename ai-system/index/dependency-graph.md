@@ -1,8 +1,8 @@
 # Dependency Graph
 
 > **Metadata**
-> - last-updated-by: cloud-session (execute-feature A3 to A.D, sync-context, and update-ai-system)
-> - last-verified-against-code: 2026-12-26
+> - last-updated-by: cloud-session (execute-feature B1 to B.D, sync-context, and update-ai-system)
+> - last-verified-against-code: 2026-12-27
 > - staleness-policy: auto-regenerable
 
 > **Overview:** Maps how modules depend on each other.
@@ -24,7 +24,7 @@ Host Project
 | Package | Depends on |
 | --- | --- |
 | `@sd-supermodules/shared` | none |
-| `@sd-supermodules/ads` | `@sd-supermodules/shared` |
+| `@sd-supermodules/ads` | `@sd-supermodules/shared`, `react`, `react-dom` |
 | `@sd-supermodules/payments` | `@sd-supermodules/shared`, `react`, `react-dom` |
 | `@sd-supermodules/data-kit-client` | `@sd-supermodules/shared` |
 | `sd-supermodules-data-kit` (Python) | no runtime dependencies in v1 core |
@@ -36,7 +36,7 @@ Host Project
 - `eslint`: lint (9.39.5).
 - `prettier`: format (3.10.3).
 - `vitest`: TypeScript tests (3.2.7).
-- `react` and `react-dom`: payments UI components and server render tests (19.3.1). `@types/react` and `@types/react-dom` are dev dependencies.
+- `react` and `react-dom`: payments and ads UI components and server render tests (19.3.1). `@types/react` and `@types/react-dom` are dev dependencies.
 - `@changesets/cli`: versioning (2.31.1).
 - `ruff`: Python lint and format (0.17.8).
 - `pytest`: Python tests (9.2.0).

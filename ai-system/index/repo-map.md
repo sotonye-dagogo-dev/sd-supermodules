@@ -1,8 +1,8 @@
 # Repository Map
 
 > **Metadata**
-> - last-updated-by: cloud-session (execute-feature A3 to A.D, sync-context, and update-ai-system)
-> - last-verified-against-code: 2026-12-26
+> - last-updated-by: cloud-session (execute-feature B1 to B.D, sync-context, and update-ai-system)
+> - last-verified-against-code: 2026-12-27
 > - staleness-policy: auto-regenerable
 
 > **Overview:** One line per directory and key file.
@@ -16,7 +16,7 @@
 | `.github/workflows/` | CI, release, and agent runner workflows copied by the owner | `ai-system` |
 | `docs/adoption.md` | Host install, config, theme CSS, Tailwind v3 and v4, aliases, migrations, and Renovate example | `shared` |
 | `docs/status.md` | Current done, open, owner needs, and QA status | `ai-system` |
-| `modules/ads/` | Ads package, PRD, tests, and README | `ads` |
+| `modules/ads/` | Ads package: slot schema, fill engine, providers, consent, targeting, tracking, repositories, HTTP and Next.js adapters, CDN script, native UI, admin pages, styles, reference migrations, docs, PRD, tests, and README | `ads` |
 | `modules/data-kit/` | Data kit TypeScript client, Python core, PRD, benchmark, and tests | `data-kit` |
 | `modules/payments/` | Payments package: money, providers, webhook pipeline, ledger, wallets, escrow, bank transfer, reconciliation, checkout, HTTP and Next.js adapters, React UI, migrations, docs, PRD, and tests | `payments` |
 | `modules/shared/` | Shared base source, tests, default theme docs, Tailwind v4 CSS output, reference migrations, and README | `shared` |

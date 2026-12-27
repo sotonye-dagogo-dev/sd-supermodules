@@ -1,8 +1,8 @@
 # System Architecture
 
 > **Metadata**
-> - last-updated-by: cloud-session (execute-feature A3 to A.D, sync-context, and update-ai-system)
-> - last-verified-against-code: 2026-12-26
+> - last-updated-by: cloud-session (execute-feature B1 to B.D, sync-context, and update-ai-system)
+> - last-verified-against-code: 2026-12-27
 > - staleness-policy: re-verify before trusting if any architecture-affecting commits have been made since last-verified-against-code
 
 > **Overview:** How the system is structured - layers, modules, data flow, and configuration. Agents designing or changing structure must read this first.
@@ -29,7 +29,7 @@ Host Project (Next.js / Angular / Python / etc.)
 
 | Module | Responsibility | Key Files | Dependencies |
 |--------|---------------|-----------|--------------|
-| ads | Multi-source ad insertion, house ads, tracking | `modules/ads/PRD.md`, `modules/ads/src/index.ts` | shared |
+| ads | Multi-source ad slots, fill engine, house, AdSense, Ad Manager, and fake providers, consent gate, targeting, frequency caps, tracking, HTTP and Next.js adapters, CDN script, storage, native UI, and admin pages | `modules/ads/PRD.md`, `modules/ads/src/`, `modules/ads/migrations/`, `modules/ads/docs/` | shared, React for UI |
 | data-kit | Data loading, cleaning, analysis, charting | `modules/data-kit/PRD.md`, `modules/data-kit/src/index.ts`, `modules/data-kit/core-py/` | shared |
 | payments | Provider-neutral payments, Paystack and test-mode Monnify adapters, webhook pipeline, double-entry ledger, wallets, holds, escrow, fees, reconciliation, checkout, HTTP and Next.js adapters, and React UI | `modules/payments/PRD.md`, `modules/payments/src/`, `modules/payments/migrations/`, `modules/payments/docs/` | shared, React for UI |
 | shared | Config, design tokens, event/ledger contracts, provider interface, storage interfaces, secret rules, contract harness | `modules/shared/README.md`, `modules/shared/src/`, `modules/shared/styles/tailwind-v4.css` | none |
@@ -47,6 +47,8 @@ Host application imports a module adapter, passes config and storage, invokes mo
 Host project supplies server settings through the branded server config object. Modules never store secrets and never hold customer funds. Provider adapters use one interface. The Paystack adapter supports initialize, verify, transfer, and raw-body webhook checks. The Monnify adapter supports initialize, verify, and raw-body webhook checks in test mode only. Storage adapters use repository interfaces. Hosts run the reference migrations. Webhooks pass through signature checks, replay protection, and reconciliation. The payments money module keeps all amounts as integer minor units. It rejects floats, negatives, and unknown currencies. NGN is the default currency.
 
 The payments core also provides `LedgerService` and wallet operations, holds and escrow, configured fee and commission rules, the `BankTransferService` proof state machine, `reconcilePayments`, and `CheckoutService`. Framework-neutral handlers live in `modules/payments/src/http.ts` and the Next.js `Request` and `Response` adapter lives in `modules/payments/src/adapters/next.ts` with no Next.js package import. Checkout and wallet UI components live in `modules/payments/src/ui/` and read shared token CSS from `modules/payments/styles/payments.css`. Reference payments migrations live in `modules/payments/migrations/` for SQL and Prisma, with a Drizzle note in `modules/payments/docs/migrations.md`. No custody moves into the kit.
+
+The ads core provides the slot contract from `modules/ads/schemas/ad-slot.schema.json`, the fill engine in `modules/ads/src/fill.ts`, house, AdSense, Ad Manager, and fake providers under `modules/ads/src/providers/`, the consent gate in `modules/ads/src/consent.ts`, targeting and frequency caps, viewability and click tracking in `modules/ads/src/tracking.ts`, and ad storage in `modules/ads/src/repositories.ts`. It never edits network ad code and checks consent before any third-party script loads. Framework-neutral handlers live in `modules/ads/src/http.ts`, the Next.js `Request` and `Response` adapter lives in `modules/ads/src/adapters/next.ts` with no Next.js package import, and the CDN script is in `modules/ads/src/cdn.ts`. Native renderers live in `modules/ads/src/ui/` and admin pages in `modules/ads/src/admin/ui/` with shared token CSS in `modules/ads/styles/ads.css`. Reference ads migrations live in `modules/ads/migrations/` for SQL and Prisma. The module owns no database and no advertiser flow. The self-serve flow is v2.
 
 ### CI and Release Flow
 
@@ -72,6 +74,15 @@ The owner copied the CI and release workflow templates from the old `ci/` folder
 | `payments.commissionBps` | Marketplace commission in basis points | shared config | 0 |
 | `payments.wallet.allowOverdraft` | Allow wallet overdraft up to the configured limit | shared config | false |
 | `payments.wallet.maxOverdraftMinor` | Maximum overdraft in integer minor units | shared config | 0 |
+| `ads.sourceOrder` | Ad provider fill order | shared config | `["house"]` |
+| `ads.fillTimeoutMs` | Per-source fill timeout | shared config | 2000 |
+| `ads.label` | Native ad label | shared config | `Sponsored` |
+| `ads.consent` | Consent cookie name and category | shared config | `cookieConsent`, `ads` |
+| `ads.tracking` | Viewability and batching settings | shared config | 50 percent, 1000 ms |
+| `ads.frequencyCaps` | Viewer and session caps | shared config | empty |
+| `ads.fallback` | House fallback and ad-block fallback switch | shared config | enabled |
+| `ads.networkPolicy` | Network policy settings | shared config | empty |
+| `ads.slotMappings` | Map host slot ids to network unit ids | shared config | empty |
 | `providers` | Server provider settings and secrets | server config only | empty |
 | `features` | Feature switches | shared config | empty |
 

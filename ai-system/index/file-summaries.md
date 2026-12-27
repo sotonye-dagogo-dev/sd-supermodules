@@ -1,8 +1,8 @@
 # File Summaries (Index-First Lookup)
 
 > **Metadata**
-> - last-updated-by: cloud-session (execute-feature A3 to A.D, sync-context, and update-ai-system)
-> - last-verified-against-code: 2026-12-26
+> - last-updated-by: cloud-session (execute-feature B1 to B.D, sync-context, and update-ai-system)
+> - last-verified-against-code: 2026-12-27
 > - staleness-policy: auto-regenerable
 
 > **Overview:** 1-3 lines per source file.
@@ -15,19 +15,24 @@
 - **Last-changed:** 2026-12-23
 
 ### modules/shared/src/config/schema.ts
-- **Purpose:** JSON Schema definitions for shared config, server config, provider server settings, token aliases, token discovery, and the public payments section.
-- **Exports:** `sharedConfigSchema`, `serverConfigSchema`, `SharedConfig`, `ServerConfig`, `PaymentsConfig`, `PaymentFeeRuleConfig`.
-- **Last-changed:** 2026-12-26
+- **Purpose:** JSON Schema definitions for shared config, server config, provider server settings, token aliases, token discovery, the public payments section, the public ads section, and ads network provider settings.
+- **Exports:** `sharedConfigSchema`, `serverConfigSchema`, `SharedConfig`, `ServerConfig`, `PaymentsConfig`, `PaymentFeeRuleConfig`, `AdsConfig`, `AdTargetingConfig`.
+- **Last-changed:** 2026-12-27
 
 ### modules/shared/src/config/loader.ts
-- **Purpose:** JSON Schema config loader with path errors, defaults, server config branding, and public config stripping. Keeps token aliases, discovery, and payments settings in public config.
+- **Purpose:** JSON Schema config loader with path errors, defaults, server config branding, and public config stripping. Keeps token aliases, discovery, payments, and ads settings in public config.
 - **Exports:** `validateConfig`, `loadConfig`, `loadServerConfig`, `isServerConfig`, `toPublicConfig`, `ConfigValidationError`.
-- **Last-changed:** 2026-12-26
+- **Last-changed:** 2026-12-27
 
 ### modules/shared/tests/payments-config.test.ts
 - **Purpose:** Tests for payments config defaults, provider modes, currency and wallet validation, fee rules, commission bounds, and server provider secret fields.
 - **Exports:** n/a (test file)
 - **Last-changed:** 2026-12-26
+
+### modules/shared/tests/ads-config.test.ts
+- **Purpose:** Tests for ads config defaults, source order, label, consent, tracking, caps, fallback, slot mappings, and server-only network provider settings.
+- **Exports:** n/a (test file)
+- **Last-changed:** 2026-12-27
 
 ### modules/shared/src/tokens/tokens.ts
 - **Purpose:** Light and dark default themes for color, spacing, radius, type, motion, and elevation. Token merge, theme CSS, alias resolution, runtime host discovery, alias warnings, Tailwind v3 preset, and Tailwind v4 `@theme` output.
@@ -50,9 +55,9 @@
 - **Last-changed:** 2026-12-26
 
 ### modules/shared/src/events/events.ts
-- **Purpose:** Versioned event contract and validation for ads, payments, and ledger events.
+- **Purpose:** Versioned event contract and validation for ads, payments, and ledger events. Ad impression and click payloads carry dedupe key and page view id.
 - **Exports:** `EVENT_NAMES`, `createEvent`, `validateEvent`.
-- **Last-changed:** 2026-12-23
+- **Last-changed:** 2026-12-27
 
 ### modules/shared/src/ledger/ledger.ts
 - **Purpose:** Double-entry ledger types, invariants, balance calculation, and append-only in-memory ledger.
@@ -65,14 +70,14 @@
 - **Last-changed:** 2026-12-23
 
 ### modules/shared/src/storage/interfaces.ts
-- **Purpose:** Repository interfaces for ledger, ads, and events storage.
+- **Purpose:** Repository interfaces for ledger, ads, and events storage. Ad records carry targeting, status, creative fields, and slot links.
 - **Exports:** `LedgerRepository`, `AdsRepository`, `EventsRepository`, `StorageAdapter`, and record types.
-- **Last-changed:** 2026-12-23
+- **Last-changed:** 2026-12-27
 
 ### modules/shared/src/storage/memory.ts
-- **Purpose:** In-memory storage repositories for tests and local use.
+- **Purpose:** In-memory storage repositories for tests and local use. Ads repository supports filtering, status updates, and pagination.
 - **Exports:** `createMemoryStorage`, repository factory functions.
-- **Last-changed:** 2026-12-23
+- **Last-changed:** 2026-12-27
 
 ### modules/shared/src/secrets/server-config.ts
 - **Purpose:** Server config helpers for provider secrets and public config export.
@@ -105,9 +110,284 @@
 - **Last-changed:** 2026-12-23
 
 ### modules/ads/src/index.ts
-- **Purpose:** Ads package skeleton with slot descriptor and impression event.
-- **Exports:** `ADS_MODULE_VERSION`, `createAdSlot`, `createImpressionEvent`.
-- **Last-changed:** 2026-12-23
+- **Purpose:** Ads package entry point exporting the slot schema, fill engine, consent, targeting, controls, tracking, providers, repositories, HTTP, CDN, Next.js adapter, and admin service.
+- **Exports:** `ADS_MODULE_VERSION`, `createAdSlot`, `createImpressionEvent`, plus module exports.
+- **Last-changed:** 2026-12-27
+
+### modules/ads/src/types.ts
+- **Purpose:** Ads placements, slot states, size hints, targeting context, candidates, fill results and reasons, and provider payload types.
+- **Exports:** `AD_PLACEMENT_TYPES`, slot, candidate, targeting, and fill types.
+- **Last-changed:** 2026-12-27
+
+### modules/ads/src/slot-schema.ts
+- **Purpose:** JSON Schema for ad slots and fill results plus schema-backed validation helpers.
+- **Exports:** `adSlotSchema`, `adFillResultSchema`, validators.
+- **Last-changed:** 2026-12-27
+
+### modules/ads/src/slot.ts
+- **Purpose:** Slot creation and validation against the JSON Schema with issue paths without a `$` prefix.
+- **Exports:** `createAdSlot`, `validateAdSlot`.
+- **Last-changed:** 2026-12-27
+
+### modules/ads/src/fill.ts
+- **Purpose:** Fill engine that walks provider order with per-source timeouts, moves on failure or timeout, treats all-skipped attempts as `all_failed`, and runs ad-block house fallback.
+- **Exports:** `createFillEngine`, fill provider adapter and options types.
+- **Last-changed:** 2026-12-27
+
+### modules/ads/src/consent.ts
+- **Purpose:** Consent gate with boolean cookie adapter for Along, category consent adapter, snapshot checks, and script load guard.
+- **Exports:** `createConsentGate`, `createAlongCookieConsent`, `createCategoryConsent`, consent types.
+- **Last-changed:** 2026-12-27
+
+### modules/ads/src/controls.ts
+- **Purpose:** Frequency cap service with client storage and optional server check.
+- **Exports:** `createFrequencyCapService`, cap types.
+- **Last-changed:** 2026-12-27
+
+### modules/ads/src/targeting.ts
+- **Purpose:** Case-insensitive matching for page, category, and locale targeting rules.
+- **Exports:** `matchesTargeting`.
+- **Last-changed:** 2026-12-27
+
+### modules/ads/src/tracking.ts
+- **Purpose:** Impression and click event helpers, dedupe keys, viewability tracker, and event batcher with retries.
+- **Exports:** `createImpressionEvent`, `createClickEvent`, `createViewabilityTracker`, `createAdEventBatcher`, `impressionDedupeKey`, `clickDedupeKey`.
+- **Last-changed:** 2026-12-27
+
+### modules/ads/src/repositories.ts
+- **Purpose:** Ads storage interfaces and in-memory adapter for slots, house ads, events, daily reports, and admin audit records.
+- **Exports:** `AdsStorageAdapter`, `createMemoryAdsStorage`, repository record and filter types.
+- **Last-changed:** 2026-12-27
+
+### modules/ads/src/providers/house.ts
+- **Purpose:** House ads provider that reads active ads from shared storage, matches targeting, and returns a candidate.
+- **Exports:** `createHouseAdsProvider`.
+- **Last-changed:** 2026-12-27
+
+### modules/ads/src/providers/adsense.ts
+- **Purpose:** AdSense provider with seeded unit ids, consent check, and script details. Tests use fake HTTP.
+- **Exports:** `createAdSenseProvider`.
+- **Last-changed:** 2026-12-27
+
+### modules/ads/src/providers/ad-manager.ts
+- **Purpose:** Ad Manager free tier provider with network code and unit mappings, consent check, and script details. Tests use fake HTTP.
+- **Exports:** `createAdManagerProvider`.
+- **Last-changed:** 2026-12-27
+
+### modules/ads/src/providers/fake.ts
+- **Purpose:** Deterministic fake ads provider for tests and local flows.
+- **Exports:** `createFakeAdsProvider`.
+- **Last-changed:** 2026-12-27
+
+### modules/ads/src/providers/network-script.ts
+- **Purpose:** Consent-gated network script fetch with timeout. Returns script text unchanged and never edits network ad code.
+- **Exports:** `loadNetworkScript`, script fetch types.
+- **Last-changed:** 2026-12-27
+
+### modules/ads/src/http.ts
+- **Purpose:** Framework-neutral HTTP handlers for fill, event intake, and house ad listing with JSON body parsing and response mapping.
+- **Exports:** `createAdsHttpHandlers`, request and response types.
+- **Last-changed:** 2026-12-27
+
+### modules/ads/src/adapters/next.ts
+- **Purpose:** Next.js Request and Response adapter for the framework-neutral ads handlers with no Next.js package import.
+- **Exports:** `createNextAdsHandler`, request and response helpers.
+- **Last-changed:** 2026-12-27
+
+### modules/ads/src/cdn.ts
+- **Purpose:** CDN script builder that reserves slot space, fetches fill results, waits for consent, lazy loads network scripts near viewport, and mounts house or network ads.
+- **Exports:** `createAdCdnScript`, config types.
+- **Last-changed:** 2026-12-27
+
+### modules/ads/src/admin/service.ts
+- **Purpose:** Admin service for house ad list and edit, slot list, daily reports, host role guard checks, and audit writes.
+- **Exports:** `createAdsAdminService`, `createRoleGuard`, `AdsAdminError`, admin types.
+- **Last-changed:** 2026-12-27
+
+### modules/ads/src/admin/ui/index.ts
+- **Purpose:** Admin page exports for list, editor, slots, report, and denied views.
+- **Exports:** `HouseAdsListPage`, `HouseAdEditorPage`, `SlotsPage`, `ReportPage`, `AdminDenied`.
+- **Last-changed:** 2026-12-27
+
+### modules/ads/src/admin/ui/HouseAdsListPage.tsx
+- **Purpose:** Admin house ads list page with token styles and state rows.
+- **Exports:** `HouseAdsListPage`.
+- **Last-changed:** 2026-12-27
+
+### modules/ads/src/admin/ui/HouseAdEditorPage.tsx
+- **Purpose:** Admin house ad editor page with create, edit, and status controls.
+- **Exports:** `HouseAdEditorPage`.
+- **Last-changed:** 2026-12-27
+
+### modules/ads/src/admin/ui/SlotsPage.tsx
+- **Purpose:** Admin slot list page.
+- **Exports:** `SlotsPage`.
+- **Last-changed:** 2026-12-27
+
+### modules/ads/src/admin/ui/ReportPage.tsx
+- **Purpose:** Admin daily report page.
+- **Exports:** `ReportPage`.
+- **Last-changed:** 2026-12-27
+
+### modules/ads/src/admin/ui/AdminDenied.tsx
+- **Purpose:** Admin access denied notice.
+- **Exports:** `AdminDenied`.
+- **Last-changed:** 2026-12-27
+
+### modules/ads/src/ui/index.ts
+- **Purpose:** Native ad renderer exports with the configurable `Sponsored` label.
+- **Exports:** `AdSlot`, `AdLabel`, placement components, UI types.
+- **Last-changed:** 2026-12-27
+
+### modules/ads/src/ui/AdSlot.tsx
+- **Purpose:** Slot wrapper that reserves space from size hints in every state and mounts the label, placeholder, or ad.
+- **Exports:** `AdSlot`, `AdSlotComponentProps`.
+- **Last-changed:** 2026-12-27
+
+### modules/ads/src/ui/AdLabel.tsx
+- **Purpose:** Configurable native ad label component with default `Sponsored`.
+- **Exports:** `AdLabel`, label props.
+- **Last-changed:** 2026-12-27
+
+### modules/ads/src/ui/FeedPostAd.tsx
+- **Purpose:** Native feed post ad renderer.
+- **Exports:** `FeedPostAd`.
+- **Last-changed:** 2026-12-27
+
+### modules/ads/src/ui/CommentItemAd.tsx
+- **Purpose:** Native comment item ad renderer.
+- **Exports:** `CommentItemAd`.
+- **Last-changed:** 2026-12-27
+
+### modules/ads/src/ui/GalleryCardAd.tsx
+- **Purpose:** Native gallery card ad renderer.
+- **Exports:** `GalleryCardAd`.
+- **Last-changed:** 2026-12-27
+
+### modules/ads/src/ui/BannerAd.tsx
+- **Purpose:** Native banner ad renderer.
+- **Exports:** `BannerAd`.
+- **Last-changed:** 2026-12-27
+
+### modules/ads/src/ui/SidebarAd.tsx
+- **Purpose:** Native sidebar ad renderer.
+- **Exports:** `SidebarAd`.
+- **Last-changed:** 2026-12-27
+
+### modules/ads/styles/ads.css
+- **Purpose:** Ads UI and admin styles using shared tokens only with focus-visible, reduced motion, and responsive rules.
+- **Exports:** n/a (CSS file)
+- **Last-changed:** 2026-12-27
+
+### modules/ads/schemas/ad-slot.schema.json
+- **Purpose:** JSON Schema for ad slot descriptors and states.
+- **Exports:** n/a (JSON Schema)
+- **Last-changed:** 2026-12-27
+
+### modules/ads/migrations/sql/001_ads.sql
+- **Purpose:** Reference SQL migration for ad slots, house ads, ad events, and admin audit records.
+- **Exports:** n/a (SQL migration)
+- **Last-changed:** 2026-12-27
+
+### modules/ads/migrations/prisma/schema.prisma
+- **Purpose:** Reference Prisma schema for ad slots, house ads, ad events, and admin audit records.
+- **Exports:** n/a (Prisma schema)
+- **Last-changed:** 2026-12-27
+
+### modules/ads/docs/consent.md
+- **Purpose:** Consent gate behavior, Along cookie adapter, category adapter, and GDPR and NDPR notes.
+- **Exports:** n/a (document)
+- **Last-changed:** 2026-12-27
+
+### modules/ads/docs/migrations.md
+- **Purpose:** Ads repositories and reference SQL and Prisma migration guide.
+- **Exports:** n/a (document)
+- **Last-changed:** 2026-12-27
+
+### modules/ads/docs/revenue-readiness.md
+- **Purpose:** Host revenue readiness checklist, approval rules, and current status.
+- **Exports:** n/a (document)
+- **Last-changed:** 2026-12-27
+
+### modules/ads/docs/pilot-along.md
+- **Purpose:** Along feed and comment slot pilot steps, consent gate, and rollout checks.
+- **Exports:** n/a (document)
+- **Last-changed:** 2026-12-27
+
+### modules/ads/docs/ui-spec.md
+- **Purpose:** Ads UI props, states, token list, accessibility and responsive targets, and static UI gate results.
+- **Exports:** n/a (document)
+- **Last-changed:** 2026-12-27
+
+### modules/ads/tests/slot.test.ts
+- **Purpose:** Slot schema, creation, and validation tests.
+- **Exports:** n/a (test file)
+- **Last-changed:** 2026-12-27
+
+### modules/ads/tests/fill.test.ts
+- **Purpose:** Fill engine tests for order, timeouts, failures, all-skipped, empty, and ad-block fallback.
+- **Exports:** n/a (test file)
+- **Last-changed:** 2026-12-27
+
+### modules/ads/tests/providers.test.ts
+- **Purpose:** House, AdSense, Ad Manager, and fake provider tests with fake HTTP, targeting, and consent checks.
+- **Exports:** n/a (test file)
+- **Last-changed:** 2026-12-27
+
+### modules/ads/tests/contracts.test.ts
+- **Purpose:** Provider contract tests for house, AdSense, Ad Manager, and fake ads providers.
+- **Exports:** n/a (test file)
+- **Last-changed:** 2026-12-27
+
+### modules/ads/tests/consent.test.ts
+- **Purpose:** Consent gate, Along cookie adapter, category adapter, and network script load guard tests.
+- **Exports:** n/a (test file)
+- **Last-changed:** 2026-12-27
+
+### modules/ads/tests/tracking.test.ts
+- **Purpose:** Tracking tests for dedupe keys, page view ids, viewability, batching, clicks, and retries.
+- **Exports:** n/a (test file)
+- **Last-changed:** 2026-12-27
+
+### modules/ads/tests/controls.test.ts
+- **Purpose:** Frequency cap, targeting, and ad-block fallback tests.
+- **Exports:** n/a (test file)
+- **Last-changed:** 2026-12-27
+
+### modules/ads/tests/http.test.ts
+- **Purpose:** HTTP handler and Next.js adapter tests for fill, events, and house ad listing.
+- **Exports:** n/a (test file)
+- **Last-changed:** 2026-12-27
+
+### modules/ads/tests/cdn.test.ts
+- **Purpose:** CDN script tests for config, slot markers, consent checks, lazy load, and script safety.
+- **Exports:** n/a (test file)
+- **Last-changed:** 2026-12-27
+
+### modules/ads/tests/repositories.test.ts
+- **Purpose:** Ads storage repository tests and reference migration checks.
+- **Exports:** n/a (test file)
+- **Last-changed:** 2026-12-27
+
+### modules/ads/tests/admin.test.ts
+- **Purpose:** Admin service and page tests for role guard, house ad edit, slots, reports, audit, and denial.
+- **Exports:** n/a (test file)
+- **Last-changed:** 2026-12-27
+
+### modules/ads/tests/ui.test.ts
+- **Purpose:** Native ad and admin render tests plus static UI quality checks for tokens, contrast, focus-visible, reduced motion, and responsive rules.
+- **Exports:** n/a (test file)
+- **Last-changed:** 2026-12-27
+
+### modules/ads/tests/helpers.ts
+- **Purpose:** Test helpers for ads fixtures and fake providers.
+- **Exports:** n/a (test helper)
+- **Last-changed:** 2026-12-27
+
+### modules/ads/tests/index.test.ts
+- **Purpose:** Ads package export and version tests.
+- **Exports:** n/a (test file)
+- **Last-changed:** 2026-12-27
 
 ### modules/payments/src/money.ts
 - **Purpose:** Currency registry and integer minor-unit helpers. Includes NGN naira and kobo conversion, multi-currency scales, rounding, bounds, and input checks.
@@ -215,9 +495,24 @@
 - **Last-changed:** 2026-12-23
 
 ### modules/ads/PRD.md
-- **Purpose:** Draft ads module PRD with version plan, capabilities, stack rows, readiness checklist, and evidence. myharvesthub is the v1 and v2 base. Along is greenfield and the pilot. Transact Store reboot is a greenfield consumer.
+- **Purpose:** Draft ads module PRD with version plan, capabilities, stack rows, readiness checklist, evidence, and v1 implementation status. myharvesthub is the v1 and v2 base. Along is greenfield and the pilot. Transact Store reboot is a greenfield consumer.
 - **Exports:** n/a (PRD document)
-- **Last-changed:** 2026-12-26
+- **Last-changed:** 2026-12-27
+
+### modules/ads/README.md
+- **Purpose:** Ads package overview, contract, config, UI exports, docs list, and test commands.
+- **Exports:** n/a (package README)
+- **Last-changed:** 2026-12-27
+
+### modules/ads/package.json
+- **Purpose:** Ads package manifest with `./ui`, `./admin-ui`, and CSS exports, `test:contract` script, and React 19 plus React DOM 19 and types for UI builds and tests.
+- **Exports:** n/a (package manifest)
+- **Last-changed:** 2026-12-27
+
+### modules/ads/tsconfig.json
+- **Purpose:** Ads TypeScript config with JSX react-jsx and DOM libs for UI components.
+- **Exports:** n/a (config)
+- **Last-changed:** 2026-12-27
 
 ### modules/data-kit/PRD.md
 - **Purpose:** Draft data kit PRD with tiers, benchmark results, delivery list, and evidence. Transact Store reboot is greenfield with skipped analysis.
@@ -280,9 +575,9 @@
 - **Last-changed:** 2026-12-26
 
 ### docs/status.md
-- **Purpose:** Current done, open, owner needs, and QA status after tasks A3 to A.D.
+- **Purpose:** Current done, open, owner needs, and QA status after tasks B1 to B.D.
 - **Exports:** n/a (status document)
-- **Last-changed:** 2026-12-26
+- **Last-changed:** 2026-12-27
 
 ### .github/workflows/ci.yml and .github/workflows/release.yml
 - **Purpose:** CI and release workflows copied by the owner from the old `ci/` staging folder.

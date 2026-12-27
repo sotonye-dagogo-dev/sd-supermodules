@@ -183,6 +183,139 @@ const sharedProperties: Record<string, JsonSchemaProperty> = {
       },
     },
   },
+  ads: {
+    type: "object",
+    additionalProperties: false,
+    default: {
+      sourceOrder: ["house"],
+      fillTimeoutMs: 1500,
+      label: "Sponsored",
+      consent: { category: "advertising", cookieName: "cookieConsent" },
+      tracking: {
+        viewabilityPercent: 50,
+        viewabilityMs: 1000,
+        batchSize: 10,
+        maxRetries: 2,
+        retryDelayMs: 500,
+      },
+      frequencyCaps: {
+        viewer: { maxImpressions: 20, windowMs: 86400000 },
+        session: { maxImpressions: 10 },
+      },
+      fallback: { houseOnNoFill: true, houseOnAdBlock: true },
+      networkPolicy: { maxAdsPerPage: 4, reserveSpace: true },
+      slotMappings: {},
+    },
+    description: "Ads sources, label, consent, tracking, caps, fallback, and slot mapping.",
+    properties: {
+      sourceOrder: {
+        type: "array",
+        items: { type: "string", minLength: 1 },
+        default: ["house"],
+        description: "Waterfall order of ad source ids.",
+      },
+      fillTimeoutMs: {
+        type: "integer",
+        minimum: 1,
+        default: 1500,
+        description: "Timeout per fill source in milliseconds.",
+      },
+      label: {
+        type: "string",
+        minLength: 1,
+        default: "Sponsored",
+        description: "Text for the native ad Sponsored label.",
+      },
+      consent: {
+        type: "object",
+        additionalProperties: false,
+        default: { category: "advertising", cookieName: "cookieConsent" },
+        properties: {
+          category: {
+            type: "string",
+            minLength: 1,
+            default: "advertising",
+            description: "Consent category required before network scripts load.",
+          },
+          cookieName: {
+            type: "string",
+            minLength: 1,
+            default: "cookieConsent",
+            description: "Cookie name used by the single-cookie Along adapter.",
+          },
+        },
+      },
+      tracking: {
+        type: "object",
+        additionalProperties: false,
+        default: {
+          viewabilityPercent: 50,
+          viewabilityMs: 1000,
+          batchSize: 10,
+          maxRetries: 2,
+          retryDelayMs: 500,
+        },
+        properties: {
+          viewabilityPercent: { type: "integer", minimum: 0, maximum: 100, default: 50 },
+          viewabilityMs: { type: "integer", minimum: 0, default: 1000 },
+          batchSize: { type: "integer", minimum: 1, maximum: 200, default: 10 },
+          maxRetries: { type: "integer", minimum: 0, maximum: 10, default: 2 },
+          retryDelayMs: { type: "integer", minimum: 0, default: 500 },
+        },
+      },
+      frequencyCaps: {
+        type: "object",
+        additionalProperties: false,
+        default: {
+          viewer: { maxImpressions: 20, windowMs: 86400000 },
+          session: { maxImpressions: 10 },
+        },
+        properties: {
+          viewer: {
+            type: "object",
+            additionalProperties: false,
+            default: { maxImpressions: 20, windowMs: 86400000 },
+            properties: {
+              maxImpressions: { type: "integer", minimum: 0, default: 20 },
+              windowMs: { type: "integer", minimum: 1000, default: 86400000 },
+            },
+          },
+          session: {
+            type: "object",
+            additionalProperties: false,
+            default: { maxImpressions: 10 },
+            properties: {
+              maxImpressions: { type: "integer", minimum: 0, default: 10 },
+            },
+          },
+        },
+      },
+      fallback: {
+        type: "object",
+        additionalProperties: false,
+        default: { houseOnNoFill: true, houseOnAdBlock: true },
+        properties: {
+          houseOnNoFill: { type: "boolean", default: true },
+          houseOnAdBlock: { type: "boolean", default: true },
+        },
+      },
+      networkPolicy: {
+        type: "object",
+        additionalProperties: false,
+        default: { maxAdsPerPage: 4, reserveSpace: true },
+        properties: {
+          maxAdsPerPage: { type: "integer", minimum: 0, default: 4 },
+          reserveSpace: { type: "boolean", default: true },
+        },
+      },
+      slotMappings: {
+        type: "object",
+        additionalProperties: { type: "string", minLength: 1 },
+        default: {},
+        description: "Map slot ids to network ad unit ids.",
+      },
+    },
+  },
 };
 
 export const sharedConfigSchema: JsonSchema = {
@@ -246,6 +379,41 @@ export interface PaymentsConfig {
   };
 }
 
+export interface AdsConfig {
+  sourceOrder: string[];
+  fillTimeoutMs: number;
+  label: string;
+  consent: {
+    category: string;
+    cookieName: string;
+  };
+  tracking: {
+    viewabilityPercent: number;
+    viewabilityMs: number;
+    batchSize: number;
+    maxRetries: number;
+    retryDelayMs: number;
+  };
+  frequencyCaps: {
+    viewer: {
+      maxImpressions: number;
+      windowMs: number;
+    };
+    session: {
+      maxImpressions: number;
+    };
+  };
+  fallback: {
+    houseOnNoFill: boolean;
+    houseOnAdBlock: boolean;
+  };
+  networkPolicy: {
+    maxAdsPerPage: number;
+    reserveSpace: boolean;
+  };
+  slotMappings: Record<string, string>;
+}
+
 export interface SharedConfig {
   version: 1;
   currency: string;
@@ -260,6 +428,7 @@ export interface SharedConfig {
   };
   features: Record<string, boolean>;
   payments: PaymentsConfig;
+  ads: AdsConfig;
 }
 
 export interface ProviderServerConfig {
