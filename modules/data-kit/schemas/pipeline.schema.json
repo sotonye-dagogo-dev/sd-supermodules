@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sd-supermodules.dev/schemas/data-kit-pipeline.schema.json",
+  "title": "Data kit pipeline",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["steps"],
+  "properties": {
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["type"],
+        "additionalProperties": true,
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "drop_duplicates",
+              "fill_missing",
+              "cast",
+              "rename",
+              "filter",
+              "derive",
+              "join",
+              "group_aggregate"
+            ]
+          },
+          "subset": { "type": "array", "items": { "type": "string" } },
+          "keep": {
+            "anyOf": [{ "type": "string", "enum": ["first", "last"] }, { "type": "boolean" }]
+          },
+          "columns": { "type": "array", "items": { "type": "string" } },
+          "strategy": { "type": "string", "enum": ["value", "mean", "median", "mode"] },
+          "value": {},
+          "column": { "type": "string" },
+          "to": { "type": "string", "enum": ["string", "integer", "number", "boolean", "date"] },
+          "on_error": { "type": "string", "enum": ["error", "null"] },
+          "mapping": { "type": "object", "additionalProperties": { "type": "string" } },
+          "operator": {
+            "type": "string",
+            "enum": ["eq", "ne", "gt", "gte", "lt", "lte", "in", "contains", "is_null", "not_null"]
+          },
+          "name": { "type": "string" },
+          "left": { "type": "string" },
+          "op": { "type": "string" },
+          "separator": { "type": "string" },
+          "digits": { "type": "integer" },
+          "right": {
+            "anyOf": [
+              { "type": "string" },
+              {
+                "type": "object",
+                "additionalProperties": true,
+                "properties": {
+                  "rows": { "type": "array", "items": { "type": "object" } },
+                  "path": { "type": "string" },
+                  "format": { "type": "string" }
+                }
+              }
+            ]
+          },
+          "left_on": { "type": "string" },
+          "right_on": { "type": "string" },
+          "on": { "type": "string" },
+          "how": { "type": "string", "enum": ["inner", "left", "outer"] },
+          "suffix": { "type": "string" },
+          "group_by": { "type": "array", "items": { "type": "string" } },
+          "aggregations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["column", "op"],
+              "additionalProperties": true,
+              "properties": {
+                "column": { "type": "string" },
+                "op": {
+                  "type": "string",
+                  "enum": ["count", "sum", "mean", "min", "max", "distinct"]
+                },
+                "as": { "type": "string" }
+              }
+            }
+          }
+        },
+        "allOf": [
+          {
+            "if": { "properties": { "type": { "const": "cast" } } },
+            "then": { "required": ["column", "to"] }
+          },
+          {
+            "if": { "properties": { "type": { "const": "rename" } } },
+            "then": { "required": ["mapping"] }
+          },
+          {
+            "if": { "properties": { "type": { "const": "filter" } } },
+            "then": { "required": ["column", "operator"] }
+          },
+          {
+            "if": { "properties": { "type": { "const": "derive" } } },
+            "then": { "required": ["name", "left", "op"] }
+          },
+          {
+            "if": { "properties": { "type": { "const": "join" } } },
+            "then": {
+              "required": ["right"],
+              "anyOf": [{ "required": ["on"] }, { "required": ["left_on", "right_on"] }]
+            }
+          },
+          {
+            "if": { "properties": { "type": { "const": "group_aggregate" } } },
+            "then": { "required": ["group_by", "aggregations"] }
+          }
+        ]
+      }
+    }
+  }
+}

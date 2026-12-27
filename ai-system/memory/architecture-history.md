@@ -1,7 +1,7 @@
 # Architecture History
 
 > **Metadata**
-> - last-updated-by: cloud-session (execute-feature B1 to B.D)
+> - last-updated-by: cloud-session (execute-feature C1 to C.D)
 > - last-verified-against-code: 2026-12-27
 > - staleness-policy: historical entries do not go stale - only the current architecture (in system-architecture.md) needs re-verification
 
@@ -76,3 +76,16 @@ Hosts need one ad slot contract across stacks without owning ad logic or a datab
 - Self-serve native ads and the Angular adapter stay v2 and were not built.
 - React 19 and React DOM 19 are ads workspace dependencies for UI builds and render tests.
 - Live browser UI verification remains open until a browser is available.
+
+### 2026-12-27 - Data kit v1 core, CLI, API, and generated client
+
+**State:**
+The data kit now has a deterministic Python core behind an internal engine boundary, with lazy optional Polars, DuckDB, pandas export only, and a pure Python fallback. It includes path and stream loaders, profiler, JSON Schema validated pipeline, chart specs in `sd-chart-spec/1`, rule-based commentary with JSON templates, CSV, Excel, and HTML exports, CLI commands, and a standard-library HTTP API with OpenAPI from route code, upload limits, file checks, no storage by default, optional memory store, and a row scope hook. The TypeScript client is generated from `openapi.json` and tested against a mock server. PDF is marked v1.1.
+
+**Rationale:**
+Directive C requires a standalone data tool with no AI, RAG, network call, or owned database. Optional engines keep installs small, the own chart format avoids a UI chart dependency, and the standard-library server matches the small v1 route set without an ASGI stack.
+
+**Implications:**
+- v1 has no event sources, Angular component, web component, database adapter, or REST adapter. Those stay v2. AI and RAG stay v3.
+- Parquet loading needs optional Polars. The pure Python engine is the fallback for other work.
+- The API keeps uploads out of disk storage. Hosts can enable the bounded memory store or keep sending files per request.

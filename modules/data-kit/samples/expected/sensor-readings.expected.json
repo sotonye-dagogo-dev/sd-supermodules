@@ -1,0 +1,385 @@
+{
+  "charts": [
+    {
+      "accessible": true,
+      "data": [
+        {
+          "label": "21.80 to 23.68",
+          "value": 4
+        },
+        {
+          "label": "23.68 to 25.56",
+          "value": 1
+        },
+        {
+          "label": "25.56 to 27.44",
+          "value": 3
+        },
+        {
+          "label": "27.44 to 29.32",
+          "value": 2
+        },
+        {
+          "label": "29.32 to 31.20",
+          "value": 2
+        }
+      ],
+      "encoding": {
+        "x": "label",
+        "y": "value"
+      },
+      "format": "sd-chart-spec/1",
+      "text_summary": "Distribution of temperature: histogram chart with 5 points. Highest is 21.80 to 23.68 at 4.0.",
+      "title": "Distribution of temperature",
+      "type": "histogram"
+    },
+    {
+      "accessible": true,
+      "data": [
+        {
+          "label": "50.00 to 54.80",
+          "value": 2
+        },
+        {
+          "label": "54.80 to 59.60",
+          "value": 1
+        },
+        {
+          "label": "59.60 to 64.40",
+          "value": 4
+        },
+        {
+          "label": "64.40 to 69.20",
+          "value": 2
+        },
+        {
+          "label": "69.20 to 74.00",
+          "value": 3
+        }
+      ],
+      "encoding": {
+        "x": "label",
+        "y": "value"
+      },
+      "format": "sd-chart-spec/1",
+      "text_summary": "Distribution of humidity: histogram chart with 5 points. Highest is 59.60 to 64.40 at 4.0.",
+      "title": "Distribution of humidity",
+      "type": "histogram"
+    },
+    {
+      "accessible": true,
+      "data": [
+        {
+          "label": "north",
+          "value": 6
+        },
+        {
+          "label": "south",
+          "value": 6
+        }
+      ],
+      "encoding": {
+        "x": "label",
+        "y": "value"
+      },
+      "format": "sd-chart-spec/1",
+      "text_summary": "Count by sensor: bar chart with 2 points. Highest is north at 6.0.",
+      "title": "Count by sensor",
+      "type": "bar"
+    },
+    {
+      "accessible": true,
+      "data": [
+        {
+          "label": "2026-06-01",
+          "value": 210.9
+        },
+        {
+          "label": "2026-06-02",
+          "value": 100.7
+        }
+      ],
+      "encoding": {
+        "x": "label",
+        "y": "value"
+      },
+      "format": "sd-chart-spec/1",
+      "text_summary": "temperature over recorded_at: line chart with 2 points. Highest is 2026-06-01 at 210.9.",
+      "title": "temperature over recorded_at",
+      "type": "line"
+    },
+    {
+      "accessible": true,
+      "data": [
+        {
+          "label": "2026-06-01",
+          "value": 501.0
+        },
+        {
+          "label": "2026-06-02",
+          "value": 261.0
+        }
+      ],
+      "encoding": {
+        "x": "label",
+        "y": "value"
+      },
+      "format": "sd-chart-spec/1",
+      "text_summary": "humidity over recorded_at: line chart with 2 points. Highest is 2026-06-01 at 501.0.",
+      "title": "humidity over recorded_at",
+      "type": "line"
+    }
+  ],
+  "commentary": {
+    "insight_count": 4,
+    "insights": [
+      {
+        "evidence": {
+          "column": "sensor",
+          "share": 1.0,
+          "top_n": 3,
+          "top_values": ["north", "south"]
+        },
+        "rank": 1,
+        "strength": 1.0,
+        "template": "concentration",
+        "text": "The top 3 values in column sensor hold 100 percent of rows.",
+        "type": "concentration"
+      },
+      {
+        "evidence": {
+          "change_percent": -52.25,
+          "column": "temperature",
+          "first_period": "2026-06-01",
+          "first_value": 210.9,
+          "last_period": "2026-06-02",
+          "last_value": 100.7,
+          "period_column": "recorded_at"
+        },
+        "rank": 2,
+        "strength": 0.5225,
+        "template": "trend",
+        "text": "Column temperature moves from 210.9 at 2026-06-01 to 100.7 at 2026-06-02, a change of -52.25 percent.",
+        "type": "trend"
+      },
+      {
+        "evidence": {
+          "bottom_count": 6,
+          "bottom_value": "south",
+          "column": "sensor",
+          "top_count": 6,
+          "top_value": "north"
+        },
+        "rank": 3,
+        "strength": 0.5,
+        "template": "top_bottom_categories",
+        "text": "Column sensor top value is north with 6 rows and bottom value is south with 6 rows.",
+        "type": "top_bottom_categories"
+      },
+      {
+        "evidence": {
+          "change_percent": -47.9,
+          "column": "humidity",
+          "first_period": "2026-06-01",
+          "first_value": 501.0,
+          "last_period": "2026-06-02",
+          "last_value": 261.0,
+          "period_column": "recorded_at"
+        },
+        "rank": 4,
+        "strength": 0.479,
+        "template": "trend",
+        "text": "Column humidity moves from 501 at 2026-06-01 to 261 at 2026-06-02, a change of -47.9 percent.",
+        "type": "trend"
+      }
+    ],
+    "locale": "en"
+  },
+  "profile": {
+    "column_count": 4,
+    "columns": [
+      {
+        "count": 12,
+        "date_range": {
+          "max": "2026-06-02T06:00:00+00:00",
+          "min": "2026-06-01T00:00:00+00:00"
+        },
+        "distinct": 6,
+        "inferred_type": "datetime",
+        "maximum": "2026-06-02T06:00:00+00:00",
+        "mean": null,
+        "median": null,
+        "minimum": "2026-06-01T00:00:00+00:00",
+        "missing": 0,
+        "missing_rate": 0.0,
+        "name": "recorded_at",
+        "non_null": 12,
+        "numeric": false,
+        "quantiles": null,
+        "stdev": null,
+        "top_values": [
+          {
+            "count": 2,
+            "rate": 0.166667,
+            "value": "2026-06-01T00:00:00Z"
+          },
+          {
+            "count": 2,
+            "rate": 0.166667,
+            "value": "2026-06-01T06:00:00Z"
+          },
+          {
+            "count": 2,
+            "rate": 0.166667,
+            "value": "2026-06-01T12:00:00Z"
+          },
+          {
+            "count": 2,
+            "rate": 0.166667,
+            "value": "2026-06-01T18:00:00Z"
+          },
+          {
+            "count": 2,
+            "rate": 0.166667,
+            "value": "2026-06-02T00:00:00Z"
+          }
+        ]
+      },
+      {
+        "count": 12,
+        "date_range": null,
+        "distinct": 2,
+        "inferred_type": "string",
+        "maximum": "south",
+        "mean": null,
+        "median": null,
+        "minimum": "north",
+        "missing": 0,
+        "missing_rate": 0.0,
+        "name": "sensor",
+        "non_null": 12,
+        "numeric": false,
+        "quantiles": null,
+        "stdev": null,
+        "top_values": [
+          {
+            "count": 6,
+            "rate": 0.5,
+            "value": "north"
+          },
+          {
+            "count": 6,
+            "rate": 0.5,
+            "value": "south"
+          }
+        ]
+      },
+      {
+        "count": 12,
+        "date_range": null,
+        "distinct": 12,
+        "inferred_type": "number",
+        "maximum": 31.2,
+        "mean": 25.96666666666667,
+        "median": 26.4,
+        "minimum": 21.8,
+        "missing": 0,
+        "missing_rate": 0.0,
+        "name": "temperature",
+        "non_null": 12,
+        "numeric": true,
+        "quantiles": {
+          "p25": 22.85,
+          "p50": 26.4,
+          "p75": 27.65,
+          "p90": 30.17,
+          "p95": 30.76
+        },
+        "stdev": 3.0337911742387424,
+        "top_values": [
+          {
+            "count": 1,
+            "rate": 0.083333,
+            "value": 21.8
+          },
+          {
+            "count": 1,
+            "rate": 0.083333,
+            "value": 22.1
+          },
+          {
+            "count": 1,
+            "rate": 0.083333,
+            "value": 22.4
+          },
+          {
+            "count": 1,
+            "rate": 0.083333,
+            "value": 23.0
+          },
+          {
+            "count": 1,
+            "rate": 0.083333,
+            "value": 25.1
+          }
+        ]
+      },
+      {
+        "count": 12,
+        "date_range": null,
+        "distinct": 11,
+        "inferred_type": "integer",
+        "maximum": 74,
+        "mean": 63.5,
+        "median": 63.0,
+        "minimum": 50,
+        "missing": 0,
+        "missing_rate": 0.0,
+        "name": "humidity",
+        "non_null": 12,
+        "numeric": true,
+        "quantiles": {
+          "p25": 60.5,
+          "p50": 63.0,
+          "p75": 69.25,
+          "p90": 70.9,
+          "p95": 72.35
+        },
+        "stdev": 6.7638746292343415,
+        "top_values": [
+          {
+            "count": 2,
+            "rate": 0.166667,
+            "value": 62
+          },
+          {
+            "count": 1,
+            "rate": 0.083333,
+            "value": 50
+          },
+          {
+            "count": 1,
+            "rate": 0.083333,
+            "value": 54
+          },
+          {
+            "count": 1,
+            "rate": 0.083333,
+            "value": 59
+          },
+          {
+            "count": 1,
+            "rate": 0.083333,
+            "value": 61
+          }
+        ]
+      }
+    ],
+    "duplicate_rows": 0,
+    "memory_estimate_bytes": 2844,
+    "row_count": 12,
+    "schema_version": "1.0.0"
+  },
+  "row_count": 12,
+  "source": "sensor-readings.jsonl"
+}

@@ -2,7 +2,7 @@
 
 > **Metadata**
 >
-> - last-updated-by: cloud-session (execute-feature B1 to B.D)
+> - last-updated-by: cloud-session (execute-feature C1 to C.D)
 > - last-verified-against-code: 2026-12-27
 > - staleness-policy: re-verify when scripts, runtime versions, or CI steps change
 
@@ -56,3 +56,4 @@
 - 2026-12-26, cloud-session tasks A2a and A2b: `npm ci`, build, typecheck, format checks, lint (ESLint, Ruff, writing check, client secret check), TypeScript 78, Python 4, contract 3, workflow lint, gitleaks history and worktree scans (8.30.1), and release dry run passed. UI quality gate: not-applicable (no UI files).
 - 2026-12-26, cloud-session tasks A3 to A.D: `npm ci`, build, typecheck, format checks, lint (ESLint, Ruff, writing check 214 files, client secret check), TypeScript 139, Python 4, contract 3, workflow lint, gitleaks history and worktree scans (8.30.1, 15 commits), and release dry run passed. UI quality gate: passed in static mode for payments checkout and wallet UI; live browser pass still open.
 - 2026-12-27, cloud-session tasks B1 to B.D: `npm ci`, build, typecheck, format checks, lint (ESLint, Ruff, writing check 219 files, client secret check), TypeScript 229, Python 4, contract 8 (3 shared, 5 ads), workflow lint, gitleaks history and worktree scans (8.30.1, 17 commits), and release dry run passed. UI quality gate: passed in static mode for payments and ads UI; live browser pass still open.
+- 2026-12-27, cloud-session tasks C1 to C.D: `npm ci`, build, typecheck, format checks, lint (ESLint, Ruff, writing check 224 files, client secret check), TypeScript 234, Python 74, contract 8 (3 shared, 5 ads), workflow lint, gitleaks history and worktree scans (8.30.1, 18 commits), generated client check, engine benchmark, and release dry run passed. UI quality gate: not-applicable for new data-kit files; payments and ads static checks remain passed; live browser pass still open.

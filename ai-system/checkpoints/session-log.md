@@ -2,8 +2,8 @@
 
 > **Metadata**
 >
-> - last-updated-by: cloud-session (execute-feature A3 to A.D, sync-context, and update-ai-system)
-> - last-verified-against-code: 2026-12-26
+> - last-updated-by: cloud-session (execute-feature C1 to C.D, sync-context, and update-ai-system)
+> - last-verified-against-code: 2026-12-27
 > - staleness-policy: append-only - never modify past entries
 
 > **Overview:** Append-only running log of development sessions.
@@ -866,6 +866,125 @@ Directive C data-kit v1 tasks remain. Owner answers in `analysis/open-questions.
 - Consent gate before script load and unchanged network ad code.
 - Configurable `Sponsored` label and reserved space for every slot.
 - UI static gate passed; live browser pass open.
+
+**Chain Ledger:**
+- chain: cloud-session.md -> execute-feature.md | ran
+- chain: cloud-session.md -> sync-context.md | ran
+- chain: cloud-session.md -> update-ai-system.md | ran
+- chain: execute-feature.md -> sync-context.md | ran
+- chain: execute-feature.md -> update-ai-system.md | ran
+- chain: sync-context.md -> checkpoints/in-progress.md | ran
+- chain: update-ai-system.md -> None | ran
+
+---
+
+## Session 13 - 2026-12-27
+
+### execute-feature.md
+
+**Completed:**
+Executed Directive Set Slice 1 tasks C1, C2, C3, C4, C5, C6, C6t, C7, C8, C9, C10, C11, and C.D from `ai-system/planning/task-queue.md`.
+
+- Added the engine boundary in `modules/data-kit/core-py/src/sd_data_kit/engine.py` with lazy optional Polars, DuckDB, pandas export only, and pure Python fallback.
+- Added loaders for CSV, Excel, JSON, JSONL, and Parquet from paths and streams with encoding, delimiter, header detection, typed CSV values, limits, and clear errors.
+- Added the profiler, typed profile schema, JSON and YAML pipeline with JSON Schema validation and dry run, `sd-chart-spec/1` chart specs and suggestions, deterministic rule-based commentary with JSON templates and snapshot tests, and a no-network and no-AI proof test.
+- Added CSV, Excel, and HTML report exports with inline SVG charts, commentary, tokens, and print CSS. Marked PDF as v1.1.
+- Added CLI commands `profile`, `clean`, `report`, `suggest-charts`, and `serve`.
+- Added the standard-library HTTP API with OpenAPI from route code, upload limits, file checks, memory store off by default, optional bounded store, and row scope hook.
+- Generated `openapi.json` and `src/generated.ts`, kept `createDataKitClient`, added `createDataKitApiClient`, and added mock-server tests.
+- Added quick start, config reference, API reference, chart spec, sample guide, three sample datasets, expected output files, and updated README and PRD.
+- Reran the engine benchmark and updated the PRD table. Full tier 3 QA passed.
+
+**Files Modified:**
+- `modules/data-kit/core-py/src/sd_data_kit/**` - new core modules, templates, CLI, API, exporters, engine boundary, schema validator, and public exports.
+- `modules/data-kit/core-py/tests/**` - new engine, loader, profile, pipeline, chart, commentary, export, CLI, API, schema, sample, no-network, and snapshot tests.
+- `modules/data-kit/core-py/pyproject.toml` and `modules/data-kit/core-py/README.md` - console script, optional extras, scope, layout, and checks.
+- `modules/data-kit/src/index.ts` and `modules/data-kit/src/generated.ts` - generated client exports and client implementation.
+- `modules/data-kit/tests/client.test.ts` - mock-server client tests.
+- `modules/data-kit/scripts/**`, `modules/data-kit/openapi.json`, `modules/data-kit/package.json`, and `modules/data-kit/schemas/**` - OpenAPI generation, client generation, package `files` and scripts, and JSON Schemas.
+- `modules/data-kit/docs/**`, `modules/data-kit/samples/**`, `modules/data-kit/README.md`, and `modules/data-kit/PRD.md` - docs, three sample datasets, expected output, and PRD architecture, decisions, benchmark, and change log.
+- `docs/status.md`, `ai-context.md`, `ai-system/planning/task-queue.md`, `ai-system/planning/project-plan.md`, `ai-system/system-architecture.md`, `ai-system/testing/**`, `ai-system/index/**`, `ai-system/memory/**`, and `ai-system/summaries/dev-history.md` - status, plan, architecture, test, index, memory, and history sync.
+
+**QA Gates:**
+- Install: passed (`npm ci` from the lockfile earlier in the session).
+- Build: passed (`npm run build`, 4 packages).
+- Typecheck: passed (`npm run typecheck`, 4 packages).
+- Format check: passed (Prettier and Ruff).
+- Lint: passed (ESLint, Ruff, writing check 224 files, client secret check).
+- Unit tests: passed (234 TypeScript tests and 74 Python tests). Shared 44 across 8 files, payments 94 across 15 files, ads 89 across 13 files, data-kit client 7 across 2 files. Python core 74 tests.
+- Contract tests: passed (3 shared and 5 ads).
+- Workflow lint: passed (`actionlint`, no issues).
+- Secret scan worktree: passed (gitleaks 8.30.1, no leaks).
+- Secret scan history: passed (gitleaks 8.30.1, 18 commits, no leaks).
+- Generated client check: passed (`openapi.json` and `src/generated.ts` match source).
+- Release dry run: passed (Changesets status and `npm pack --dry-run`; no publish).
+- Benchmark: passed (DuckDB, Polars, pandas on small, medium, large data; PRD table updated).
+- UI quality gate: not-applicable for new data-kit files because no app UI component was added. HTML report accessibility has Python tests. Payments and ads static checks remain passed. A live browser pass remains open.
+
+**verify-work.md Result:**
+Pass for C1 to C.D done-when criteria. Requirement match and generalization passed. No AI, RAG, network call, database, event source, Angular component, or web component was added. No `.github/workflows/`, security boundary, dependency, or lockfile change. The data-kit package manifest added generator scripts and `openapi.json` to `files`; review this manifest change at handoff. Optional Polars, DuckDB, and pandas packages were installed in the runner only for tests and benchmark and are not tracked.
+
+**Assumptions Made:**
+- CSV values are typed when they match canonical integer, float, or boolean text. Empty cells become null. Values with leading zeros stay text.
+- Optional Polars, DuckDB, and pandas stay out of core dependencies. Parquet returns `missing_engine` when optional Polars is absent.
+- `sd-chart-spec/1` is the v1 chart format. Reason is recorded in the PRD.
+- Standard-library `ThreadingHTTPServer` is the v1 API choice. OpenAPI comes from route code.
+- PDF is v1.1 and the HTML report carries print CSS.
+- The generated client uses the root Prettier dev dependency to format output. No package dependency was added.
+- Database and REST source adapters are not built in v1 because the core makes no network call.
+
+**Chain Ledger:**
+- chain: cloud-session.md -> execute-feature.md | ran
+- chain: execute-feature.md -> checkpoints/in-progress.md | ran
+
+### sync-context.md (final)
+
+**Completed:**
+Refreshed all four index files for tasks C1 to C.D. Updated `index/state.md`, `index/repo-map.md`, `index/file-summaries.md` with summaries for the data-kit core, CLI, API, generated client, schemas, docs, samples, and tests, and `index/dependency-graph.md` with optional engine notes. Rechecked `system-architecture.md`, `planning/task-queue.md`, `planning/project-plan.md`, `testing/test-plan.md`, `testing/test-results.md`, `testing/qa-profile.md`, `docs/status.md`, and `ai-context.md`. Verified `index/state.md` stays under 30 lines and dates are 2026-12-27. Verified the task-queue change is traced by the active checkpoint and this session log.
+
+**Flags:**
+- No architecture drift. The data-kit core stays deterministic, owns no database, and makes no AI or network call. Generated client matches OpenAPI.
+- Data-kit database and REST source adapters remain open. v1 file loaders are built. v2 UI and event work were not built.
+- PDF v1.1 and HTML print path are recorded. Optional engines are runner-only.
+- No dependency or lockfile change. Manifest script and `files` additions need owner review.
+
+**Chain Ledger:**
+- chain: sync-context.md -> checkpoints/in-progress.md | ran
+- chain: execute-feature.md -> sync-context.md | ran
+
+### update-ai-system.md
+
+**Completed:**
+Deep sync of `ai-system/` docs against repo state after tasks C1 to C.D. Rechecked all four index files, `system-architecture.md`, `planning/project-plan.md`, `summaries/dev-history.md`, `memory/architecture-history.md`, `memory/lessons-learned.md`, `memory/project-decisions.md`, `testing/test-plan.md`, `testing/test-results.md`, and `testing/qa-profile.md`. Added data-kit v1 decisions, lessons, and architecture history. Freshness metadata is set to 2026-12-27. No new repair seeds are needed because no repair fix landed in this task.
+
+**Architecture Drift:**
+- None. Data-kit uses an internal engine boundary with lazy optional engines, no AI or network call, and no owned database. API storage is off by default and the row scope hook is host supplied. Chart specs use `sd-chart-spec/1`. OpenAPI and the TypeScript client are generated and checked.
+
+**Chain Ledger:**
+- chain: update-ai-system.md -> None | ran
+- chain: execute-feature.md -> update-ai-system.md | ran
+
+### cloud-session.md Handoff
+
+**Attempted:**
+Executed `execute-feature.md` for Directive Set Slice 1 tasks C1 to C.D, then ran mandatory `sync-context.md` and `update-ai-system.md`.
+
+**Completed:**
+Implemented and verified data-kit v1: engine boundary, loaders, profiler, pipeline, chart specs, deterministic commentary, exports, CLI, HTTP API, OpenAPI, generated TypeScript client, docs, three sample datasets, expected output, and full QA. Updated status, task queue, project plan, PRD, README, architecture, test plan, test results, QA profile, indexes, decisions, lessons, history, and session logs.
+
+**Stopped:**
+No hard stop condition hit. No `.github/workflows/`, security boundary, dependency, lockfile, live network, AI, or database change. No commit, push, or pull request. Scope note for owner review: `modules/data-kit/package.json` added generator scripts and `openapi.json` to `files` with no dependency change. Optional Polars, DuckDB, and pandas were installed in the runner only for tests and benchmark.
+
+**Remaining Work:**
+Directive Set Slice 1 tasks A1 to A.D, B1 to B.D, and C1 to C.D are complete. Owner answers in `analysis/open-questions.md` remain open. Data-kit PDF v1.1, v2 event sources, scheduled reports, dashboard, Angular and web components, and v3 AI and RAG remain later work. A live browser UI pass remains open when a browser is available. Hosts must apply the reference ads and payments migrations.
+
+**Decisions to Review:**
+- Engine boundary with lazy optional Polars, DuckDB, pandas export only, and pure Python fallback.
+- Chart specs use own format `sd-chart-spec/1`.
+- HTTP API uses standard-library `ThreadingHTTPServer` with OpenAPI from route code.
+- PDF export is v1.1 with HTML print CSS.
+- CSV canonical type inference preserves leading-zero text.
+- Data-kit package manifest script and `files` additions with no dependency change.
 
 **Chain Ledger:**
 - chain: cloud-session.md -> execute-feature.md | ran

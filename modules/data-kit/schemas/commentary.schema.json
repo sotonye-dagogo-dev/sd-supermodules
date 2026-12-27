@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sd-supermodules.dev/schemas/data-kit-commentary.schema.json",
+  "title": "Data kit commentary report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["locale", "insight_count", "insights"],
+  "properties": {
+    "locale": { "type": "string" },
+    "insight_count": { "type": "integer", "minimum": 0 },
+    "insights": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["type", "strength", "evidence", "template", "text", "rank"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "trend",
+              "seasonality",
+              "outliers",
+              "missing_data",
+              "correlation",
+              "skew",
+              "top_bottom_categories",
+              "concentration",
+              "quality_warning",
+              "pipeline_change"
+            ]
+          },
+          "strength": { "type": "number", "minimum": 0, "maximum": 1 },
+          "evidence": { "type": "object" },
+          "template": { "type": "string" },
+          "text": { "type": "string" },
+          "rank": { "type": "integer", "minimum": 1 }
+        }
+      }
+    }
+  }
+}

@@ -50,61 +50,88 @@ Non-goals:
 
 ## 4. Capabilities
 
-| capability                          | version | priority | notes                                                  |
-| ----------------------------------- | ------- | -------- | ------------------------------------------------------ |
-| Load files                          | v1      | High     | CSV, Excel, JSON, Parquet.                             |
-| Load databases and REST APIs        | v1      | High     | Read-only adapters.                                    |
-| Dataset profiling                   | v1      | High     | Types, missing values, distinct counts, ranges, means. |
-| Clean, transform, join, aggregate   | v1      | High     | Pipeline steps from config.                            |
-| Chart specifications                | v1      | High     | UI-agnostic specs for host renderers.                  |
-| Deterministic rule-based commentary | v1      | High     | Same input gives the same text.                        |
-| Export CSV, Excel, PDF              | v1      | Medium   | Report output from any UI.                             |
-| Python core                         | v1      | High     | Deterministic core with no AI dependency.              |
-| CLI                                 | v1      | High     | Local runs on files and database links.                |
-| HTTP API                            | v1      | High     | Headless API for other stacks.                         |
-| TypeScript client                   | v1      | High     | Package `@sd-supermodules/data-kit-client`.            |
-| Row-level scoping                   | v1      | High     | Tenant scoping in API and server code.                 |
-| Module event sources                | v2      | Medium   | Read ads and payments events.                          |
-| Scheduled reports                   | v2      | Medium   | Host or runner starts the job.                         |
-| Embeddable dashboard                | v2      | Medium   | Uses shared design tokens.                             |
-| Angular component                   | v2      | Medium   | Dashboard and chart renderer.                          |
-| Web component                       | v2      | Medium   | Host-agnostic embed.                                   |
-| AI provider interface               | v3      | Medium   | Uses shared provider interface.                        |
-| Question answering                  | v3      | Medium   | Answers from computed facts.                           |
-| Optional RAG                        | v3      | Low      | Enhancer behind the same interface.                    |
-| Generated query display             | v3      | High     | Show any AI-written query before or with its result.   |
+| capability                          | version | priority | notes                                                                                               |
+| ----------------------------------- | ------- | -------- | --------------------------------------------------------------------------------------------------- |
+| Load files                          | v1      | High     | CSV, Excel, JSON, Parquet.                                                                          |
+| Load databases and REST APIs        | v1      | High     | File loaders built. Database and REST adapters are not built in v1; the core makes no network call. |
+| Dataset profiling                   | v1      | High     | Types, missing values, distinct counts, ranges, means.                                              |
+| Clean, transform, join, aggregate   | v1      | High     | Pipeline steps from config.                                                                         |
+| Chart specifications                | v1      | High     | UI-agnostic specs for host renderers.                                                               |
+| Deterministic rule-based commentary | v1      | High     | Same input gives the same text.                                                                     |
+| Export CSV, Excel, PDF              | v1      | Medium   | Report output from any UI.                                                                          |
+| Python core                         | v1      | High     | Deterministic core with no AI dependency.                                                           |
+| CLI                                 | v1      | High     | Local runs on files and database links.                                                             |
+| HTTP API                            | v1      | High     | Headless API for other stacks.                                                                      |
+| TypeScript client                   | v1      | High     | Package `@sd-supermodules/data-kit-client`.                                                         |
+| Row-level scoping                   | v1      | High     | Tenant scoping in API and server code.                                                              |
+| Module event sources                | v2      | Medium   | Read ads and payments events.                                                                       |
+| Scheduled reports                   | v2      | Medium   | Host or runner starts the job.                                                                      |
+| Embeddable dashboard                | v2      | Medium   | Uses shared design tokens.                                                                          |
+| Angular component                   | v2      | Medium   | Dashboard and chart renderer.                                                                       |
+| Web component                       | v2      | Medium   | Host-agnostic embed.                                                                                |
+| AI provider interface               | v3      | Medium   | Uses shared provider interface.                                                                     |
+| Question answering                  | v3      | Medium   | Answers from computed facts.                                                                        |
+| Optional RAG                        | v3      | Low      | Enhancer behind the same interface.                                                                 |
+| Generated query display             | v3      | High     | Show any AI-written query before or with its result.                                                |
 
 ## 5. Architecture
 
 ### Python core
 
-- `modules/data-kit/core-py/src/sd_data_kit/profile.py` `profile_records`. Status: `verified-in-code`.
-- `modules/data-kit/core-py/src/sd_data_kit/commentary.py` `generate_commentary`. Status: `verified-in-code`.
-- `modules/data-kit/core-py/src/sd_data_kit/charts.py` `build_bar_chart_spec`. Status: `verified-in-code`.
-- The standalone core has no AI dependency. Status: `verified-in-code`.
-- The TypeScript client skeleton is in `modules/data-kit/src/index.ts` `createDataKitClient`. Status: `verified-in-code`.
+- Engine boundary: `modules/data-kit/core-py/src/sd_data_kit/engine.py` `create_engine`. Status: `verified-in-code`.
+- Loaders: `modules/data-kit/core-py/src/sd_data_kit/loaders.py` `load_records` and `iter_records`. Status: `verified-in-code`.
+- Profiler: `modules/data-kit/core-py/src/sd_data_kit/profile.py` `profile_records`. Status: `verified-in-code`.
+- Pipeline: `modules/data-kit/core-py/src/sd_data_kit/pipeline.py` `run_pipeline`. Status: `verified-in-code`.
+- Chart specs: `modules/data-kit/core-py/src/sd_data_kit/charts.py` `build_bar_chart_spec` and `suggest_charts`. Status: `verified-in-code`.
+- Commentary: `modules/data-kit/core-py/src/sd_data_kit/commentary.py` `build_commentary` and `generate_commentary`. Status: `verified-in-code`.
+- Exports: `modules/data-kit/core-py/src/sd_data_kit/export.py`. Status: `verified-in-code`.
+- CLI: `modules/data-kit/core-py/src/sd_data_kit/cli.py`. Status: `verified-in-code`.
+- HTTP API: `modules/data-kit/core-py/src/sd_data_kit/api.py`. Status: `verified-in-code`.
+- TypeScript client: `modules/data-kit/src/generated.ts` generated from `modules/data-kit/openapi.json`, exported by `modules/data-kit/src/index.ts` with `createDataKitClient` and `createDataKitApiClient`. Status: `verified-in-code`.
+- The standalone core has no AI dependency and makes no network call. Status: `verified-in-code` in `modules/data-kit/core-py/tests/test_no_network_ai.py`.
+- JSON Schemas live in `modules/data-kit/schemas/`. Status: `verified-in-code`.
 
 ### Engine choice
 
-Use Polars for in-memory work. Use DuckDB for SQL and large files. Use pandas only as an export path for compatibility. Keep the engine behind an internal boundary so the host does not import an engine directly.
+Use Polars for in-memory work. Use DuckDB for SQL and large files. Use pandas only as an export path for compatibility. Keep the engine behind an internal boundary so the host does not import an engine directly. The pure Python engine is the fallback when optional packages are absent. Optional engines load lazily and fail with `engine_unavailable` when missing.
+
+### Design decisions
+
+- **Chart spec format:** v1 uses `sd-chart-spec/1`, an own JSON format. Reason: it is small, UI-agnostic, easy to validate, needs no chart library dependency, and maps to inline SVG for HTML reports. The shape has `format`, `type`, `title`, `data`, `encoding`, `accessible`, and `text_summary`. Status: `verified-in-code`.
+- **HTTP API:** v1 uses the standard-library `http.server` with `ThreadingHTTPServer`. This is equal to FastAPI for the v1 route set. Reason: no runtime dependency, no ASGI server, and one framework-neutral handler for hosts. OpenAPI is generated from the route table and checked in at `modules/data-kit/openapi.json`. Status: `verified-in-code`.
+- **PDF export:** marked v1.1. Reason: v1 has no small runtime dependency that writes PDF without a browser or system tool. The HTML report has print CSS and host tokens so a host or browser can print it to PDF. Status: `verified-in-code` for the HTML report and `PDF_STATUS = "v1.1"`.
+- **TypeScript client:** generated from OpenAPI by `modules/data-kit/scripts/generate-client.mjs`. Tests use a local mock HTTP server. Status: `verified-in-code`.
+- **Row scope:** the API takes a host hook. The hook sees lower-case headers and a row copy. It can filter rows or deny with `RowScopeDenied`. Status: `verified-in-code`.
+- **Storage:** the API keeps no data on disk. The memory store is off by default and bounded when enabled. Status: `verified-in-code`.
+- **Commentary:** deterministic rules and JSON data templates. No cause claims. No AI, RAG, or network call. Status: `verified-in-code`.
+
+### Docs
+
+- `modules/data-kit/README.md`: package overview and tiers.
+- `modules/data-kit/core-py/README.md`: Python core layout and checks.
+- `modules/data-kit/docs/quick-start.md`: CLI, API, and TypeScript quick start.
+- `modules/data-kit/docs/config-reference.md`: CLI, loader, API, pipeline, commentary, and engine config.
+- `modules/data-kit/docs/api-reference.md`: Python core and HTTP API reference.
+- `modules/data-kit/docs/chart-spec.md`: chart spec reference.
+- `modules/data-kit/docs/sample-datasets.md`: sample datasets and expected output.
 
 ### Engine benchmark
 
 The benchmark script is in `modules/data-kit/benchmarks/engine_benchmark.py`. Status: `verified-in-code`.
 
-Run date: 2026-12-23. Environment: cloud Linux runner, Python 3.14.4, duckdb 2.0.1, Polars 2.2.0, pandas 3.1.2. Dataset columns: id, region, category, amount, quantity. Sizes: small 5,000 rows, medium 250,000 rows, large 1,000,000 rows. Common operation: filter `amount > 100`, group by region, count rows, sum amount. Memory is the RSS increase after load in MB. Total time includes process start.
+Run date: 2026-12-27, after the engine boundary work. Environment: cloud Linux runner, Python 3.14.4, duckdb 2.0.1, Polars 2.2.0, pandas 3.1.2. Dataset columns: id, region, category, amount, quantity. Sizes: small 5,000 rows, medium 250,000 rows, large 1,000,000 rows. Common operation: filter `amount > 100`, group by region, count rows, sum amount. Memory is the RSS increase after load in MB. Total time includes process start.
 
 | Size   |    Rows | Engine | Load ms | Query ms | Total ms | Memory MB |
 | ------ | ------: | ------ | ------: | -------: | -------: | --------: |
-| small  |    5000 | duckdb |   29.07 |     2.76 |    78.18 |     43.98 |
-| small  |    5000 | polars |    4.32 |     1.54 |    85.64 |     26.75 |
-| small  |    5000 | pandas |    1.73 |     3.76 |   166.37 |      2.21 |
-| medium |  250000 | duckdb |   84.39 |     6.58 |   139.47 |      61.8 |
-| medium |  250000 | polars |   15.57 |     7.07 |   102.71 |     47.43 |
-| medium |  250000 | pandas |    31.8 |    26.61 |   219.71 |     21.67 |
-| large  | 1000000 | duckdb |  136.95 |    12.58 |   203.43 |    118.31 |
-| large  | 1000000 | polars |   55.72 |    21.45 |   157.36 |    111.34 |
-| large  | 1000000 | pandas |  110.62 |     79.1 |   352.89 |     52.82 |
+| small  |    5000 | duckdb |   34.06 |     4.19 |    95.27 |     43.98 |
+| small  |    5000 | polars |    4.80 |     2.23 |   106.17 |     26.76 |
+| small  |    5000 | pandas |    2.18 |     4.97 |   250.13 |      2.29 |
+| medium |  250000 | duckdb |  105.95 |     8.10 |   173.02 |     62.15 |
+| medium |  250000 | polars |   19.88 |     8.67 |   128.08 |     47.44 |
+| medium |  250000 | pandas |   37.70 |    33.06 |   284.59 |     21.70 |
+| large  | 1000000 | duckdb |  161.99 |    15.53 |   238.67 |    118.36 |
+| large  | 1000000 | polars |   60.28 |    20.70 |   180.35 |    111.36 |
+| large  | 1000000 | pandas |  127.09 |   104.05 |   443.39 |     52.87 |
 
 Result notes:
 
@@ -157,14 +184,14 @@ const config = loadConfig({
 
 ## 8. Stack support
 
-| stack             | adapter           | status          | owner of tests       |
-| ----------------- | ----------------- | --------------- | -------------------- |
-| Python core       | python-core       | building for v1 | sd-supermodules team |
-| CLI               | python-cli        | planned for v1  | sd-supermodules team |
-| HTTP API          | http-api          | planned for v1  | sd-supermodules team |
-| TypeScript client | ts-client         | building for v1 | sd-supermodules team |
-| Angular component | angular-component | planned for v2  | sd-supermodules team |
-| Web component     | web-component     | planned for v2  | sd-supermodules team |
+| stack             | adapter           | status         | owner of tests       |
+| ----------------- | ----------------- | -------------- | -------------------- |
+| Python core       | python-core       | built for v1   | sd-supermodules team |
+| CLI               | python-cli        | built for v1   | sd-supermodules team |
+| HTTP API          | http-api          | built for v1   | sd-supermodules team |
+| TypeScript client | ts-client         | built for v1   | sd-supermodules team |
+| Angular component | angular-component | planned for v2 | sd-supermodules team |
+| Web component     | web-component     | planned for v2 | sd-supermodules team |
 
 ## 9. Data and events
 
@@ -201,26 +228,30 @@ The kit keeps no database. Host storage stays under host control.
 
 ## 11. Quality bar
 
-- pytest suite for the Python core.
-- Ruff lint and format checks.
-- Coverage of 80 percent or more for core Python modules.
-- Deterministic commentary test: same input gives the same text. Status: `verified-in-code` in `modules/data-kit/core-py/tests/test_core.py`.
-- Chart spec tests for shape, labels, and validation.
-- Pipeline tests for missing values, type changes, and join cardinality.
+- pytest suite for the Python core. Status: `verified-in-code`.
+- Ruff lint and format checks. Status: `verified-in-code`.
+- Coverage of 80 percent or more for core Python modules. Status: `verified-in-code` with 90 percent line coverage on 2026-12-27.
+- Deterministic commentary test: same input gives the same text. Status: `verified-in-code` in `modules/data-kit/core-py/tests/test_core.py` and `test_commentary.py`.
+- Chart spec tests for shape, labels, and validation. Status: `verified-in-code`.
+- Pipeline tests for missing values, type changes, join cardinality, and dry run. Status: `verified-in-code`.
 - Engine benchmark script runs on small, medium, and large data. Status: `verified-in-code`.
-- Accessibility: charts have text summaries and keyboard access in UI components.
-- Performance target: a profile or group-by query on 1,000,000 sample rows should finish under 5 seconds on the CI runner. The recorded run met this target for all three engines.
+- No-network and no-AI proof test. Status: `verified-in-code` in `modules/data-kit/core-py/tests/test_no_network_ai.py`.
+- Three sample datasets match expected output. Status: `verified-in-code` in `modules/data-kit/core-py/tests/test_samples.py`.
+- Generated TypeScript client tests use a mock HTTP server. Status: `verified-in-code`.
+- Accessibility: charts have text summaries and keyboard access in UI components. HTML charts use `role="img"` and a `<title>`. Status: `verified-in-code`.
+- Performance target: a profile or group-by query on 1,000,000 sample rows should finish under 5 seconds on the CI runner. The recorded run met this target for all three engines. Status: `verified-in-code`.
 
 ## 12. Docs
 
 - `modules/data-kit/README.md`: package overview and tiers.
 - `modules/data-kit/core-py/README.md`: Python core checks and scope.
 - `docs/adoption.md`: host install and config.
-- API reference for the Python core.
-- CLI usage guide.
-- HTTP API reference.
-- Chart spec reference.
-- Dashboard embedding example for Angular and web component.
+- `modules/data-kit/docs/quick-start.md`: CLI, API, and TypeScript quick start.
+- `modules/data-kit/docs/config-reference.md`: config and pipeline reference.
+- `modules/data-kit/docs/api-reference.md`: Python core and HTTP API reference.
+- `modules/data-kit/docs/chart-spec.md`: chart spec reference.
+- `modules/data-kit/docs/sample-datasets.md`: three samples and expected output.
+- Dashboard embedding example for Angular and web component: planned for v2.
 - Benchmark script and result table in this PRD.
 - PRD at `modules/data-kit/PRD.md`.
 
@@ -257,7 +288,7 @@ The kit keeps no database. Host storage stays under host control.
 - Package names and scope need owner approval. See `analysis/open-questions.md` item 2.
 - The Transact Store reboot is greenfield and analysis is skipped. See resolved item 6.
 - Copyright holder in `LICENSE` needs owner confirmation. See `analysis/open-questions.md` item 1.
-- Large exports can use much memory. Stream and chunk exports before v1 release.
+- Large exports can use much memory. CSV export streams rows. Excel and HTML reports hold rows in memory. Hosts should cap report size or move large exports to v1.1.
 - AI answers can be wrong. The v3 provider must show facts and generated queries. AI never replaces rule-based output.
 - Raw row sharing with AI providers raises privacy risk. Default to summary statistics.
 - Engine benchmarks vary by host hardware. Rerun the benchmark on target machines before changing the default engine.
@@ -265,8 +296,9 @@ The kit keeps no database. Host storage stays under host control.
 
 ## 17. Change log
 
-| Date       | Change                            | Reason                                                                                                                                  |
-| ---------- | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| 2026-12-21 | Initial draft                     | Created from concept patch.                                                                                                             |
-| 2026-12-23 | Draft 0.1.0 rewrite               | Added two tiers, version plan, deterministic tests, engine benchmark results, delivery list, generated query rule, and evidence labels. |
-| 2026-12-26 | Directive 0.7 and 0.8 docs update | Marked Transact Store reboot as greenfield with skipped analysis. Updated adoption order and open question references.                  |
+| Date       | Change                            | Reason                                                                                                                                                                                                                                                         |
+| ---------- | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-21 | Initial draft                     | Created from concept patch.                                                                                                                                                                                                                                    |
+| 2026-12-23 | Draft 0.1.0 rewrite               | Added two tiers, version plan, deterministic tests, engine benchmark results, delivery list, generated query rule, and evidence labels.                                                                                                                        |
+| 2026-12-26 | Directive 0.7 and 0.8 docs update | Marked Transact Store reboot as greenfield with skipped analysis. Updated adoption order and open question references.                                                                                                                                         |
+| 2026-12-27 | Directive C data-kit v1 build     | Added engine boundary, loaders, profiler, pipeline, chart specs, commentary, exports, CLI, HTTP API, generated TypeScript client, docs, sample datasets, and full QA results. Reran engine benchmark. Recorded chart format, API choice, and PDF v1.1 reasons. |

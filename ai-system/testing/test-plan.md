@@ -1,7 +1,7 @@
 # Test Plan
 
 > **Metadata**
-> - last-updated-by: cloud-session (execute-feature B1 to B.D)
+> - last-updated-by: cloud-session (execute-feature C1 to C.D)
 > - last-verified-against-code: 2026-12-27
 > - staleness-policy: re-verify if new features are added
 
@@ -25,6 +25,16 @@
 - Ads HTTP handlers, Next.js adapter, CDN script, storage repositories, admin guard and audit, and reference migrations.
 - Ads UI render states, configurable `Sponsored` label, reserved space, token use, focus-visible, reduced motion, and responsive rules.
 - Configuration validation schema rules.
+- Data-kit engine selection, lazy optional engines, missing-engine errors, and pandas export-only guard.
+- Data-kit CSV, Excel, JSON, JSONL, and Parquet path and stream loaders, typed CSV values, encoding and delimiter detection, BOM, limits, and clear load errors.
+- Data-kit profiler stats, schema validation, and edge cases for missing, null, constant, and date columns.
+- Data-kit JSON and YAML pipeline validation, all eight step types, join cardinality, logs, dry run, and error paths.
+- Data-kit chart specs, validation, suggestions, and text summaries.
+- Data-kit deterministic commentary snapshots, edge cases, ranking, templates, and no-network and no-AI proof.
+- Data-kit CSV, Excel, and HTML exports, report tokens, and inline SVG accessibility.
+- Data-kit CLI commands, help, output folders, clean exit codes, and error handling.
+- Data-kit HTTP API upload limits, file checks, multipart handling, row scope hook, memory store off by default, report downloads, OpenAPI generation, and error mapping.
+- Data-kit generated TypeScript client multipart, JSON, query, binary download, error, and request option tests with a mock HTTP server.
 
 ## Contract Tests
 - Adapter compliance test suites verifying that every stack adapter satisfies the core module contract.
