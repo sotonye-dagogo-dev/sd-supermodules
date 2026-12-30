@@ -37,12 +37,24 @@
     "test:contract": "vitest run tests/contracts.test.ts"
   },
   "dependencies": {
-    "@sd-supermodules/shared": "0.1.0",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "@sd-supermodules/shared": "0.1.0"
+  },
+  "peerDependencies": {
+    "react": ">=18 <20",
+    "react-dom": ">=18 <20"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@types/react": "^19.3.4",
-    "@types/react-dom": "^19.3.0"
+    "@types/react-dom": "^19.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   }
 }

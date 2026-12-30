@@ -1,6 +1,8 @@
 # Payments Parity Test List
 
-Status: complete for this slice. Last updated: 2026-12-26.
+Status: complete for this slice. Last updated: 2026-12-30.
+
+The myharvesthub repo is `sotonye-dagogo-dev/harvesthub-reboot` and the live website is `myharvesthub.com`. Status: `owner-confirmed`.
 
 The myharvesthub live flow stays in place until every item below has evidence and the owner signs off. Host evidence is recorded in `analysis/myharvesthub.md` and `modules/payments/PRD.md` section 14. Test evidence is in `modules/payments/tests/` and `modules/shared/tests/`.
 
@@ -43,7 +45,8 @@ These disagreements are recorded in the `modules/payments/PRD.md` change log and
 | Config shape           | Environment-driven runtime config.         | One typed platform config mixing public and provider switches.   | Public `payments` section plus server-only `providers` secrets.                                 |
 | UI stack               | Tailwind CSS v3.                           | Tailwind CSS v4.                                                 | Shared tokens with v3 preset and v4 `@theme` output.                                            |
 | Custody notes          | Provider-backed live flow.                 | Provider functions plus local wallet and escrow records.         | Provider holds money. Kit keeps ledger only. No custody drift.                                  |
+| Webhook signature      | Paystack HMAC-SHA512 over the raw body.    | Monnify SHA-512(secret + body); unsigned sandbox accepted.       | Follow provider docs: HMAC-SHA512(raw body, secret) for both. Keep Monnify `unverified`.        |
 
 ## Owner sign-off
 
-The parity suite is green for the current fixtures and code. The owner still needs to confirm the canonical myharvesthub repo, live transaction samples, and live cutover sign-off before switching myharvesthub off its current flow.
+The parity suite is green for the current fixtures and code. The canonical repo and website are owner-confirmed. The owner still needs to provide sanitized live transaction samples and sign off the live cutover before switching `harvesthub-reboot` (myharvesthub.com) off its current flow.

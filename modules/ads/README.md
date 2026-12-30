@@ -53,7 +53,7 @@ const engine = createFillEngine({
 - Native renderers live in `modules/ads/src/ui/` and export through `@sd-supermodules/ads/ui`.
 - Admin pages live in `modules/ads/src/admin/ui/` and export through `@sd-supermodules/ads/admin-ui`.
 - Styles live in `modules/ads/styles/ads.css`.
-- React 19, React DOM 19, and their types are workspace dependencies for builds and render tests. They match the payments UI workspace entries.
+- React and React DOM are optional peer dependencies with range `>=18 <20`. Headless hosts do not need to install React. The workspace tests run with React 19.3.1 and React DOM 19.3.1. The built UI imports React from the host and does not bundle a copy. The peer metadata answers the owner review note about React 19.
 
 ## Docs
 

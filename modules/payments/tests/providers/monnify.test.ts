@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -61,9 +60,12 @@ function fixture(name: string): string {
   return readFileSync(path, "utf8");
 }
 
-function signMonnify(rawBody: string, secret = "monnify-client-secret"): string {
-  return createHash("sha512").update(secret).update(rawBody).digest("hex");
-}
+// Expected signatures were computed once with openssl:
+// openssl dgst -sha512 -hmac <secret> <fixture file>
+const MONNIFY_SUCCESS_BODY_SIGNATURE =
+  "39155a7c01cd88849b48d7fdf5b4fc1a52a8c37b5020b58d24c4a1c2ae23f02a24e5707a4c82cc4e820b15149f73bfa1bd732d02140f25a27ae2caf85c0ee031";
+const MONNIFY_METADATA_EXPECTED_SIGNATURE =
+  "c3c69466ce4e1d99e5fc3dca2fcc1f61cb9d1d207a95b4583442b8d5c3e16b7e150eec66dcf28c8810775ae756642bfba47d19f6355f1dc7394ca3d6f01121d7";
 
 function firstCall(calls: readonly RecordedCall[]): RecordedCall {
   const call = calls[0];
@@ -113,7 +115,7 @@ describe("Monnify provider adapter", () => {
     const rawBody = fixture("monnify-successful-transaction.json");
     const response = await adapter.execute({
       operation: "verify-webhook",
-      payload: { rawBody, signature: signMonnify(rawBody, "metadata-secret") },
+      payload: { rawBody, signature: MONNIFY_METADATA_EXPECTED_SIGNATURE },
     });
     expect(response.ok).toBe(true);
     expect(response.result).toEqual({ valid: true });
@@ -211,18 +213,34 @@ describe("Monnify provider adapter", () => {
     expect(calls).toHaveLength(3);
   });
 
+  it("passes Monnify known-answer signature checks from openssl values", () => {
+    const rawBody = fixture("monnify-successful-transaction.json");
+    const secret = "monnify-client-secret";
+    const expected = MONNIFY_SUCCESS_BODY_SIGNATURE;
+
+    expect(verifyMonnifyWebhookSignature(rawBody, expected, secret)).toBe(true);
+    expect(verifyMonnifyWebhookSignature(rawBody, expected.toUpperCase(), secret)).toBe(true);
+    expect(verifyMonnifyWebhookSignature(rawBody, expected, "wrong-secret")).toBe(false);
+    expect(
+      verifyMonnifyWebhookSignature(
+        rawBody.replace("SAMPLE_MONNIFY_REF_001", "ALTERED_REF"),
+        expected,
+        secret,
+      ),
+    ).toBe(false);
+    expect(verifyMonnifyWebhookSignature(`${rawBody} `, expected, secret)).toBe(false);
+    expect(verifyMonnifyWebhookSignature(` ${rawBody}`, expected, secret)).toBe(false);
+    expect(verifyMonnifyWebhookSignature(rawBody, "", secret)).toBe(false);
+    expect(verifyMonnifyWebhookSignature(rawBody, expected.slice(0, -2), secret)).toBe(false);
+    expect(verifyMonnifyWebhookSignature(rawBody, `${expected}00`, secret)).toBe(false);
+    expect(verifyMonnifyWebhookSignature(rawBody, expected, "")).toBe(false);
+  });
+
   it("verifies raw webhook signatures and parses SUCCESSFUL_TRANSACTION", async () => {
     const { fetch } = createFakeFetch(() => ({ body: { requestSuccessful: true } }));
     const adapter = createMonnifyAdapter({ config: libConfig, fetch });
     const rawBody = fixture("monnify-successful-transaction.json");
-    const signature = signMonnify(rawBody);
-
-    expect(verifyMonnifyWebhookSignature(rawBody, signature, "monnify-client-secret")).toBe(true);
-    expect(verifyMonnifyWebhookSignature(`${rawBody} `, signature, "monnify-client-secret")).toBe(
-      false,
-    );
-    expect(verifyMonnifyWebhookSignature(rawBody, signature, "other-secret")).toBe(false);
-    expect(verifyMonnifyWebhookSignature(rawBody, "short", "monnify-client-secret")).toBe(false);
+    const signature = MONNIFY_SUCCESS_BODY_SIGNATURE;
 
     const checked = await adapter.execute({
       operation: "verify-webhook",
@@ -264,7 +282,7 @@ describe("Monnify provider adapter", () => {
     const { fetch } = createMonnifyTestFetch();
     const adapter = createMonnifyAdapter({ config: libConfig, fetch });
     const rawBody = fixture("monnify-successful-transaction.json");
-    const signature = signMonnify(rawBody);
+    const signature = MONNIFY_SUCCESS_BODY_SIGNATURE;
     const cases = [
       {
         operation: "initialize",

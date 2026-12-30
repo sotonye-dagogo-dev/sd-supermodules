@@ -1,8 +1,8 @@
 # File Summaries (Index-First Lookup)
 
 > **Metadata**
-> - last-updated-by: cloud-session (execute-feature B1 to B.D, sync-context, and update-ai-system)
-> - last-verified-against-code: 2026-12-27
+> - last-updated-by: cloud-session (execute-feature hardening directive H1 to H.Final, sync-context, and update-ai-system)
+> - last-verified-against-code: 2026-12-30
 > - staleness-policy: auto-regenerable
 
 > **Overview:** 1-3 lines per source file.
@@ -17,7 +17,7 @@
 ### modules/shared/src/config/schema.ts
 - **Purpose:** JSON Schema definitions for shared config, server config, provider server settings, token aliases, token discovery, the public payments section, the public ads section, and ads network provider settings.
 - **Exports:** `sharedConfigSchema`, `serverConfigSchema`, `SharedConfig`, `ServerConfig`, `PaymentsConfig`, `PaymentFeeRuleConfig`, `AdsConfig`, `AdTargetingConfig`.
-- **Last-changed:** 2026-12-27
+- **Last-changed:** 2026-12-30
 
 ### modules/shared/src/config/loader.ts
 - **Purpose:** JSON Schema config loader with path errors, defaults, server config branding, and public config stripping. Keeps token aliases, discovery, payments, and ads settings in public config.
@@ -72,17 +72,17 @@
 ### modules/shared/src/storage/interfaces.ts
 - **Purpose:** Repository interfaces for ledger, ads, and events storage. Ad records carry targeting, status, creative fields, and slot links.
 - **Exports:** `LedgerRepository`, `AdsRepository`, `EventsRepository`, `StorageAdapter`, and record types.
-- **Last-changed:** 2026-12-27
+- **Last-changed:** 2026-12-30
 
 ### modules/shared/src/storage/memory.ts
-- **Purpose:** In-memory storage repositories for tests and local use. Ads repository supports filtering, status updates, and pagination.
-- **Exports:** `createMemoryStorage`, repository factory functions.
-- **Last-changed:** 2026-12-27
+- **Purpose:** In-memory storage adapter with serialized transaction snapshots, rollback, balances, idempotency, ads, and events.
+- **Exports:** `createMemoryStorage`
+- **Last-changed:** 2026-12-30
 
 ### modules/shared/src/secrets/server-config.ts
 - **Purpose:** Server config helpers for provider secrets and public config export.
 - **Exports:** `createServerConfig`, `assertServerConfig`, `getProviderConfig`, `getProviderSecret`, `publicConfig`.
-- **Last-changed:** 2026-12-23
+- **Last-changed:** 2026-12-30
 
 ### modules/shared/src/secrets/client-scan.ts
 - **Purpose:** Scan client source text for secret names and key formats.
@@ -95,19 +95,19 @@
 - **Last-changed:** 2026-12-23
 
 ### modules/shared/src/contracts/storage-contract.ts
-- **Purpose:** Shared storage contract test suite.
-- **Exports:** `runStorageContract`.
-- **Last-changed:** 2026-12-23
+- **Purpose:** Shared storage contract suite for ledger, idempotency, balances, webhook replay, ads dedupe, rollback, and concurrency.
+- **Exports:** `runStorageContract`
+- **Last-changed:** 2026-12-30
 
 ### modules/shared/migrations/sql/001_init.sql
-- **Purpose:** Reference SQL migration for ledger, ad slots, ads, ad events, and events tables.
+- **Purpose:** Reference SQL schema with idempotency keys, wallet balance projection, ledger triggers, deferred balance checks, and ad event dedupe constraints.
 - **Exports:** n/a (SQL migration)
-- **Last-changed:** 2026-12-23
+- **Last-changed:** 2026-12-30
 
 ### modules/shared/migrations/prisma/schema.prisma
-- **Purpose:** Reference Prisma schema for shared tables.
+- **Purpose:** Reference Prisma schema aligned with shared SQL tables and columns, including idempotency, wallet balances, ledger relation, and ad events.
 - **Exports:** n/a (Prisma schema)
-- **Last-changed:** 2026-12-23
+- **Last-changed:** 2026-12-30
 
 ### modules/ads/src/index.ts
 - **Purpose:** Ads package entry point exporting the slot schema, fill engine, consent, targeting, controls, tracking, providers, repositories, HTTP, CDN, Next.js adapter, and admin service.
@@ -287,7 +287,7 @@
 ### modules/ads/migrations/sql/001_ads.sql
 - **Purpose:** Reference SQL migration for ad slots, house ads, ad events, and admin audit records.
 - **Exports:** n/a (SQL migration)
-- **Last-changed:** 2026-12-27
+- **Last-changed:** 2026-12-30
 
 ### modules/ads/migrations/prisma/schema.prisma
 - **Purpose:** Reference Prisma schema for ad slots, house ads, ad events, and admin audit records.
@@ -397,7 +397,7 @@
 ### modules/payments/src/index.ts
 - **Purpose:** Payments package entry point with custody rule, payment event helper, and exports for money, webhooks, providers, repositories, ledger, fees, escrow, webhook pipeline, bank transfer, reconciliation, checkout, HTTP, and Next.js adapter.
 - **Exports:** `PAYMENTS_MODULE_VERSION`, `DEFAULT_CURRENCY`, `CUSTODY_RULE`, `createPaymentSucceededEvent`, plus module exports listed below.
-- **Last-changed:** 2026-12-26
+- **Last-changed:** 2026-12-30
 
 ### modules/payments/src/providers/types.ts
 - **Purpose:** Shared payment adapter operation input and result types, validation helpers, response builders, and `ProviderRequestError`.
@@ -417,12 +417,12 @@
 ### modules/payments/src/providers/paystack.ts
 - **Purpose:** Paystack adapter for initialize, verify, transfer, raw-body webhook signature checks, and charge, transfer, and dedicated account webhook parsing.
 - **Exports:** `createPaystackAdapter`, `verifyPaystackWebhookSignature`, `PAYSTACK_PROVIDER_ID`, `PAYSTACK_BASE_URL`, `PAYSTACK_CAPABILITIES`.
-- **Last-changed:** 2026-12-26
+- **Last-changed:** 2026-12-30
 
 ### modules/payments/src/providers/monnify.ts
-- **Purpose:** Test-mode Monnify adapter for initialize, verify, token caching, raw-body webhook signature checks, and `SUCCESSFUL_TRANSACTION` parsing.
-- **Exports:** `createMonnifyAdapter`, `verifyMonnifyWebhookSignature`, `MONNIFY_PROVIDER_ID`, `MONNIFY_PROVIDER_LABEL`, `MONNIFY_SANDBOX_BASE_URL`, `MONNIFY_CAPABILITIES`.
-- **Last-changed:** 2026-12-26
+- **Purpose:** Monnify test-mode adapter with HMAC-SHA512 raw-body webhook verification and constant-time compare.
+- **Exports:** `createMonnifyAdapter`, `verifyMonnifyWebhookSignature`
+- **Last-changed:** 2026-12-30
 
 ### modules/payments/tests/providers/helpers.ts
 - **Purpose:** Fake HTTP helper that records calls and parses JSON request bodies for provider tests.
@@ -432,12 +432,12 @@
 ### modules/payments/tests/providers/paystack.test.ts
 - **Purpose:** Paystack adapter tests for request shapes, error mapping, timeouts, signatures, fixtures, and shared provider contract checks over fake HTTP.
 - **Exports:** n/a (test file)
-- **Last-changed:** 2026-12-26
+- **Last-changed:** 2026-12-30
 
 ### modules/payments/tests/providers/monnify.test.ts
 - **Purpose:** Monnify adapter tests for auth, token cache, unit conversion, test mode lock, errors, signatures, fixtures, and shared provider contract checks over fake HTTP.
 - **Exports:** n/a (test file)
-- **Last-changed:** 2026-12-26
+- **Last-changed:** 2026-12-30
 
 ### modules/payments/src/webhook.ts
 - **Purpose:** Webhook payload normalization, sanitized payload check, replay guard, and replay helper. Handles Paystack `charge.success` and `charge.failed` plus Monnify currency-aware `toMinorUnits` parsing.
@@ -472,7 +472,7 @@
 ### modules/data-kit/package.json
 - **Purpose:** Data kit client manifest with `openapi.json` in `files`, generator scripts, and `check:generated`. No dependency change.
 - **Exports:** n/a (package manifest)
-- **Last-changed:** 2026-12-27
+- **Last-changed:** 2026-12-30
 
 ### modules/data-kit/openapi.json
 - **Purpose:** Checked-in OpenAPI 3.1 document generated from the Python route table.
@@ -512,17 +512,17 @@
 ### modules/data-kit/docs/quick-start.md
 - **Purpose:** CLI, HTTP API, TypeScript client, and sample dataset quick start with commands and examples.
 - **Exports:** n/a (document)
-- **Last-changed:** 2026-12-27
+- **Last-changed:** 2026-12-30
 
 ### modules/data-kit/docs/config-reference.md
 - **Purpose:** CLI, loader, API, pipeline, profiler, commentary, engine, shared config, and client config reference.
 - **Exports:** n/a (document)
-- **Last-changed:** 2026-12-27
+- **Last-changed:** 2026-12-30
 
 ### modules/data-kit/docs/api-reference.md
 - **Purpose:** Python core API, HTTP endpoints, error codes, OpenAPI generation, and TypeScript client reference.
 - **Exports:** n/a (document)
-- **Last-changed:** 2026-12-27
+- **Last-changed:** 2026-12-30
 
 ### modules/data-kit/docs/chart-spec.md
 - **Purpose:** `sd-chart-spec/1` shape, chart types, validation rules, auto-suggest rules, and accessibility notes.
@@ -582,7 +582,7 @@
 ### modules/data-kit/core-py/src/sd_data_kit/__init__.py
 - **Purpose:** Public Python core exports for loaders, profiler, pipeline, charts, commentary, exports, engine, CLI, API, and schemas.
 - **Exports:** all public core names.
-- **Last-changed:** 2026-12-27
+- **Last-changed:** 2026-12-30
 
 ### modules/data-kit/core-py/src/sd_data_kit/__main__.py
 - **Purpose:** Runs the CLI with `python -m sd_data_kit`.
@@ -592,7 +592,7 @@
 ### modules/data-kit/core-py/src/sd_data_kit/errors.py
 - **Purpose:** Typed data kit exceptions with stable error codes for load, pipeline, engine, and API failures.
 - **Exports:** `DataKitError`, `DataLoadError`, `PipelineError`, `EngineUnavailableError`, `RowScopeDenied`, supporting error types.
-- **Last-changed:** 2026-12-27
+- **Last-changed:** 2026-12-30
 
 ### modules/data-kit/core-py/src/sd_data_kit/schema.py
 - **Purpose:** Small local JSON Schema validator with clear error paths and fail-closed unknown keyword checks.
@@ -640,14 +640,14 @@
 - **Last-changed:** 2026-12-27
 
 ### modules/data-kit/core-py/src/sd_data_kit/cli.py
-- **Purpose:** CLI commands `profile`, `clean`, `report`, `suggest-charts`, and `serve` with output folders and clean exit codes.
-- **Exports:** `main`, `build_parser`.
-- **Last-changed:** 2026-12-27
+- **Purpose:** CLI commands including `serve` with `--cors-origin` and `--insecure` options.
+- **Exports:** `main`, `build_parser`
+- **Last-changed:** 2026-12-30
 
 ### modules/data-kit/core-py/src/sd_data_kit/api.py
-- **Purpose:** Standard-library HTTP API and route table with upload limits, file checks, multipart handling, memory store off by default, row scope hook, report downloads, and OpenAPI generation.
-- **Exports:** `ApiConfig`, `ApiRequest`, `ApiResponse`, `DataKitApi`, `create_server`, `serve`.
-- **Last-changed:** 2026-12-27
+- **Purpose:** HTTP API server with upload limits, row scope hook, optional bearer token from config or `SD_DATA_KIT_TOKEN`, non-loopback bind refusal, and opt-in CORS origins.
+- **Exports:** `ApiConfig`, `ApiRequest`, `ApiResponse`, `DataKitApi`, `RowScopeDenied`, `create_server`, `serve`, `resolve_api_token`, `is_loopback_host`
+- **Last-changed:** 2026-12-30
 
 ### modules/data-kit/benchmarks/engine_benchmark.py
 - **Purpose:** Compare DuckDB, Polars, and pandas load, query, total time, and memory.
@@ -697,17 +697,17 @@
 ### modules/data-kit/core-py/tests/test_cli.py
 - **Purpose:** CLI tests for profile, clean, report, suggest-charts, help, output folders, dry run, and exit codes.
 - **Exports:** n/a (test file)
-- **Last-changed:** 2026-12-27
+- **Last-changed:** 2026-12-30
 
 ### modules/data-kit/core-py/tests/test_api.py
 - **Purpose:** API tests for health, OpenAPI, upload limits, file checks, multipart, profile, pipeline, commentary, charts, report downloads, row scope, and memory store.
 - **Exports:** n/a (test file)
-- **Last-changed:** 2026-12-27
+- **Last-changed:** 2026-12-30
 
 ### modules/data-kit/core-py/tests/test_no_network_ai.py
 - **Purpose:** Proof tests for forbidden AI and network imports, source call scan, and blocked socket use during core operations.
 - **Exports:** n/a (test file)
-- **Last-changed:** 2026-12-27
+- **Last-changed:** 2026-12-30
 
 ### modules/data-kit/core-py/tests/test_samples.py
 - **Purpose:** Exact expected output tests for the three sample datasets.
@@ -727,17 +727,17 @@
 ### modules/ads/PRD.md
 - **Purpose:** Draft ads module PRD with version plan, capabilities, stack rows, readiness checklist, evidence, and v1 implementation status. myharvesthub is the v1 and v2 base. Along is greenfield and the pilot. Transact Store reboot is a greenfield consumer.
 - **Exports:** n/a (PRD document)
-- **Last-changed:** 2026-12-27
+- **Last-changed:** 2026-12-30
 
 ### modules/ads/README.md
 - **Purpose:** Ads package overview, contract, config, UI exports, docs list, and test commands.
 - **Exports:** n/a (package README)
-- **Last-changed:** 2026-12-27
+- **Last-changed:** 2026-12-30
 
 ### modules/ads/package.json
 - **Purpose:** Ads package manifest with `./ui`, `./admin-ui`, and CSS exports, `test:contract` script, and React 19 plus React DOM 19 and types for UI builds and tests.
 - **Exports:** n/a (package manifest)
-- **Last-changed:** 2026-12-27
+- **Last-changed:** 2026-12-30
 
 ### modules/ads/tsconfig.json
 - **Purpose:** Ads TypeScript config with JSX react-jsx and DOM libs for UI components.
@@ -747,17 +747,17 @@
 ### modules/data-kit/PRD.md
 - **Purpose:** Draft data kit PRD with tiers, v1 architecture and decisions, engine boundary, updated benchmark results, docs, sample datasets, delivery list, and evidence. Transact Store reboot is greenfield with skipped analysis.
 - **Exports:** n/a (PRD document)
-- **Last-changed:** 2026-12-27
+- **Last-changed:** 2026-12-30
 
 ### modules/payments/PRD.md
 - **Purpose:** Draft payments PRD with custody rule, version plan, money and provider adapter notes, webhook replay tests, migrations, v1 core, parity list, and change log. Uses adapter id `monnify`, label `Moniepoint (Monnify)`, and test mode only.
 - **Exports:** n/a (PRD document)
-- **Last-changed:** 2026-12-26
+- **Last-changed:** 2026-12-30
 
 ### modules/payments/README.md
 - **Purpose:** Payments package overview, custody rule, money helpers, provider adapter usage, webhook pipeline, ledger and escrow, bank transfer, reconciliation, checkout, config, HTTP and Next.js adapter, storage, UI, and test command.
 - **Exports:** n/a (package README)
-- **Last-changed:** 2026-12-26
+- **Last-changed:** 2026-12-30
 
 ### analysis/Crellab.md
 - **Purpose:** Evidence-based Crellab analysis with adapter id `monnify` and label `Moniepoint (Monnify)`.
@@ -772,7 +772,7 @@
 ### analysis/open-questions.md
 - **Purpose:** Resolved and open questions with owner items.
 - **Exports:** n/a (analysis document)
-- **Last-changed:** 2026-12-26
+- **Last-changed:** 2026-12-30
 
 ### scripts/check-writing.mjs
 - **Purpose:** Check docs for em dashes and complex words. Skips folders that do not exist.
@@ -802,12 +802,12 @@
 ### docs/adoption.md
 - **Purpose:** Host adoption guide with config, migrations, Tailwind v3 and v4 usage, token alias examples, and Renovate example.
 - **Exports:** n/a (guide)
-- **Last-changed:** 2026-12-26
+- **Last-changed:** 2026-12-30
 
 ### docs/status.md
 - **Purpose:** Current done, open, owner needs, and QA status after tasks B1 to B.D.
 - **Exports:** n/a (status document)
-- **Last-changed:** 2026-12-27
+- **Last-changed:** 2026-12-30
 
 ### .github/workflows/ci.yml and .github/workflows/release.yml
 - **Purpose:** CI and release workflows copied by the owner from the old `ci/` staging folder.
@@ -822,7 +822,7 @@
 ### modules/payments/package.json
 - **Purpose:** Payments package manifest with `./ui` and CSS exports, `styles` in files, and React 19 plus React DOM 19 and types for UI builds and tests.
 - **Exports:** n/a (package manifest)
-- **Last-changed:** 2026-12-26
+- **Last-changed:** 2026-12-30
 
 ### modules/payments/tsconfig.json
 - **Purpose:** Payments TypeScript config with JSX react-jsx and DOM libs for UI components.
@@ -837,12 +837,12 @@
 ### modules/payments/src/repositories.ts
 - **Purpose:** Storage interfaces and in-memory adapter for payments, wallets, holds, processed webhook events, transfer proofs, and withdrawal requests with pagination and cloning.
 - **Exports:** repository types, `PaymentsStorageAdapter`, `createMemoryPaymentsStorage`.
-- **Last-changed:** 2026-12-26
+- **Last-changed:** 2026-12-30
 
 ### modules/payments/src/ledger-service.ts
-- **Purpose:** Wallet and ledger service over the shared double-entry ledger with idempotency keys, account helpers, balance checks, optional overdraft policy, and safe error wrapping.
-- **Exports:** `LedgerService`, `LedgerServiceError`, `createLedgerService`, account id helpers.
-- **Last-changed:** 2026-12-26
+- **Purpose:** Ledger service using storage transactions for entry posting, balance updates, and persisted idempotency.
+- **Exports:** `LedgerService`
+- **Last-changed:** 2026-12-30
 
 ### modules/payments/src/fees.ts
 - **Purpose:** Integer minor-unit fee and basis-point commission calculation from shared payments config.
@@ -850,9 +850,9 @@
 - **Last-changed:** 2026-12-26
 
 ### modules/payments/src/escrow.ts
-- **Purpose:** Holds and escrow operations over the ledger service: create hold, release, partial release, refund, partial capture, full capture, and fee and commission posting.
-- **Exports:** `EscrowService`, `EscrowError`, `createEscrowService`, hold result types.
-- **Last-changed:** 2026-12-26
+- **Purpose:** Escrow service using storage transactions and store-backed idempotency.
+- **Exports:** `EscrowService`
+- **Last-changed:** 2026-12-30
 
 ### modules/payments/src/webhook-pipeline.ts
 - **Purpose:** Raw-body webhook pipeline with signature verification, event parse, replay log insert-if-absent guard, route or handler dispatch, result recording, retry backoff, and status mapping.
@@ -865,9 +865,9 @@
 - **Last-changed:** 2026-12-26
 
 ### modules/payments/src/reconciliation.ts
-- **Purpose:** Reconcile ledger and provider payment records in integer minor units with match, missing, amount, currency, and status mismatch reports plus mismatch event emission.
-- **Exports:** `reconcilePayments`, `ReconciliationReport`, mismatch types.
-- **Last-changed:** 2026-12-26
+- **Purpose:** Reconciliation service with repeatable-read stored-payment snapshot support.
+- **Exports:** `reconcilePayments`, `reconcileStoredPayments`
+- **Last-changed:** 2026-12-30
 
 ### modules/payments/src/checkout.ts
 - **Purpose:** Checkout service that creates payments, selects providers from config with fallback rules, returns provider redirect or bank transfer actions, confirms from webhook or verify, posts ledger entries once, and emits payment events.
@@ -937,22 +937,22 @@
 ### modules/payments/docs/parity.md
 - **Purpose:** Twenty-item myharvesthub parity test list with host code evidence and kit test evidence, Crellab disagreements, shared defaults, and owner sign-off notes.
 - **Exports:** n/a (document)
-- **Last-changed:** 2026-12-26
+- **Last-changed:** 2026-12-30
 
 ### modules/payments/migrations/sql/001_payments.sql
-- **Purpose:** Reference SQL migration for payments, wallets, holds, processed webhook events, transfer proofs, and withdrawal requests with BIGINT minor units and unique keys.
+- **Purpose:** Reference payments SQL migration with unique `(provider, event_id)` processed webhook events.
 - **Exports:** n/a (SQL migration)
-- **Last-changed:** 2026-12-26
+- **Last-changed:** 2026-12-30
 
 ### modules/payments/migrations/prisma/schema.prisma
 - **Purpose:** Reference Prisma schema for payments, wallets, holds, processed webhook events, transfer proofs, and withdrawal requests.
 - **Exports:** n/a (Prisma schema)
-- **Last-changed:** 2026-12-26
+- **Last-changed:** 2026-12-30
 
 ### modules/payments/tests/webhook-pipeline.test.ts
 - **Purpose:** Webhook pipeline tests for raw body signature checks, parse, replay duplicate, route and handler dispatch, retry backoff, ignored events, failed fixture, and status mapping.
 - **Exports:** n/a (test file)
-- **Last-changed:** 2026-12-26
+- **Last-changed:** 2026-12-30
 
 ### modules/payments/tests/ledger-wallet.test.ts
 - **Purpose:** Ledger and wallet tests for top-up, spend, transfer, withdrawal request, settlement, idempotency, balances, and error cases.
@@ -998,3 +998,58 @@
 - **Purpose:** React server render tests for payments UI states, labels, proof statuses, retry controls, integer money format, and static UI quality checks for tokens, focus, reduced motion, and responsive rules.
 - **Exports:** n/a (test file)
 - **Last-changed:** 2026-12-26
+
+### docs/security-notes.md
+- **Purpose:** Accepted dependency audit risk and H2 database design choices, including row-lock balance checks, non-negative balances, triggers, and transactional idempotency.
+- **Exports:** n/a (document)
+- **Last-changed:** 2026-12-30
+
+### modules/shared/docs/migrations.md
+- **Purpose:** Migration guidance for SQL and Prisma hosts, trigger steps, Prisma raw SQL migration, and the overdraft variant.
+- **Exports:** n/a (document)
+- **Last-changed:** 2026-12-30
+
+### modules/shared/migrations/prisma/001_ledger_triggers.sql
+- **Purpose:** Raw SQL Prisma migration step for append-only ledger triggers and deferred balanced-transaction checks.
+- **Exports:** n/a (SQL migration)
+- **Last-changed:** 2026-12-30
+
+### modules/shared/tests/pack.test.ts
+- **Purpose:** Pack test that runs `npm pack --dry-run --json` and checks the shared package contains `styles/tailwind-v4.css`.
+- **Exports:** n/a (test file)
+- **Last-changed:** 2026-12-30
+
+### modules/shared/tests/schema-parity.test.ts
+- **Purpose:** Schema parity test that compares SQL and Prisma tables, columns, constraints, and trigger definitions across shared, payments, and ads.
+- **Exports:** n/a (test file)
+- **Last-changed:** 2026-12-30
+
+### modules/payments/src/adapters/postgres/index.ts
+- **Purpose:** Postgres reference storage adapter with `pg`, parameterized queries, `withTransaction` isolation levels, row-lock balances, idempotency, ledger, webhooks, escrow, reconciliation, ads, and events.
+- **Exports:** `createPostgresPaymentsStorage` and related adapter helpers
+- **Last-changed:** 2026-12-30
+
+### modules/payments/src/contracts/payments-storage-contract.ts
+- **Purpose:** Payments storage contract suite covering rollback, parallel idempotency, concurrent spends, webhook replay, and ads event dedupe.
+- **Exports:** `runPaymentsStorageContract`
+- **Last-changed:** 2026-12-30
+
+### modules/payments/tests/contracts.test.ts
+- **Purpose:** Runs the payments storage contract against the memory adapter and checks transaction commit behavior.
+- **Exports:** n/a (test file)
+- **Last-changed:** 2026-12-30
+
+### modules/payments/tests/postgres.integration.test.ts
+- **Purpose:** Gated Postgres integration tests for migrations, concurrency, idempotency, replay, atomicity, append-only, balance rules, escrow, reconciliation, ads dedupe, and schema parity.
+- **Exports:** n/a (test file)
+- **Last-changed:** 2026-12-30
+
+### modules/payments/tests/react-peer.test.ts
+- **Purpose:** Smoke test for optional React peer metadata, component render, and built output React import without a bundled copy.
+- **Exports:** n/a (test file)
+- **Last-changed:** 2026-12-30
+
+### modules/ads/tests/react-peer.test.ts
+- **Purpose:** Smoke test for optional React peer metadata, component render, and built output React import without a bundled copy.
+- **Exports:** n/a (test file)
+- **Last-changed:** 2026-12-30

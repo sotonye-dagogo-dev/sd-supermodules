@@ -2,10 +2,13 @@ import http.client
 import json
 import threading
 
+import pytest
+
 from sd_data_kit import (
     API_VERSION,
     ApiConfig,
     ApiRequest,
+    ApiStartupError,
     DataKitApi,
     RowScopeDenied,
     create_server,
@@ -449,3 +452,102 @@ def test_api_config_defaults_and_custom_report_title() -> None:
     assert config.max_upload_bytes > 0
     assert "csv" in config.allowed_extensions
     assert "parquet" in config.allowed_extensions
+    assert config.auth_token is None
+    assert config.allowed_origins == ()
+
+
+def test_public_bind_without_token_is_refused(monkeypatch) -> None:
+    monkeypatch.delenv("SD_DATA_KIT_TOKEN", raising=False)
+    with pytest.raises(ApiStartupError) as error:
+        create_server("0.0.0.0", api=DataKitApi())
+    assert error.value.code == "unsafe_bind"
+    assert "Refusing to bind" in error.value.message
+
+
+def test_insecure_flag_and_token_permit_public_bind(monkeypatch) -> None:
+    monkeypatch.delenv("SD_DATA_KIT_TOKEN", raising=False)
+    insecure_server = create_server("0.0.0.0", api=DataKitApi(), insecure=True)
+    insecure_server.server_close()
+    token_server = create_server(
+        "0.0.0.0", api=DataKitApi(ApiConfig(auth_token="test-token-value"))
+    )
+    token_server.server_close()
+
+
+def test_loopback_bind_without_token_works(monkeypatch) -> None:
+    monkeypatch.delenv("SD_DATA_KIT_TOKEN", raising=False)
+    server = create_server("127.0.0.1", api=DataKitApi())
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        port = server.server_address[1]
+        connection = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+        connection.request("GET", "/health")
+        response = connection.getresponse()
+        body = response.read()
+        connection.close()
+        assert response.status == 200
+        assert json.loads(body)["status"] == "ok"
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=2)
+
+
+def test_bearer_token_guard_rejects_missing_and_wrong_tokens() -> None:
+    api = DataKitApi(ApiConfig(auth_token="test-token-value"))
+    missing = api.handle(ApiRequest("GET", "/health"))
+    assert missing.status == 401
+    assert parse_json(missing)["code"] == "unauthorized"
+    assert missing.headers["www-authenticate"] == "Bearer"
+
+    wrong = api.handle(
+        ApiRequest("GET", "/health", headers={"Authorization": "Bearer wrong-token-value"})
+    )
+    assert wrong.status == 401
+    wrong_scheme = api.handle(
+        ApiRequest("GET", "/health", headers={"Authorization": "Basic test-token-value"})
+    )
+    assert wrong_scheme.status == 401
+
+    correct = api.handle(
+        ApiRequest("GET", "/health", headers={"Authorization": "Bearer test-token-value"})
+    )
+    assert correct.status == 200
+    assert parse_json(correct)["status"] == "ok"
+
+    upload = csv_upload()
+    upload.headers["Authorization"] = "Bearer test-token-value"
+    assert api.handle(upload).status == 200
+
+
+def test_bearer_token_can_come_from_environment(monkeypatch) -> None:
+    monkeypatch.setenv("SD_DATA_KIT_TOKEN", "env-token-value")
+    api = DataKitApi()
+    assert api.handle(ApiRequest("GET", "/health")).status == 401
+    allowed = api.handle(
+        ApiRequest("GET", "/health", headers={"Authorization": "Bearer env-token-value"})
+    )
+    assert allowed.status == 200
+
+
+def test_cors_headers_are_off_by_default_and_limited_to_allowed_origins() -> None:
+    origin = "https://app.example.test"
+    default_api = DataKitApi()
+    default_response = default_api.handle(ApiRequest("GET", "/health", headers={"Origin": origin}))
+    assert "access-control-allow-origin" not in default_response.headers
+
+    api = DataKitApi(ApiConfig(auth_token="test-token-value", allowed_origins=(origin,)))
+    headers = {"Authorization": "Bearer test-token-value", "Origin": origin}
+    allowed_response = api.handle(ApiRequest("GET", "/health", headers=headers))
+    assert allowed_response.headers["access-control-allow-origin"] == origin
+    assert allowed_response.headers["vary"] == "Origin"
+
+    other_origin = {**headers, "Origin": "https://other.example.test"}
+    denied_response = api.handle(ApiRequest("GET", "/health", headers=other_origin))
+    assert "access-control-allow-origin" not in denied_response.headers
+
+    preflight = api.handle(ApiRequest("OPTIONS", "/health", headers={"Origin": origin}))
+    assert preflight.status == 204
+    assert preflight.headers["access-control-allow-origin"] == origin
+    assert "POST" in preflight.headers["access-control-allow-methods"]

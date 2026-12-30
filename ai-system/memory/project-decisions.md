@@ -295,3 +295,26 @@ The standalone tier must work on any dataset with no AI, network call, or owned 
 - Optional engine packages stay out of the core dependencies. The benchmark extras are DuckDB, pandas, and Polars.
 - The TypeScript client is generated from `openapi.json` and checked for drift.
 - v2 event sources, Angular and web components, and v3 AI and RAG stay outside v1.
+
+### Hardening directive transaction, schema, and API guard choices
+
+**Decision:** Postgres is the v1 integration database and is tested through the `pg` adapter in `modules/payments/src/adapters/postgres/`. Balance checks lock the wallet balance row with `SELECT ... FOR UPDATE` inside one transaction with ledger entries and persisted idempotency. Reconciliation uses a repeatable-read transaction for a consistent snapshot. Default wallet balances use `CHECK (balance_minor >= 0)` with a documented overdraft variant. Ledger tables are append-only with triggers and deferred balanced-transaction checks. Webhook events use `UNIQUE (provider, event_id)` and ads event dedupe keys use unique constraints. The data-kit API uses an optional bearer token from `SD_DATA_KIT_TOKEN` or `ApiConfig.auth_token`, refuses non-loopback binds without a token unless `--insecure` is passed, and sends no CORS headers unless origins are allowed. React and React DOM are optional peer dependencies `>=18 <20` in ads and payments. The only dependency changes are `pg`, `@types/pg`, patched `vitest` and `@vitest/coverage-v8`, and the React peer move.
+**Date:** 2026-12-30
+**Made by:** cloud-session (execute-feature hardening directive H1 to H.Final)
+**Supersedes:** None
+**Superseded by:** None
+
+**Reason:**
+In-memory idempotency and balance checks are unsafe with a real database. A row lock localizes contention to one wallet row and keeps normal transactions at read committed. A non-negative balance check is the safe default and hosts with overdraft policy have a documented variant. A public API bind without a token is unsafe. Optional peers prevent a second React copy in headless hosts. Dependency changes stay inside the directive allowlist.
+
+**Alternatives Considered:**
+- Use serializable isolation for wallet spends. Rejected because a row lock on the wallet row is narrower and the choice is explicit in code.
+- Keep the balance check only in application code. Rejected because a database check guards all writes.
+- Require auth for loopback too. Rejected because local development needs a simple default.
+- Keep React as a regular dependency. Rejected because hosts would get a second React copy.
+
+**Implications:**
+- Hosts run the reference migrations and the Prisma raw SQL trigger step.
+- `DATABASE_URL` enables the 12 Postgres integration tests; without it they skip with a clear message.
+- `ci/ci.yml` is staged for the owner to copy into `.github/workflows/`.
+- One moderate `minimatch` dev-only transitive audit finding is accepted in `docs/security-notes.md`.

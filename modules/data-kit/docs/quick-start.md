@@ -85,6 +85,8 @@ PYTHONPATH=modules/data-kit/core-py/src python3 -m sd_data_kit serve --host 127.
 
 The default server keeps no upload. Add `--store` to keep uploads in memory and get a `dataset_id`.
 
+For a shared host, set `SD_DATA_KIT_TOKEN` and send an `Authorization: Bearer <token>` header on each request. The server refuses a non-loopback bind without a token unless you pass `--insecure`. CORS headers stay off until you pass `--cors-origin` or set `ApiConfig.allowed_origins`.
+
 Check health and upload a file:
 
 ```bash

@@ -1,6 +1,6 @@
 # Config Reference
 
-The data kit reads settings from Python arguments, request bodies, and shared host config. The core does not read environment variables. Source credentials stay in host server config. The module owns no database.
+The data kit reads settings from Python arguments, request bodies, and shared host config. The API reads one optional bearer token from `SD_DATA_KIT_TOKEN`. Other core settings do not read environment variables. Source credentials stay in host server config. The module owns no database.
 
 ## CLI options
 
@@ -20,6 +20,8 @@ Run `python3 -m sd_data_kit <command> --help` for the full help text.
 | `serve`                                        | `--host`          | `127.0.0.1`       | API bind host.                                                            |
 | `serve`                                        | `--port`          | `8000`            | API bind port.                                                            |
 | `serve`                                        | `--store`         | off               | Keep uploads in memory for `dataset_id` reuse.                            |
+| `serve`                                        | `--cors-origin`   | none              | Allowed browser origin for CORS headers. Repeat for more than one.        |
+| `serve`                                        | `--insecure`      | off               | Allow a non-loopback bind without a token. Use only on trusted networks.  |
 
 Exit codes:
 
@@ -57,6 +59,10 @@ CSV values are typed when they look like a canonical integer, float, or boolean.
 | `max_rows`           | `None`                                              | Row limit for each upload.                                    |
 | `report_title`       | `Data kit report`                                   | HTML report title.                                            |
 | `top_n`              | `10`                                                | Top value count for commentary rules.                         |
+| `auth_token`         | `None`                                              | Optional bearer token. Falls back to `SD_DATA_KIT_TOKEN`.     |
+| `allowed_origins`    | `()`                                                | Browser origins allowed to receive CORS headers.              |
+
+When a token is set, every route requires `Authorization: Bearer <token>` or returns `401` with code `unauthorized`. The server refuses a non-loopback bind when no token is set unless `insecure=True` or `--insecure` is passed. CORS headers are off by default.
 
 Row scope:
 

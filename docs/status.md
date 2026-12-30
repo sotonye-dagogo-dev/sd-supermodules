@@ -1,6 +1,6 @@
 # Status
 
-Last updated: 2026-12-27
+Last updated: 2026-12-30
 
 ## What is done
 
@@ -56,51 +56,60 @@ Last updated: 2026-12-27
   - C10: Generated the TypeScript client from `openapi.json` and added mock-server tests. Kept `createDataKitClient` and added `createDataKitApiClient`.
   - C11: Added quick start, config reference, API reference, chart spec, sample guide, three sample datasets, and expected output files. Updated README and PRD.
   - No AI, RAG, network call, database, event source, Angular component, or web component was added. No dependency or lockfile change was made. The package manifest added the generator scripts and `openapi.json` to `files`.
+- **Hardening directive H1 to H7 2026-12-30.** Completed the hardening directive on `develop`.
+  - H1: Fixed the Monnify webhook verifier to HMAC-SHA512 over the raw body with the client secret, matching the provider docs. Replaced self-signed tests with fixed openssl known-answer tests for Paystack and Monnify. Covered wrong secret, altered body, whitespace change, empty signature, wrong-length signature, uppercase hex, and empty secret. Marked Monnify `test mode only` and `unverified`. Recorded the Crellab disagreement in the payments PRD and parity doc.
+  - H2a: Aligned SQL and Prisma definitions for shared, payments, and ads tables. Added `idempotency_keys`, `wallet_balances` with a default non-negative check, append-only ledger triggers, deferred balanced-transaction triggers, webhook `UNIQUE (provider, event_id)`, ad event dedupe constraints, a Prisma raw SQL trigger migration, and a schema parity test. Migration docs cover the overdraft variant.
+  - H2b: Added `withTransaction` to shared and payments storage, persisted idempotency, balance projection, transactional ledger and escrow writes, row-lock balance checks, repeatable-read reconciliation, memory adapter rollback and serialization, and one shared storage contract.
+  - H2c: Added the Postgres reference adapter with `pg` and parameterized queries. Database config is server-only, and public config strips it.
+  - H2d: Added 12 Postgres integration tests covering migrations, concurrency, idempotency, replay, atomicity, append-only, balance rules, escrow, reconciliation, ads dedupe, and schema parity. They pass against local Postgres 18 and skip with a clear message when `DATABASE_URL` is unset.
+  - H2e: Staged `ci/ci.yml` with a Postgres 16 service, `DATABASE_URL`, the integration test step, and the audit step. `.github/workflows/` was not changed.
+  - H3: Moved React and React DOM to optional peer dependencies `>=18 <20` in ads and payments, kept React 19 and types in devDependencies, and added render and built-output smoke tests.
+  - H4: Added `styles` to the shared package `files`, exported `./styles/tailwind-v4.css`, added a pack test, and updated the adoption guide import line.
+  - H5: Upgraded `vitest` and `@vitest/coverage-v8` to 5.1.2, added `audit:ci`, staged the CI audit step, and recorded one accepted moderate dev-only transitive finding in `docs/security-notes.md`.
+  - H6: Added the data-kit API bearer token guard from `SD_DATA_KIT_TOKEN` or `ApiConfig.auth_token` with a constant-time compare, public bind refusal with `--insecure`, optional CORS allowed origins with no headers by default, tests, docs, and the approved manifest `files` change.
+  - H7: Set the LICENSE holder to `Sotonye Dagogo` for 2026, updated open questions, myharvesthub analysis and parity names, PRD change logs, status, task queue, and QA profile.
 
 ## QA gates
 
-| Gate                  | Status          | Notes                                                                                                                                                                                             |
-| --------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Install from lockfile | passed          | `npm ci` completed from the lockfile.                                                                                                                                                             |
-| Build                 | passed          | `npm run build` in all 4 packages.                                                                                                                                                                |
-| Typecheck             | passed          | `npm run typecheck` in all 4 packages.                                                                                                                                                            |
-| Lint                  | passed          | ESLint, Ruff, writing check (224 files), and client secret check passed.                                                                                                                          |
-| Format check          | passed          | Prettier and Ruff format checks passed.                                                                                                                                                           |
-| Unit tests            | passed          | 234 TypeScript tests and 74 Python tests passed. Shared 44 tests across 8 files, payments 94 across 15 files, ads 89 across 13 files, data-kit client 7 across 2 files. Python core has 74 tests. |
-| Contract tests        | passed          | 3 shared contract tests and 5 ads contract tests passed. Payments adapters run the provider contract inside their 19 provider tests.                                                              |
-| Workflow lint         | passed          | `actionlint` found no issues in `.github/workflows/`.                                                                                                                                             |
-| Secret scan           | passed          | Gitleaks 8.30.1 found no leaks in 18 commits or the worktree.                                                                                                                                     |
-| Release dry run       | passed          | Changesets status and `npm pack --dry-run` passed. No package was published.                                                                                                                      |
-| UI quality gate       | passed (static) | No app UI files were added by Directive C. The HTML report has static accessibility checks in Python tests. Payments and ads static UI checks still pass; a live browser pass remains open.       |
+| Gate                  | Status          | Notes                                                                                                                                                                                                                      |
+| --------------------- | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Install from lockfile | passed          | `npm ci` completed from the lockfile after the authorized dependency changes.                                                                                                                                              |
+| Build                 | passed          | `npm run build` in all 4 packages.                                                                                                                                                                                         |
+| Typecheck             | passed          | `npm run typecheck` in all 4 packages.                                                                                                                                                                                     |
+| Lint                  | passed          | ESLint, Ruff, writing check, and client secret check passed.                                                                                                                                                               |
+| Format check          | passed          | Prettier and Ruff format checks passed.                                                                                                                                                                                    |
+| Unit tests            | passed          | 245 TypeScript tests passed, plus 12 Postgres integration tests and 81 Python tests. Shared 48 across 10 files, payments 99 plus 12 integration across 18 files, ads 91 across 14 files, data-kit client 7 across 2 files. |
+| Contract tests        | passed          | 3 shared contract tests and 5 ads contract tests passed. Payments adapters and storage contracts run inside their workspace tests.                                                                                         |
+| Workflow lint         | passed          | `actionlint` found no issues in `.github/workflows/` or the staged `ci/ci.yml`.                                                                                                                                            |
+| Secret scan           | passed          | Gitleaks 8.24.3 found no leaks in 21 commits or the worktree.                                                                                                                                                              |
+| Release dry run       | passed          | Changesets status and `npm pack --dry-run` passed. No package was published.                                                                                                                                               |
+| Dependency audit      | passed          | `npm run audit:ci` passed with no high or critical finding. One moderate dev-only transitive finding is accepted in `docs/security-notes.md`.                                                                              |
+| Postgres integration  | passed          | 12 tests passed against local Postgres 18. Staged CI uses Postgres 16.                                                                                                                                                     |
+| UI quality gate       | passed (static) | No app UI files were added by Directive C. The HTML report has static accessibility checks in Python tests. Payments and ads static UI checks still pass; a live browser pass remains open.                                |
 
 ## What is open
 
-- Directive 0 tasks are done. Directive Set Slice 1 tasks A1 to A.D, B1 to B.D, and C1 to C.D are done.
+- Directive 0, Directive Set Slice 1 tasks A1 to A.D, B1 to B.D, C1 to C.D, and Hardening Directive tasks H1 to H.Final are done.
 - The module default theme is a fallback. Host design systems stay the authority.
 - Transact Store analysis is skipped. The reboot is planned and greenfield.
-- Moniepoint (Monnify) uses adapter id `monnify` and stays `test mode only` until the owner confirms a live transaction.
-- Reference payments SQL and Prisma migrations cover payments, wallets, holds, processed webhook events, transfer proofs, and withdrawal requests. Hosts still need to apply them.
-- Reference ads SQL and Prisma migrations live under `modules/ads/migrations/`. Hosts still need to apply them.
-- The parity test list is green for the current fixtures and code. Owner sign-off on myharvesthub cutover and sanitized live samples remains open.
+- Moniepoint (Monnify) uses adapter id `monnify` and stays `test mode only` and `unverified` until the owner confirms a real test webhook and live transaction.
+- Reference payments SQL and Prisma migrations now include idempotency, balance projection, ledger triggers, and webhook uniqueness. Hosts still need to apply them and the Prisma raw SQL trigger step.
+- Ads schema and shared schema are aligned. Hosts still need to apply the reference migrations.
+- The parity test list is green for the current fixtures and code. Owner sign-off on myharvesthub cutover (repo `harvesthub-reboot`, website `myharvesthub.com`) and sanitized live samples remains open.
 - Ads v1 is built and tests use fake providers and fake HTTP. No live network call ran. A live browser UI pass remains open.
 - Ads self-serve advertiser flow and the Angular adapter are v2 work and were not built.
-- Data-kit v1 CLI, HTTP API, Python core, and TypeScript client are built. Angular and web components, event sources, scheduled reports, and the dashboard are v2. AI, RAG, question answering, and generated query display are v3.
+- Data-kit v1 CLI, HTTP API, Python core, and TypeScript client are built. The API now has optional bearer auth, public bind refusal, and opt-in CORS. Angular and web components, event sources, scheduled reports, and the dashboard are v2. AI, RAG, question answering, and generated query display are v3.
 - Data-kit PDF export is v1.1. The HTML report has print CSS for host or browser print to PDF.
 - Data-kit optional engines Polars, DuckDB, and pandas were installed in the runner only. They are not package dependencies or lockfile changes. Parquet needs optional Polars. The core falls back to pure Python when engines are absent.
 - Data-kit database and REST source adapters are not built in v1 because the core makes no network call. Hosts supply files, streams, or read-only exports.
-- The shared package manifest does not list `styles/` in `files`. The Tailwind v4 CSS file is a repo reference output until the owner approves a manifest change.
-- React 19, React DOM 19, and their types were added to `modules/ads/package.json` and `package-lock.json` for the ads UI build and render tests. Review this manifest and lockfile change before merge.
+- The owner must copy `ci/ci.yml` into `.github/workflows/` and then delete `ci/` because agents cannot edit `.github/workflows/`.
 - Local commit, push, and PR creation are forbidden by the system rules for this session. The edited files are ready for the runner or owner to commit.
 
 ## What needs the owner
 
 See `analysis/open-questions.md` for the full list.
 
-1. Copyright holder in `LICENSE`.
-2. npm and PyPI package names or scopes.
-3. Moniepoint (Monnify) naming check with the provider dashboard and approval for live access.
-4. Confirmation that `sotonye-dagogo-dev/harvesthub-reboot` is the canonical myharvesthub repo.
-5. Sanitized real webhook payload samples from myharvesthub and Crellab.
-6. AdSense approval, policy pages, and consent pages for each host.
-7. CI workflow ownership and future `.github/workflows/` changes.
-8. Approval for the React 19 and React DOM 19 additions to the ads workspace manifest and lockfile.
+1. Monnify live check with a real test webhook from the Monnify dashboard and provider label confirmation.
+2. Real sanitized webhook payload samples from myharvesthub and Crellab.
+3. Live browser UI pass for payments and ads.
+4. Host adoption items: apply migrations, confirm AdSense approval, policy and consent pages, finish cutover parity sign-off, adopt React peer dependencies and data-kit API guard settings, and copy `ci/ci.yml` into `.github/workflows/`.

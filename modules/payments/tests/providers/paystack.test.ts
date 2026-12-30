@@ -1,4 +1,3 @@
-import { createHmac } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -60,9 +59,14 @@ function fixture(name: string): string {
   return readFileSync(path, "utf8");
 }
 
-function signPaystack(rawBody: string, secret = "paystack-hook-key"): string {
-  return createHmac("sha512", secret).update(rawBody).digest("hex");
-}
+// Expected signatures were computed once with openssl:
+// openssl dgst -sha512 -hmac <secret> <fixture file>
+const PAYSTACK_CHARGE_SUCCESS_SIGNATURE =
+  "e5cd808752822ecd15e225550a8ce496c32a75748f1d73476c0714246620859d31b28dddd696abeb494fd430fbfdf559dc13e5666a8c8dc7f10d90e1a7f8e053";
+const PAYSTACK_TRANSFER_SUCCESS_SIGNATURE =
+  "a20a73c248c4256b6eb1553c09bd6880761177853ecaf6e4cd6b48b7bb2e5c0f8062703cb5a3e7cc625a2078eb756720622150914087bd463e4974e479cbe9a6";
+const PAYSTACK_DEDICATED_ACCOUNT_SIGNATURE =
+  "6d273f42c4010bfb36762ec375bfad95ada7b858bef35cbed77b8aeae36774bc94b0c56ea6b4d31ea5d3dc90e9dbb9a3787aa0a8a748396dbab8f6d796d3cf10";
 
 function firstCall(calls: readonly RecordedCall[]): RecordedCall {
   const call = calls[0];
@@ -167,22 +171,34 @@ describe("Paystack provider adapter", () => {
     });
   });
 
-  it("verifies raw webhook signatures and rejects tampered bodies", () => {
+  it("passes Paystack known-answer signature checks from openssl values", () => {
     const rawBody = fixture("paystack-charge-success.json");
-    const signature = signPaystack(rawBody);
-    expect(verifyPaystackWebhookSignature(rawBody, signature, "paystack-hook-key")).toBe(true);
-    expect(verifyPaystackWebhookSignature(`${rawBody} `, signature, "paystack-hook-key")).toBe(
-      false,
-    );
-    expect(verifyPaystackWebhookSignature(rawBody, signature, "other-key")).toBe(false);
-    expect(verifyPaystackWebhookSignature(rawBody, "short", "paystack-hook-key")).toBe(false);
+    const secret = "paystack-hook-key";
+    const expected = PAYSTACK_CHARGE_SUCCESS_SIGNATURE;
+
+    expect(verifyPaystackWebhookSignature(rawBody, expected, secret)).toBe(true);
+    expect(verifyPaystackWebhookSignature(rawBody, expected.toUpperCase(), secret)).toBe(true);
+    expect(verifyPaystackWebhookSignature(rawBody, expected, "wrong-key")).toBe(false);
+    expect(
+      verifyPaystackWebhookSignature(
+        rawBody.replace("SAMPLE_REF_001", "ALTERED_REF"),
+        expected,
+        secret,
+      ),
+    ).toBe(false);
+    expect(verifyPaystackWebhookSignature(`${rawBody} `, expected, secret)).toBe(false);
+    expect(verifyPaystackWebhookSignature(` ${rawBody}`, expected, secret)).toBe(false);
+    expect(verifyPaystackWebhookSignature(rawBody, "", secret)).toBe(false);
+    expect(verifyPaystackWebhookSignature(rawBody, expected.slice(0, -2), secret)).toBe(false);
+    expect(verifyPaystackWebhookSignature(rawBody, `${expected}00`, secret)).toBe(false);
+    expect(verifyPaystackWebhookSignature(rawBody, expected, "")).toBe(false);
   });
 
   it("checks webhook signatures and parses charge, transfer, and dedicated account events", async () => {
     const { fetch } = createFakeFetch(() => ({ body: {} }));
     const adapter = createPaystackAdapter({ config, fetch });
     const rawBody = fixture("paystack-charge-success.json");
-    const signature = signPaystack(rawBody);
+    const signature = PAYSTACK_CHARGE_SUCCESS_SIGNATURE;
 
     const checked = await adapter.execute({
       operation: "verify-webhook",
@@ -213,7 +229,7 @@ describe("Paystack provider adapter", () => {
       operation: "parse-webhook",
       payload: {
         rawBody: transferBody,
-        signature: signPaystack(transferBody),
+        signature: PAYSTACK_TRANSFER_SUCCESS_SIGNATURE,
       },
     });
     expect(transferParsed.ok).toBe(true);
@@ -226,7 +242,7 @@ describe("Paystack provider adapter", () => {
       operation: "parse-webhook",
       payload: {
         rawBody: accountBody,
-        signature: signPaystack(accountBody),
+        signature: PAYSTACK_DEDICATED_ACCOUNT_SIGNATURE,
       },
     });
     expect(accountParsed.ok).toBe(true);
@@ -257,7 +273,7 @@ describe("Paystack provider adapter", () => {
     });
     const adapter = createPaystackAdapter({ config, fetch });
     const rawBody = fixture("paystack-charge-success.json");
-    const signature = signPaystack(rawBody);
+    const signature = PAYSTACK_CHARGE_SUCCESS_SIGNATURE;
     const cases = [
       {
         operation: "initialize",

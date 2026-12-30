@@ -76,15 +76,28 @@ describe("config system", () => {
     }
   });
 
-  it("brands server config and strips providers for public config", () => {
+  it("brands server config and strips providers and database for public config", () => {
     const server = loadServerConfig({
       providers: {
         paystack: { apiKey: "example-value", testMode: true },
       },
+      database: {
+        connectionString: "postgres://example:example@localhost:5432/example",
+      },
     });
     expect(server.providers.paystack?.testMode).toBe(true);
+    expect(server.database?.connectionString).toContain("localhost");
     const publicConfig = toPublicConfig(server);
     expect("providers" in publicConfig).toBe(false);
+    expect("database" in publicConfig).toBe(false);
+    expect(JSON.stringify(publicConfig)).not.toContain("postgres://");
+    expect(JSON.stringify(publicConfig)).not.toContain("example-value");
     expect(Object.isFrozen(publicConfig)).toBe(true);
+  });
+
+  it("rejects server-only database config in public config", () => {
+    expect(() =>
+      loadConfig({ database: { connectionString: "postgres://localhost/example" } }),
+    ).toThrow(ConfigValidationError);
   });
 });

@@ -46,11 +46,11 @@ Supported operations: `initialize`, `verify`, `verify-webhook`, and `parse-webho
 - `initialize` sends the amount in major units through `fromMinorUnits` and stores `metaData` values as strings.
 - `verify` reads a reference through `/api/v2/transactions/{reference}` and converts the major-unit amount back with `toMinorUnits`.
 - The access token from `/api/v1/auth/login` is cached until 30 seconds before expiry.
-- `verify-webhook` checks `monnify-signature` over the raw body with SHA512 of the secret key followed by the body. `parse-webhook` checks the signature before JSON parsing and handles `SUCCESSFUL_TRANSACTION`.
+- `verify-webhook` checks `monnify-signature` over the raw body with HMAC-SHA512 using the client secret key. This follows the Monnify webhook documentation. `parse-webhook` checks the signature before JSON parsing and handles `SUCCESSFUL_TRANSACTION`.
 
 Config uses server config `providers.monnify`: `apiKey` is required. The client secret key is read from `metadata.secretKey` and then `webhookSecret`. The contract code is read from `metadata.contractCode`. `testMode` must be `true`. `baseUrl` defaults to `https://sandbox.monnify.com`.
 
-The adapter stays `test mode only` until the owner confirms a live transaction. When `testMode` is not `true`, `isAvailable()` returns false and operations fail with `test_mode_required`.
+The adapter stays `test mode only` and `unverified` until the owner confirms a real test webhook and a live transaction. When `testMode` is not `true`, `isAvailable()` returns false and operations fail with `test_mode_required`. Provider examples in tests are documented examples only and stay `unverified-live`.
 
 ### Provider errors
 
@@ -86,13 +86,13 @@ Failures use these error codes: `invalid_request`, `provider_unavailable`, `auth
 
 ## UI
 
-The checkout and wallet components live in `modules/payments/src/ui/` and styles live in `modules/payments/styles/payments.css`. They use shared tokens only. React 19, React DOM 19, and their types are workspace dependencies for builds and render tests. See `modules/payments/docs/ui-spec.md` for props, states, tokens, accessibility targets, and the static UI quality gate. The parity list and host disagreement log live in `modules/payments/docs/parity.md`.
+The checkout and wallet components live in `modules/payments/src/ui/` and styles live in `modules/payments/styles/payments.css`. They use shared tokens only. React and React DOM are optional peer dependencies with range `>=18 <20`. Headless hosts do not need to install React. The workspace tests run with React 19.3.1 and React DOM 19.3.1. The built UI imports React from the host and does not bundle a copy. The peer metadata answers the owner review note about React 19. See `modules/payments/docs/ui-spec.md` for props, states, tokens, accessibility targets, and the static UI quality gate. The parity list and host disagreement log live in `modules/payments/docs/parity.md`.
 
 ## Provider status
 
 - Paystack: v1 adapter implemented with unit and contract tests.
 - Bank transfer fallback: v1.
-- Moniepoint (Monnify), adapter id `monnify`: test mode adapter implemented. Live use stays blocked until the owner confirms a live transaction.
+- Moniepoint (Monnify), adapter id `monnify`: test mode adapter implemented. Status: `test mode only`, `unverified`. Live use stays blocked until the owner confirms a real test webhook and a live transaction.
 - Crellab code uses Monnify. Confirm the provider name with the owner.
 
 ## Tests

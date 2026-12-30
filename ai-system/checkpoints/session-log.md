@@ -1044,3 +1044,51 @@ Run `execute-feature.md` for H1 and H2 first. H2 may use a separate branch. Then
 
 **Notes / Blockers:**
 No blockers. Planning only. No code, manifest, lockfile, or test file changed. No commit, push, `gh` call, or pull request. Never edit `.github/workflows/`. Run planning checks: writing check and Prettier format check.
+
+## Session 15 - 2026-12-30
+
+### cloud-session.md Handoff
+
+**Attempted:**
+Executed `ai-system/planning/hardening-directive.md` tasks H1, H2a to H2e, H3, H4, H5, H6, H7, and H.Final via `execute-feature.md` on `develop`, then ran mandatory `sync-context.md` and `update-ai-system.md`.
+
+**Completed:**
+- H1: Fixed Monnify webhook verification to HMAC-SHA512 over the raw body with the client secret, added fixed openssl known-answer tests for Monnify and Paystack with wrong secret, altered body, whitespace, empty, wrong-length, uppercase, and empty-secret cases, and marked Monnify `test mode only` and `unverified`.
+- H2a: Added idempotency keys, non-negative wallet balances, append-only ledger triggers, deferred balanced-transaction triggers, webhook uniqueness, ads dedupe constraints, Prisma raw SQL triggers, migration docs, and schema parity tests.
+- H2b: Added `withTransaction` to shared and payments storage, transactional ledger and escrow updates, persisted idempotency, row-lock balance checks, repeatable-read reconciliation, memory adapter rollback and serialization, and shared contracts.
+- H2c: Added the `pg` Postgres reference adapter with parameterized queries and server-only database config stripped from public config.
+- H2d: Added 12 gated Postgres integration tests; all 12 passed against local Postgres 18 and skip cleanly without `DATABASE_URL`.
+- H2e: Staged `ci/ci.yml` with Postgres 16 service, `DATABASE_URL`, integration test step, and audit step. `.github/workflows/` unchanged.
+- H3: Moved React and React DOM to optional peer dependencies `>=18 <20` in ads and payments, kept React 19 and types in devDependencies, and added render and built-output smoke tests.
+- H4: Added `styles` to shared package `files`, exported `./styles/tailwind-v4.css`, added a pack test, and updated the adoption guide.
+- H5: Upgraded `vitest` and `@vitest/coverage-v8` to 5.1.2, added `audit:ci`, staged the CI audit step, and recorded one accepted moderate dev-only transitive finding in `docs/security-notes.md`.
+- H6: Added data-kit API bearer token guard from `SD_DATA_KIT_TOKEN` or `ApiConfig.auth_token` with constant-time compare, public bind refusal with `--insecure`, optional CORS origins with no headers by default, tests, warning docs, and the approved manifest `files` change.
+- H7: Set LICENSE holder to `Sotonye Dagogo` for 2026, updated open questions, myharvesthub repo and website names, security notes, PRD change logs, status, task queue, and QA profile.
+- H.Final: Full QA passed. Updated indexes, architecture, decisions, history, lessons, test results, QA profile, status, and task queue.
+
+**Stopped:**
+No hard stop condition hit. No `.github/workflows/` edit. No host repo edit. No dependency change outside the directive allowlist. No commit, push, `gh` call, or pull request. Scope note for owner review: `ci/ci.yml` is staged and the data-kit manifest `files` change was approved by H6.
+
+**Remaining Work:**
+Owner items are tracked in `analysis/open-questions.md`: Monnify live check with a real test webhook and provider label confirmation, real sanitized webhook samples, live browser UI pass, and host adoption items including applying migrations, copying `ci/ci.yml`, and AdSense and cutover sign-off.
+
+**Decisions to Review:**
+- Postgres row lock via `SELECT ... FOR UPDATE` for wallet balance checks, with `CHECK (balance_minor >= 0)` by default and a documented overdraft variant.
+- Reconciliation uses a repeatable-read snapshot.
+- Data-kit public bind refusal needs explicit `--insecure` when no token is set; CORS is opt-in.
+- Monnify follows provider documentation HMAC-SHA512 over the raw body; the Crellab handler disagreement is recorded.
+- Only `pg`, `@types/pg`, patched `vitest` and `@vitest/coverage-v8`, and the React optional peer move changed dependencies.
+
+**Gate Results:**
+- `npm ci`, build, typecheck, format checks, lint (ESLint, Ruff, writing check 228 files, client secret check), and tests passed.
+- TypeScript unit: 245 passed, payments integration skipped in unit run (12 tests). Postgres integration: 12 passed against local Postgres 18. Python: 81 passed. Contract: 8 passed (3 shared, 5 ads).
+- `npm run audit:ci` passed with one documented moderate dev-only `minimatch` finding. Workflow lint passed including `ci/ci.yml`. Gitleaks 8.24.3 history and worktree scans passed. Generated client check and release dry run passed. UI static checks passed; live browser pass remains open.
+
+**Chain Ledger:**
+- chain: cloud-session.md -> execute-feature.md | ran
+- chain: cloud-session.md -> sync-context.md | ran
+- chain: cloud-session.md -> update-ai-system.md | ran
+- chain: execute-feature.md -> sync-context.md | ran
+- chain: execute-feature.md -> update-ai-system.md | ran
+- chain: sync-context.md -> checkpoints/in-progress.md | ran
+- chain: update-ai-system.md -> None | ran

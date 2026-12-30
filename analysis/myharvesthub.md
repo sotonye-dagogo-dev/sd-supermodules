@@ -1,10 +1,11 @@
 # Analysis: myharvesthub
 
 Repo: `sotonye-dagogo-dev/harvesthub-reboot` at commit `6672b5017d33ae98cb109d4504393b9ab10758fe`.
+Website: `myharvesthub.com`.
 The repository README title is `MyHarvestHub E-Commerce Platform`. Package name is `harvesthub-app`.
 Read date: 2026-12-23.
 
-Owner-confirmed facts: myharvesthub uses Paystack in live mode with a bank transfer fallback. It works in real use.
+Owner-confirmed facts: myharvesthub uses Paystack in live mode with a bank transfer fallback. It works in real use. The canonical repo is `harvesthub-reboot` and the live website is `myharvesthub.com`.
 
 ## 1. Stack and exact versions
 
@@ -73,7 +74,8 @@ Owner-confirmed facts: myharvesthub uses Paystack in live mode with a bank trans
 
 ## 7. Questions for the owner
 
-- Is `sotonye-dagogo-dev/harvesthub-reboot` the canonical myharvesthub repo?
 - Which bank transfer states must match the current live flow exactly?
 - Which provider webhook payload samples can be sanitized and added as test fixtures?
 - Which live transactions must the parity suite replay or check?
+
+Resolved: `sotonye-dagogo-dev/harvesthub-reboot` is the canonical repo and `myharvesthub.com` is the live website. Status: `owner-confirmed`.

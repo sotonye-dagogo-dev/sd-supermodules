@@ -88,7 +88,11 @@ def test_core_source_has_no_ai_or_network_imports() -> None:
             assert root not in FORBIDDEN_AI_MODULES, f"{path.name} imports {module}"
             assert module not in FORBIDDEN_NETWORK_MODULES, f"{path.name} imports {module}"
             assert not module.startswith("urllib.request"), f"{path.name} imports {module}"
-        assert "os.environ" not in text, f"{path.name} reads environment values"
+        if path.name == "api.py":
+            assert text.count("os.environ") == 1, "api.py reads only the token environment value"
+            assert "os.environ.get(_TOKEN_ENV)" in text
+        else:
+            assert "os.environ" not in text, f"{path.name} reads environment values"
         assert "getenv" not in text, f"{path.name} reads environment values"
 
 

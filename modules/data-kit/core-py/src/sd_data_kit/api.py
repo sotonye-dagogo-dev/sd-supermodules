@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import csv
+import hmac
 import io
+import ipaddress
 import json
+import os
 import re
 import tempfile
 from collections.abc import Callable
@@ -16,7 +19,7 @@ from urllib.parse import parse_qs, urlsplit
 
 from .charts import suggest_charts
 from .commentary import build_commentary
-from .errors import DataKitError, DataLoadError, PipelineError
+from .errors import ApiStartupError, DataKitError, DataLoadError, PipelineError
 from .export import build_html_report, export_excel
 from .loaders import LoadLimits, load_records
 from .pipeline import run_pipeline
@@ -24,6 +27,7 @@ from .profile import profile_records
 
 API_VERSION = "0.1.0"
 DEFAULT_MAX_UPLOAD_BYTES = 5 * 1024 * 1024
+_TOKEN_ENV = "SD_DATA_KIT_TOKEN"
 _ALLOWED_EXTENSIONS = ("csv", "json", "jsonl", "ndjson", "xlsx", "parquet")
 
 
@@ -36,6 +40,45 @@ class ApiConfig:
     max_rows: int | None = None
     report_title: str = "Data kit report"
     top_n: int = 10
+    auth_token: str | None = None
+    allowed_origins: tuple[str, ...] = ()
+
+
+def resolve_api_token(config: ApiConfig) -> str | None:
+    """Return the configured bearer token, then the environment token."""
+    if config.auth_token is not None and config.auth_token.strip():
+        return config.auth_token.strip()
+    env_token = os.environ.get(_TOKEN_ENV)
+    if env_token is not None and env_token.strip():
+        return env_token.strip()
+    return None
+
+
+def is_loopback_host(host: str) -> bool:
+    """Return true only for loopback names and addresses."""
+    candidate = host.strip()
+    if candidate.startswith("[") and candidate.endswith("]"):
+        candidate = candidate[1:-1]
+    if candidate.lower() == "localhost":
+        return True
+    try:
+        return ipaddress.ip_address(candidate).is_loopback
+    except ValueError:
+        return False
+
+
+def validate_server_bind(
+    host: str,
+    config: ApiConfig,
+    *,
+    insecure: bool = False,
+) -> None:
+    """Refuse a public bind without a token unless the caller accepts the risk."""
+    if resolve_api_token(config) is None and not insecure and not is_loopback_host(host):
+        raise ApiStartupError(
+            f"Refusing to bind the API to non-loopback host {host!r} without a token. "
+            f"Set {_TOKEN_ENV} or pass --insecure to accept an unauthenticated bind."
+        )
 
 
 @dataclass(frozen=True)
@@ -454,13 +497,68 @@ class DataKitApi:
             "components": {"schemas": _openapi_schemas()},
         }
 
+    def _cors_headers(self, request_headers: dict[str, str]) -> dict[str, str]:
+        origin = request_headers.get("origin")
+        if origin is None or origin not in self.config.allowed_origins:
+            return {}
+        return {
+            "access-control-allow-origin": origin,
+            "access-control-allow-methods": "GET, POST, OPTIONS",
+            "access-control-allow-headers": "Authorization, Content-Type",
+            "vary": "Origin",
+        }
+
+    def _with_cors(self, request_headers: dict[str, str], response: ApiResponse) -> ApiResponse:
+        cors = self._cors_headers(request_headers)
+        if not cors:
+            return response
+        return ApiResponse(
+            status=response.status,
+            body=response.body,
+            headers={**response.headers, **cors},
+        )
+
+    def _unauthorized(self) -> ApiResponse:
+        body = json.dumps(
+            {"error": "missing or invalid bearer token", "code": "unauthorized"},
+            sort_keys=True,
+        ).encode("utf-8")
+        return ApiResponse(
+            status=401,
+            body=body,
+            headers={
+                "content-type": "application/json",
+                "www-authenticate": "Bearer",
+            },
+        )
+
     def handle(self, request: ApiRequest) -> ApiResponse:
+        request_headers = {key.lower(): value for key, value in request.headers.items()}
+        if request.method.upper() == "OPTIONS":
+            response = ApiResponse(status=204)
+            return self._with_cors(request_headers, response)
+        token = resolve_api_token(self.config)
+        if token is not None:
+            authorization = request_headers.get("authorization", "")
+            scheme, separator, credentials = authorization.partition(" ")
+            supplied = credentials.strip() if separator else ""
+            valid = (
+                scheme.lower() == "bearer"
+                and bool(supplied)
+                and hmac.compare_digest(
+                    supplied.encode("utf-8"),
+                    token.encode("utf-8"),
+                )
+            )
+            if not valid:
+                return self._with_cors(request_headers, self._unauthorized())
+
         parsed = urlsplit(request.path)
         path = parsed.path.rstrip("/") or "/"
         query = dict(parse_qs(parsed.query))
         flat_query = {key: values[-1] for key, values in query.items()}
         merged_query = {**flat_query, **request.query}
-        headers = {key.lower(): value for key, value in request.headers.items()}
+        headers = request_headers
         route = next(
             (
                 item
@@ -470,30 +568,39 @@ class DataKitApi:
             None,
         )
         if route is None:
-            return ApiResponse.json(404, {"error": "route not found", "code": "not_found"})
+            return self._with_cors(
+                request_headers,
+                ApiResponse.json(404, {"error": "route not found", "code": "not_found"}),
+            )
         max_body = self.config.max_upload_bytes + 64 * 1024
         if len(request.body) > max_body:
-            return ApiResponse.json(
-                413,
-                {
-                    "error": f"upload is larger than the {self.config.max_upload_bytes} byte limit",
-                    "code": "size_limit_exceeded",
-                },
+            return self._with_cors(
+                request_headers,
+                ApiResponse.json(
+                    413,
+                    {
+                        "error": (
+                            f"upload is larger than the {self.config.max_upload_bytes} byte limit"
+                        ),
+                        "code": "size_limit_exceeded",
+                    },
+                ),
             )
         try:
             context = headers | {"_query": flat_query, "_path": path} | merged_query
-            return route.handler(request, context)
+            response = route.handler(request, context)
         except RowScopeDenied as exc:
-            return ApiResponse.json(403, {"error": str(exc), "code": "row_scope_denied"})
+            response = ApiResponse.json(403, {"error": str(exc), "code": "row_scope_denied"})
         except DataLoadError as exc:
             status = 413 if exc.code == "size_limit_exceeded" else 400
-            return ApiResponse.json(status, {"error": exc.message, "code": exc.code})
+            response = ApiResponse.json(status, {"error": exc.message, "code": exc.code})
         except PipelineError as exc:
-            return ApiResponse.json(400, {"error": exc.message, "code": exc.code})
+            response = ApiResponse.json(400, {"error": exc.message, "code": exc.code})
         except DataKitError as exc:
-            return ApiResponse.json(400, {"error": exc.message, "code": exc.code})
+            response = ApiResponse.json(400, {"error": exc.message, "code": exc.code})
         except Exception:  # pragma: no cover - defensive boundary
-            return ApiResponse.json(500, {"error": "internal error", "code": "internal_error"})
+            response = ApiResponse.json(500, {"error": "internal error", "code": "internal_error"})
+        return self._with_cors(request_headers, response)
 
     def _health(self, request: ApiRequest, headers: dict[str, str]) -> ApiResponse:
         del request, headers
@@ -845,6 +952,9 @@ def _make_handler(app: DataKitApi) -> type[BaseHTTPRequestHandler]:
         def do_POST(self) -> None:  # noqa: N802
             self._respond("POST")
 
+        def do_OPTIONS(self) -> None:  # noqa: N802
+            self._respond("OPTIONS")
+
         def log_message(self, format: str, *args: object) -> None:  # noqa: A002
             del format, args
 
@@ -856,9 +966,11 @@ def serve(
     port: int = 8000,
     *,
     api: DataKitApi | None = None,
+    insecure: bool = False,
 ) -> None:
     """Run the API on a local HTTP server."""
     app = api or DataKitApi()
+    validate_server_bind(host, app.config, insecure=insecure)
     server = ThreadingHTTPServer((host, port), _make_handler(app))
     try:
         server.serve_forever()
@@ -871,7 +983,9 @@ def create_server(
     port: int = 0,
     *,
     api: DataKitApi | None = None,
+    insecure: bool = False,
 ) -> ThreadingHTTPServer:
     """Create a testable server bound to an ephemeral port."""
     app = api or DataKitApi()
+    validate_server_bind(host, app.config, insecure=insecure)
     return ThreadingHTTPServer((host, port), _make_handler(app))

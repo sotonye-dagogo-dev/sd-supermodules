@@ -1,13 +1,14 @@
 /**
  * Payments ledger service.
  * Posts balanced, append-only entries in integer minor units.
- * Idempotency keys make every wallet operation safe to retry.
+ * Idempotency keys and wallet balances persist in the storage transaction.
  */
 
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import {
   computeBalance,
   Ledger,
+  postLedgerTransaction,
   type LedgerAccountType,
   type LedgerEntry,
   type LedgerTransaction,
@@ -16,7 +17,11 @@ import {
 } from "@sd-supermodules/shared";
 import type { AccountKind, WalletDestination } from "./domain.js";
 import { assertMinorUnits, getCurrencyDefinition } from "./money.js";
-import type { PaymentsStorageAdapter, WithdrawalRequestRecord } from "./repositories.js";
+import {
+  createMemoryPaymentsStorage,
+  type PaymentsStorageAdapter,
+  type WithdrawalRequestRecord,
+} from "./repositories.js";
 
 export class LedgerServiceError extends Error {
   readonly code: string;
@@ -68,12 +73,27 @@ export const CHART_OF_ACCOUNTS: readonly ChartAccountDefinition[] = Object.freez
   }),
 ]);
 
+const PROJECTED_KINDS: ReadonlySet<AccountKind> = new Set([
+  "user_wallet",
+  "merchant_wallet",
+  "escrow_holding",
+]);
+
 function accountDefinition(kind: AccountKind): ChartAccountDefinition {
   const definition = CHART_OF_ACCOUNTS.find((item) => item.kind === kind);
   if (!definition) {
     throw new LedgerServiceError("unknown_account_kind", `Unknown account kind ${kind}`);
   }
   return definition;
+}
+
+function accountKindFromId(accountId: string): AccountKind | null {
+  const match = /^acct:([^:]+):/.exec(accountId);
+  if (!match) {
+    return null;
+  }
+  const kind = match[1] as AccountKind;
+  return CHART_OF_ACCOUNTS.some((item) => item.kind === kind) ? kind : null;
 }
 
 export interface LedgerServiceOptions {
@@ -144,25 +164,32 @@ export interface WithdrawalOperationResult extends WalletOperationResult {
   readonly withdrawal: WithdrawalRequestRecord;
 }
 
-interface IdempotentRecord {
-  readonly signature: string;
-  readonly promise: Promise<unknown>;
+interface EntryInput {
+  readonly accountId: string;
+  readonly direction: "debit" | "credit";
+  readonly amount: number;
+}
+
+interface IdempotentOutcome<T> {
+  readonly value: T;
+  readonly resultReference: string;
 }
 
 export class LedgerService {
   readonly ledger: Ledger;
   readonly #config: SharedConfig | undefined;
-  readonly #storage: PaymentsStorageAdapter | undefined;
+  readonly #storage: PaymentsStorageAdapter;
   readonly #now: () => Date;
-  readonly #idempotency = new Map<string, IdempotentRecord>();
-  readonly #accounts = new Map<string, { kind: AccountKind; currency: string }>();
-  #sequence = 0;
 
   constructor(options: LedgerServiceOptions = {}) {
     this.ledger = options.ledger ?? new Ledger();
     this.#config = options.config;
-    this.#storage = options.storage;
+    this.#storage = options.storage ?? createMemoryPaymentsStorage();
     this.#now = options.now ?? (() => new Date());
+  }
+
+  get storage(): PaymentsStorageAdapter {
+    return this.#storage;
   }
 
   accountId(kind: AccountKind, ownerId: string | undefined, currency: string): string {
@@ -175,11 +202,7 @@ export class LedgerService {
         `Account kind ${kind} needs an owner id`,
       );
     }
-    const id = `acct:${kind}:${code}:${owner}`;
-    if (!this.#accounts.has(id)) {
-      this.#accounts.set(id, { kind, currency: code });
-    }
-    return id;
+    return `acct:${kind}:${code}:${owner}`;
   }
 
   walletAccountId(userId: string, currency: string): string {
@@ -203,8 +226,8 @@ export class LedgerService {
   }
 
   accountBalance(accountId: string): number {
-    const account = this.#accounts.get(accountId);
-    const normal: NormalBalance = account ? accountDefinition(account.kind).normalBalance : "debit";
+    const kind = accountKindFromId(accountId);
+    const normal: NormalBalance = kind ? accountDefinition(kind).normalBalance : "debit";
     return computeBalance(this.ledger.entries, accountId, normal);
   }
 
@@ -217,124 +240,182 @@ export class LedgerService {
     return this.ledger.transactions.find((transaction) => transaction.id === id);
   }
 
+  recordCommittedTransaction(transaction: LedgerTransaction): void {
+    if (this.ledger.transactions.some((item) => item.id === transaction.id)) {
+      return;
+    }
+    this.ledger.post({
+      id: transaction.id,
+      postedAt: transaction.postedAt,
+      currency: transaction.currency,
+      ...(transaction.memo === undefined ? {} : { memo: transaction.memo }),
+      entries: transaction.entries.map((entry) => ({
+        id: entry.id,
+        accountId: entry.accountId,
+        direction: entry.direction,
+        amount: entry.amount,
+        ...(entry.memo === undefined ? {} : { memo: entry.memo }),
+      })),
+    });
+  }
+
   async topUp(input: TopUpInput): Promise<WalletOperationResult> {
     const currency = this.#resolveCurrency(input.currency);
     const amount = validatePositiveMinor(input.amountMinor, "amountMinor");
-    return this.#runIdempotent(
+    const wallet = this.walletAccountId(input.userId, currency);
+    const clearing = this.providerClearingAccountId(currency);
+    const memo = input.memo ?? "Wallet top-up";
+    const result = await this.#runIdempotent(
+      "ledger",
       input.idempotencyKey,
-      `topUp:${input.userId}:${currency}:${amount}`,
-      () => {
-        const clearing = this.providerClearingAccountId(currency);
-        const wallet = this.walletAccountId(input.userId, currency);
-        const transaction = this.#post(
-          currency,
-          input.memo ?? "Wallet top-up",
-          [
-            { accountId: clearing, direction: "debit", amount },
-            { accountId: wallet, direction: "credit", amount },
-          ],
-          input.idempotencyKey,
-        );
+      `topUp:${input.userId}:${currency}:${amount}:${memo}`,
+      async (tx) => {
+        const transaction = await this.#postEntries(tx, currency, memo, [
+          { accountId: clearing, direction: "debit", amount },
+          { accountId: wallet, direction: "credit", amount },
+        ]);
+        return {
+          value: {
+            transaction,
+            balanceMinor: await this.#balanceInTx(tx, wallet),
+          },
+          resultReference: transaction.id,
+        };
+      },
+      async (tx, record) => {
+        const transaction = await this.#requireTransaction(tx, record.resultReference);
         return {
           transaction,
-          balanceMinor: this.accountBalance(wallet),
+          balanceMinor: await this.#balanceInTx(tx, wallet),
         };
       },
     );
+    this.recordCommittedTransaction(result.transaction);
+    return result;
   }
 
   async receivePayment(input: ReceivePaymentInput): Promise<WalletOperationResult> {
     const currency = this.#resolveCurrency(input.currency);
     const amount = validatePositiveMinor(input.amountMinor, "amountMinor");
     const target = this.#destinationAccount(input.destination, currency);
-    return this.#runIdempotent(
+    const clearing = this.providerClearingAccountId(currency);
+    const memo = input.memo ?? "Provider payment received";
+    const result = await this.#runIdempotent(
+      "ledger",
       input.idempotencyKey,
-      `receivePayment:${target}:${currency}:${amount}`,
-      () => {
-        const clearing = this.providerClearingAccountId(currency);
-        const transaction = this.#post(
-          currency,
-          input.memo ?? "Provider payment received",
-          [
-            { accountId: clearing, direction: "debit", amount },
-            { accountId: target, direction: "credit", amount },
-          ],
-          input.idempotencyKey,
-        );
-        return { transaction, balanceMinor: this.accountBalance(target) };
+      `receivePayment:${target}:${currency}:${amount}:${memo}`,
+      async (tx) => {
+        const transaction = await this.#postEntries(tx, currency, memo, [
+          { accountId: clearing, direction: "debit", amount },
+          { accountId: target, direction: "credit", amount },
+        ]);
+        return {
+          value: {
+            transaction,
+            balanceMinor: await this.#balanceInTx(tx, target),
+          },
+          resultReference: transaction.id,
+        };
+      },
+      async (tx, record) => {
+        const transaction = await this.#requireTransaction(tx, record.resultReference);
+        return {
+          transaction,
+          balanceMinor: await this.#balanceInTx(tx, target),
+        };
       },
     );
+    this.recordCommittedTransaction(result.transaction);
+    return result;
   }
 
   async spend(input: SpendInput): Promise<WalletOperationResult> {
     const currency = this.#resolveCurrency(input.currency);
     const amount = validatePositiveMinor(input.amountMinor, "amountMinor");
+    const wallet = this.walletAccountId(input.userId, currency);
     const target =
       input.merchantId === undefined
         ? this.revenueAccountId(currency)
         : this.merchantAccountId(input.merchantId, currency);
-    return this.#runIdempotent(
+    const memo = input.memo ?? "Wallet spend";
+    const result = await this.#runIdempotent(
+      "ledger",
       input.idempotencyKey,
-      `spend:${input.userId}:${target}:${currency}:${amount}`,
-      () => {
-        const wallet = this.walletAccountId(input.userId, currency);
-        this.#assertFundsAvailable(wallet, amount);
-        const transaction = this.#post(
-          currency,
-          input.memo ?? "Wallet spend",
-          [
-            { accountId: wallet, direction: "debit", amount },
-            { accountId: target, direction: "credit", amount },
-          ],
-          input.idempotencyKey,
-        );
-        return { transaction, balanceMinor: this.accountBalance(wallet) };
+      `spend:${wallet}:${target}:${currency}:${amount}:${memo}`,
+      async (tx) => {
+        const transaction = await this.#postEntries(tx, currency, memo, [
+          { accountId: wallet, direction: "debit", amount },
+          { accountId: target, direction: "credit", amount },
+        ]);
+        return {
+          value: {
+            transaction,
+            balanceMinor: await this.#balanceInTx(tx, wallet),
+          },
+          resultReference: transaction.id,
+        };
+      },
+      async (tx, record) => {
+        const transaction = await this.#requireTransaction(tx, record.resultReference);
+        return {
+          transaction,
+          balanceMinor: await this.#balanceInTx(tx, wallet),
+        };
       },
     );
+    this.recordCommittedTransaction(result.transaction);
+    return result;
   }
 
   async transfer(input: TransferInput): Promise<WalletOperationResult> {
     const currency = this.#resolveCurrency(input.currency);
     const amount = validatePositiveMinor(input.amountMinor, "amountMinor");
-    return this.#runIdempotent(
+    const from = this.walletAccountId(input.fromUserId, currency);
+    const to = this.walletAccountId(input.toUserId, currency);
+    const memo = input.memo ?? "Wallet transfer";
+    const result = await this.#runIdempotent(
+      "ledger",
       input.idempotencyKey,
-      `transfer:${input.fromUserId}:${input.toUserId}:${currency}:${amount}`,
-      () => {
-        const from = this.walletAccountId(input.fromUserId, currency);
-        const to = this.walletAccountId(input.toUserId, currency);
-        this.#assertFundsAvailable(from, amount);
-        const transaction = this.#post(
-          currency,
-          input.memo ?? "Wallet transfer",
-          [
-            { accountId: from, direction: "debit", amount },
-            { accountId: to, direction: "credit", amount },
-          ],
-          input.idempotencyKey,
-        );
-        return { transaction, balanceMinor: this.accountBalance(from) };
+      `transfer:${from}:${to}:${currency}:${amount}:${memo}`,
+      async (tx) => {
+        const transaction = await this.#postEntries(tx, currency, memo, [
+          { accountId: from, direction: "debit", amount },
+          { accountId: to, direction: "credit", amount },
+        ]);
+        return {
+          value: {
+            transaction,
+            balanceMinor: await this.#balanceInTx(tx, from),
+          },
+          resultReference: transaction.id,
+        };
+      },
+      async (tx, record) => {
+        const transaction = await this.#requireTransaction(tx, record.resultReference);
+        return {
+          transaction,
+          balanceMinor: await this.#balanceInTx(tx, from),
+        };
       },
     );
+    this.recordCommittedTransaction(result.transaction);
+    return result;
   }
 
   async requestWithdrawal(input: WithdrawalRequestInput): Promise<WithdrawalOperationResult> {
     const currency = this.#resolveCurrency(input.currency);
     const amount = validatePositiveMinor(input.amountMinor, "amountMinor");
-    return this.#runIdempotent(
+    const wallet = this.walletAccountId(input.userId, currency);
+    const clearing = this.providerClearingAccountId(currency);
+    const result = await this.#runIdempotent(
+      "ledger",
       input.idempotencyKey,
-      `withdrawal:${input.userId}:${currency}:${amount}`,
-      async () => {
-        const wallet = this.walletAccountId(input.userId, currency);
-        this.#assertFundsAvailable(wallet, amount);
-        const transaction = this.#post(
-          currency,
-          "Withdrawal request",
-          [
-            { accountId: wallet, direction: "debit", amount },
-            { accountId: this.providerClearingAccountId(currency), direction: "credit", amount },
-          ],
-          input.idempotencyKey,
-        );
+      `withdrawal:${input.userId}:${currency}:${amount}:${input.destination ?? ""}`,
+      async (tx) => {
+        const transaction = await this.#postEntries(tx, currency, "Withdrawal request", [
+          { accountId: wallet, direction: "debit", amount },
+          { accountId: clearing, direction: "credit", amount },
+        ]);
         const timestamp = this.#now().toISOString();
         const withdrawal: WithdrawalRequestRecord = {
           id: `wdr_${randomUUID()}`,
@@ -348,14 +429,34 @@ export class LedgerService {
           createdAt: timestamp,
           updatedAt: timestamp,
         };
-        await this.#storage?.withdrawals.saveWithdrawal(withdrawal);
+        await tx.withdrawals.saveWithdrawal(withdrawal);
+        return {
+          value: {
+            transaction,
+            balanceMinor: await this.#balanceInTx(tx, wallet),
+            withdrawal,
+          },
+          resultReference: withdrawal.id,
+        };
+      },
+      async (tx, record) => {
+        const withdrawal = await tx.withdrawals.getWithdrawal(record.resultReference);
+        if (!withdrawal) {
+          throw new LedgerServiceError(
+            "idempotency_result_missing",
+            `Withdrawal ${record.resultReference} was not found`,
+          );
+        }
+        const transaction = await this.#requireTransaction(tx, withdrawal.transactionId);
         return {
           transaction,
-          balanceMinor: this.accountBalance(wallet),
+          balanceMinor: await this.#balanceInTx(tx, wallet),
           withdrawal,
         };
       },
     );
+    this.recordCommittedTransaction(result.transaction);
+    return result;
   }
 
   async settle(input: SettlementInput): Promise<WalletOperationResult> {
@@ -365,36 +466,44 @@ export class LedgerService {
     if (fee > amount) {
       throw new LedgerServiceError("invalid_fee", "feeMinor must not exceed amountMinor");
     }
-    return this.#runIdempotent(
+    const source =
+      input.escrowId === undefined
+        ? this.providerClearingAccountId(currency)
+        : this.escrowAccountId(input.escrowId, currency);
+    const merchant = this.merchantAccountId(input.merchantId, currency);
+    const revenue = this.revenueAccountId(currency);
+    const memo = input.memo ?? "Merchant settlement";
+    const entries: EntryInput[] = [{ accountId: source, direction: "debit", amount }];
+    if (amount - fee > 0) {
+      entries.push({ accountId: merchant, direction: "credit", amount: amount - fee });
+    }
+    if (fee > 0) {
+      entries.push({ accountId: revenue, direction: "credit", amount: fee });
+    }
+    const result = await this.#runIdempotent(
+      "ledger",
       input.idempotencyKey,
-      `settle:${input.merchantId}:${input.escrowId ?? "clearing"}:${currency}:${amount}:${fee}`,
-      () => {
-        const source =
-          input.escrowId === undefined
-            ? this.providerClearingAccountId(currency)
-            : this.escrowAccountId(input.escrowId, currency);
-        const merchant = this.merchantAccountId(input.merchantId, currency);
-        const revenue = this.revenueAccountId(currency);
-        const entries: Array<{
-          accountId: string;
-          direction: "debit" | "credit";
-          amount: number;
-        }> = [{ accountId: source, direction: "debit", amount }];
-        if (amount - fee > 0) {
-          entries.push({ accountId: merchant, direction: "credit", amount: amount - fee });
-        }
-        if (fee > 0) {
-          entries.push({ accountId: revenue, direction: "credit", amount: fee });
-        }
-        const transaction = this.#post(
-          currency,
-          input.memo ?? "Merchant settlement",
-          entries,
-          input.idempotencyKey,
-        );
-        return { transaction, balanceMinor: this.accountBalance(merchant) };
+      `settle:${input.merchantId}:${input.escrowId ?? "clearing"}:${currency}:${amount}:${fee}:${memo}`,
+      async (tx) => {
+        const transaction = await this.#postEntries(tx, currency, memo, entries);
+        return {
+          value: {
+            transaction,
+            balanceMinor: await this.#balanceInTx(tx, merchant),
+          },
+          resultReference: transaction.id,
+        };
+      },
+      async (tx, record) => {
+        const transaction = await this.#requireTransaction(tx, record.resultReference);
+        return {
+          transaction,
+          balanceMinor: await this.#balanceInTx(tx, merchant),
+        };
       },
     );
+    this.recordCommittedTransaction(result.transaction);
+    return result;
   }
 
   async postBalanced(
@@ -410,14 +519,39 @@ export class LedgerService {
     idempotencyKey: string,
     signature: string,
   ): Promise<LedgerTransaction> {
-    return this.#runIdempotent(idempotencyKey, signature, () => {
-      const currency = this.#resolveCurrency(input.currency);
-      const entries = input.entries.map((entry) => ({
-        ...entry,
-        amount: validatePositiveMinor(entry.amount, "entry.amount"),
-      }));
-      return this.#post(currency, input.memo, entries);
-    });
+    const currency = this.#resolveCurrency(input.currency);
+    const entries = input.entries.map((entry) => ({
+      ...entry,
+      amount: validatePositiveMinor(entry.amount, "entry.amount"),
+    }));
+    const result = await this.#runIdempotent(
+      "ledger",
+      idempotencyKey,
+      signature,
+      async (tx) => {
+        const transaction = await this.#postEntries(tx, currency, input.memo, entries);
+        return { value: transaction, resultReference: transaction.id };
+      },
+      async (tx, record) => this.#requireTransaction(tx, record.resultReference),
+    );
+    this.recordCommittedTransaction(result);
+    return result;
+  }
+
+  async postBalancedWithinTransaction(
+    tx: PaymentsStorageAdapter,
+    input: {
+      readonly currency: string;
+      readonly memo: string;
+      readonly entries: readonly EntryInput[];
+    },
+  ): Promise<LedgerTransaction> {
+    const currency = this.#resolveCurrency(input.currency);
+    const entries = input.entries.map((entry) => ({
+      ...entry,
+      amount: validatePositiveMinor(entry.amount, "entry.amount"),
+    }));
+    return this.#postEntries(tx, currency, input.memo, entries);
   }
 
   assertFundsAvailable(accountId: string, amount: number): void {
@@ -425,32 +559,231 @@ export class LedgerService {
     this.#assertFundsAvailable(accountId, value);
   }
 
-  #runIdempotent<T>(key: string, signature: string, action: () => T | Promise<T>): Promise<T> {
+  async #runIdempotent<T>(
+    scope: string,
+    key: string,
+    signature: string,
+    action: (tx: PaymentsStorageAdapter) => Promise<IdempotentOutcome<T>>,
+    resolveExisting: (
+      tx: PaymentsStorageAdapter,
+      record: { readonly resultReference: string },
+    ) => Promise<T>,
+  ): Promise<T> {
     if (key.length === 0) {
-      return Promise.reject(
-        new LedgerServiceError("missing_idempotency_key", "idempotencyKey is required"),
-      );
+      throw new LedgerServiceError("missing_idempotency_key", "idempotencyKey is required");
     }
-    const existing = this.#idempotency.get(key);
-    if (existing) {
-      if (existing.signature !== signature) {
-        return Promise.reject(
-          new LedgerServiceError(
+    const requestHash = createHash("sha256").update(signature).digest("hex");
+    return this.#storage.withTransaction(async (tx) => {
+      const existing = await tx.idempotency.get(scope, key);
+      if (existing) {
+        if (existing.requestHash !== requestHash) {
+          throw new LedgerServiceError(
             "idempotency_conflict",
             `idempotencyKey ${key} was used for a different operation`,
-          ),
-        );
+          );
+        }
+        if (existing.status !== "completed" || existing.resultReference === null) {
+          throw new LedgerServiceError(
+            "idempotency_in_progress",
+            `idempotencyKey ${key} has no completed result`,
+          );
+        }
+        return resolveExisting(tx, { resultReference: existing.resultReference });
       }
-      return existing.promise as Promise<T>;
-    }
-    const promise = Promise.resolve().then(action);
-    this.#idempotency.set(key, { signature, promise });
-    promise.catch(() => {
-      if (this.#idempotency.get(key)?.promise === promise) {
-        this.#idempotency.delete(key);
+      const createdAt = this.#now().toISOString();
+      const inserted = await tx.idempotency.insertIfAbsent({
+        scope,
+        key,
+        requestHash,
+        resultReference: null,
+        status: "pending",
+        createdAt,
+      });
+      if (!inserted) {
+        const raced = await tx.idempotency.get(scope, key);
+        if (!raced) {
+          throw new LedgerServiceError(
+            "idempotency_in_progress",
+            `idempotencyKey ${key} could not be read after insert conflict`,
+          );
+        }
+        if (raced.requestHash !== requestHash) {
+          throw new LedgerServiceError(
+            "idempotency_conflict",
+            `idempotencyKey ${key} was used for a different operation`,
+          );
+        }
+        if (raced.status !== "completed" || raced.resultReference === null) {
+          throw new LedgerServiceError(
+            "idempotency_in_progress",
+            `idempotencyKey ${key} has no completed result`,
+          );
+        }
+        return resolveExisting(tx, { resultReference: raced.resultReference });
       }
+      const outcome = await action(tx);
+      await tx.idempotency.save({
+        scope,
+        key,
+        requestHash,
+        resultReference: outcome.resultReference,
+        status: "completed",
+        createdAt,
+      });
+      return outcome.value;
     });
-    return promise;
+  }
+
+  async #postEntries(
+    tx: PaymentsStorageAdapter,
+    currency: string,
+    memo: string,
+    entries: readonly EntryInput[],
+  ): Promise<LedgerTransaction> {
+    if (entries.length < 2) {
+      throw new LedgerServiceError(
+        "invalid_transaction",
+        "a ledger transaction needs at least two entries",
+      );
+    }
+    let debits = 0;
+    let credits = 0;
+    for (const entry of entries) {
+      if (entry.direction === "debit") debits += entry.amount;
+      else credits += entry.amount;
+    }
+    if (debits !== credits) {
+      throw new LedgerServiceError(
+        "unbalanced_transaction",
+        `debits (${debits}) must equal credits (${credits})`,
+      );
+    }
+
+    const timestamp = this.#now().toISOString();
+    const transactionId = `txn_${randomUUID()}`;
+    const transaction = postLedgerTransaction({
+      id: transactionId,
+      postedAt: timestamp,
+      currency,
+      memo,
+      entries: entries.map((entry, index) => ({
+        id: `${transactionId}_${index}`,
+        accountId: entry.accountId,
+        direction: entry.direction,
+        amount: entry.amount,
+      })),
+    });
+
+    const accountIds = [...new Set(entries.map((entry) => entry.accountId))].sort();
+    for (const accountId of accountIds) {
+      const kind = accountKindFromId(accountId);
+      const type: LedgerAccountType = kind ? accountDefinition(kind).type : "asset";
+      await tx.ledger.ensureAccount?.({
+        id: accountId,
+        name: accountId,
+        type,
+        currency,
+      });
+    }
+
+    const deltas = new Map<string, number>();
+    for (const entry of entries) {
+      const kind = accountKindFromId(entry.accountId);
+      if (!kind || !PROJECTED_KINDS.has(kind)) {
+        continue;
+      }
+      const delta = entry.direction === "credit" ? entry.amount : -entry.amount;
+      deltas.set(entry.accountId, (deltas.get(entry.accountId) ?? 0) + delta);
+    }
+
+    const lockedBalances = new Map<
+      string,
+      { readonly accountId: string; readonly balanceMinor: number; readonly currency: string }
+    >();
+    for (const accountId of [...deltas.keys()].sort()) {
+      const locked = await tx.balances.lock(accountId, currency, timestamp);
+      lockedBalances.set(accountId, locked);
+    }
+
+    const updatedBalances: Array<{
+      readonly accountId: string;
+      readonly currency: string;
+      readonly balanceMinor: number;
+      readonly updatedAt: string;
+    }> = [];
+    for (const accountId of [...deltas.keys()].sort()) {
+      const locked = lockedBalances.get(accountId);
+      if (!locked) continue;
+      const delta = deltas.get(accountId) ?? 0;
+      const kind = accountKindFromId(accountId);
+      const nextBalance = locked.balanceMinor + delta;
+      if (nextBalance < 0) {
+        this.#assertOverdraftAllowed(accountId, kind, locked.balanceMinor, -delta, nextBalance);
+      }
+      updatedBalances.push({
+        accountId,
+        currency,
+        balanceMinor: nextBalance,
+        updatedAt: timestamp,
+      });
+    }
+
+    await tx.ledger.appendTransaction(transaction);
+    for (const balance of updatedBalances) {
+      await tx.balances.save(balance);
+    }
+    return transaction;
+  }
+
+  #assertOverdraftAllowed(
+    accountId: string,
+    kind: AccountKind | null,
+    currentBalance: number,
+    debitAmount: number,
+    nextBalance: number,
+  ): void {
+    const walletPolicy = this.#config?.payments.wallet;
+    const allowOverdraft = kind === "user_wallet" && walletPolicy?.allowOverdraft === true;
+    const maxOverdraft = walletPolicy?.maxOverdraftMinor ?? 0;
+    if (allowOverdraft && nextBalance >= -maxOverdraft) {
+      return;
+    }
+    throw new LedgerServiceError(
+      "insufficient_funds",
+      `Wallet ${accountId} has ${currentBalance} minor units but ${debitAmount} is required`,
+    );
+  }
+
+  async #balanceInTx(tx: PaymentsStorageAdapter, accountId: string): Promise<number> {
+    const kind = accountKindFromId(accountId);
+    if (kind && PROJECTED_KINDS.has(kind)) {
+      const projected = await tx.balances.get(accountId);
+      if (projected) {
+        return projected.balanceMinor;
+      }
+    }
+    const normal: NormalBalance = kind ? accountDefinition(kind).normalBalance : "debit";
+    return tx.ledger.getAccountBalance(accountId, normal);
+  }
+
+  async #requireTransaction(
+    tx: PaymentsStorageAdapter,
+    transactionId: string | null,
+  ): Promise<LedgerTransaction> {
+    if (transactionId === null) {
+      throw new LedgerServiceError(
+        "idempotency_result_missing",
+        "Stored idempotency result has no transaction reference",
+      );
+    }
+    const transaction = await tx.ledger.getTransaction(transactionId);
+    if (!transaction) {
+      throw new LedgerServiceError(
+        "idempotency_result_missing",
+        `Ledger transaction ${transactionId} was not found`,
+      );
+    }
+    return transaction;
   }
 
   #destinationAccount(destination: WalletDestination, currency: string): string {
@@ -462,32 +795,6 @@ export class LedgerService {
       case "escrow_holding":
         return this.escrowAccountId(destination.escrowId, currency);
     }
-  }
-
-  #post(
-    currency: string,
-    memo: string,
-    entries: readonly {
-      readonly accountId: string;
-      readonly direction: "debit" | "credit";
-      readonly amount: number;
-    }[],
-    _idempotencyKey?: string,
-  ): LedgerTransaction {
-    this.#sequence += 1;
-    const transactionId = `txn_${randomUUID()}`;
-    return this.ledger.post({
-      id: transactionId,
-      postedAt: this.#now().toISOString(),
-      currency,
-      memo,
-      entries: entries.map((entry, index) => ({
-        id: `${transactionId}_${this.#sequence}_${index}`,
-        accountId: entry.accountId,
-        direction: entry.direction,
-        amount: entry.amount,
-      })),
-    });
   }
 
   #assertFundsAvailable(accountId: string, amount: number): void {

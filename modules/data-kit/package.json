@@ -15,6 +15,7 @@
   "files": [
     "dist",
     "openapi.json",
+    "scripts",
     "README.md"
   ],
   "scripts": {

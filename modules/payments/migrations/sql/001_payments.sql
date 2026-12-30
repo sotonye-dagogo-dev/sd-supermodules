@@ -63,8 +63,12 @@ CREATE TABLE IF NOT EXISTS processed_webhook_events (
   next_retry_at TIMESTAMPTZ,
   completed_at TIMESTAMPTZ,
   last_error_code TEXT,
-  result JSONB
+  result JSONB,
+  UNIQUE (provider, event_id)
 );
+
+CREATE UNIQUE INDEX IF NOT EXISTS processed_webhook_events_provider_event_idx
+  ON processed_webhook_events (provider, event_id);
 
 CREATE INDEX IF NOT EXISTS processed_webhook_events_retry_idx
   ON processed_webhook_events (status, next_retry_at);

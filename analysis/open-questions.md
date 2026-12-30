@@ -1,13 +1,13 @@
 # Open Questions and Flags
 
-Last updated: 2026-12-26.
+Last updated: 2026-12-30.
 
 ## Resolved
 
 1. **Secret management.** How do host projects supply provider keys safely?
    Resolution: keys enter through one server-side config object. They never enter client code. See `modules/shared/src/secrets/server-config.ts`.
 2. **Database schema ownership.** How do hosts run module migrations?
-   Resolution: the module owns no database. It ships reference SQL and Prisma migrations. The host runs them. See `modules/shared/migrations/`.
+   Resolution: the module owns no database. It ships reference SQL and Prisma migrations. The host runs them. See `modules/shared/migrations/` and `modules/shared/docs/migrations.md`. Status: `owner-confirmed` for Postgres as the v1 integration database; `verified-in-code` for the reference migrations.
 3. **Framework update 4.2.1.** Is there a real upstream `4.2.1` release?
    Resolution: Upstream published `4.2.1` with runner browser awareness. Applied on 2026-12-25 with `pull-template-update.md`. See `CHANGELOG.md`.
 4. **Design system source.** Where is the owner design system that the default tokens must come from?
@@ -16,17 +16,20 @@ Last updated: 2026-12-26.
    Resolution: the inspected commit `e549406` has no ad slot code. Treat Along as greenfield for ads and as the ads pilot. No live ad claim is made.
 6. **Transact Store access.** Which analysis repos could not be read, and what access do you need?
    Resolution: Transact Store will be rebooted. Analysis is skipped and no access is needed. Treat the reboot as a greenfield consumer of all modules. See `analysis/Transact-Store.md`.
+7. **Copyright holder.** Who is the copyright holder in `LICENSE`?
+   Resolution: `Sotonye Dagogo`, year 2026. Status: `owner-confirmed`.
+8. **Package names and scopes.** Which npm and Python names are kept?
+   Resolution: keep the npm scope `@sd-supermodules` and the Python package name `sd-data-kit` (distribution name `sd-supermodules-data-kit`). Publishing stays dry-run only. Status: `owner-confirmed`.
+9. **Monnify evidence.** Has Crellab verified a real Monnify webhook?
+   Resolution: the owner does not know if Crellab ever verified a real Monnify webhook. Monnify stays `test mode only` and `unverified`. The provider documentation rule is HMAC-SHA512 over the raw body with the client secret key. The Crellab disagreement is recorded in `modules/payments/PRD.md`. Status: `owner-confirmed` for the status; `unverified` for live evidence.
+10. **myharvesthub repo and website.** What are the canonical repo and website names?
+    Resolution: repo `sotonye-dagogo-dev/harvesthub-reboot`; website `myharvesthub.com`. Status: `owner-confirmed`.
+11. **Sample webhooks.** Are there real webhook samples?
+    Resolution: no real samples exist yet. Use documented provider examples and label them `unverified-live`. Status: `owner-confirmed`.
 
 ## Open for the owner
 
-1. **Copyright holder.** `LICENSE` says `My Mobile Dev Hub`. Who is the correct copyright holder?
-2. **Package names and scopes.** Should the npm and PyPI packages use the `@sd-supermodules` scope and the `sd-supermodules` name?
-   Current default: `@sd-supermodules/shared`, `@sd-supermodules/ads`, `@sd-supermodules/payments`, `@sd-supermodules/data-kit-client`, and Python package `sd-supermodules-data-kit`.
-3. **Monnify naming check and live access.** Docs use adapter id `monnify` and label `Moniepoint (Monnify)`. Please check the provider dashboard for the name. Live access for Moniepoint (Monnify) needs owner confirmation. The adapter stays `test mode only` until the owner confirms a live transaction.
-4. **myharvesthub repo mapping.** Is `sotonye-dagogo-dev/harvesthub-reboot` the canonical myharvesthub repo?
-   Current default: yes. It is the reference base for payments and ads.
-5. **Sanitized webhook payloads.** Can the owner provide sanitized real webhook payload samples from myharvesthub and Crellab?
-   The repo uses sanitized shapes from inspected code paths. Replace them with real sanitized samples if fields differ.
-6. **AdSense approval and policy pages.** Which host projects have AdSense approval, and which privacy, consent, and policy pages exist?
-   Current default: house ads only until the owner confirms approval for a host.
-7. **CI workflow copy and ownership.** Agents do not commit `.github/workflows/`. The owner copied the workflow files into `.github/workflows/` and removed `ci/`. The owner keeps control of future workflow changes.
+1. **Monnify live check.** Confirm the webhook signature with a real test webhook from the Monnify dashboard and confirm the provider label. Live access and live transactions stay blocked until the owner confirms them. Monnify stays `test mode only`, `unverified`, and `unverified-live`.
+2. **Real webhook samples.** Can the owner provide sanitized real webhook payload samples from myharvesthub and Crellab? The repo uses documented provider examples until then.
+3. **Live browser UI pass.** The payments and ads UI pass static render and accessibility checks. A live browser pass remains open.
+4. **Host adoption items.** Each host still needs to apply the reference migrations, confirm AdSense approval and policy and consent pages, finish cutover parity sign-off, and adopt the new peer dependency and API guard settings. The owner must copy `ci/ci.yml` into `.github/workflows/` and then delete `ci/` because agents cannot edit `.github/workflows/`.

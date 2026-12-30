@@ -273,3 +273,36 @@ Completed Directive Set Slice 1 tasks C1, C2, C3, C4, C5, C6, C6t, C7, C8, C9, C
 
 **Next Sprint Focus:**
 Owner review of manifest and generate-script additions, PDF v1.1 and v2 UI work, data-kit v2 event sources and dashboard, and open owner questions.
+
+---
+
+## [2026-12-30] - Hardening Directive H1 to H.Final
+
+**Summary:**
+Completed hardening directive tasks H1, H2a to H2e, H3, H4, H5, H6, H7, and H.Final on `develop`. Fixed Monnify webhook verification and added known-answer tests. Added durable schema, transactions, a Postgres reference adapter, and 12 integration tests. Staged CI with a Postgres 16 service and audit step. Moved React to optional peers, shipped the Tailwind v4 CSS file, upgraded Vitest, recorded the audit risk, guarded the data-kit HTTP API, and applied owner housekeeping decisions. Full QA passed.
+
+**Completed:**
+
+- H1: Monnify HMAC-SHA512 raw-body verification with constant-time compare and fixed openssl known-answer tests for Monnify and Paystack. Marked Monnify `test mode only` and `unverified` and recorded the Crellab disagreement.
+- H2a: Added `idempotency_keys`, `wallet_balances`, append-only ledger triggers, deferred balanced-transaction triggers, webhook uniqueness, ads dedupe constraints, Prisma raw SQL triggers, migration docs, and schema parity tests.
+- H2b: Added `withTransaction` to shared and payments storage with transactional ledger, escrow, idempotency, balance row-lock checks, repeatable-read reconciliation, memory adapter rollback and serialization, and shared contracts.
+- H2c: Added the `pg` Postgres reference adapter with parameterized queries and server-only database config stripped from public config.
+- H2d: Added 12 gated Postgres integration tests. They passed against local Postgres 18 and skip cleanly without `DATABASE_URL`.
+- H2e: Staged `ci/ci.yml` with Postgres 16 service, `DATABASE_URL`, integration test, and audit steps. `.github/workflows/` unchanged.
+- H3: React and React DOM are optional peer dependencies `>=18 <20` in ads and payments; React 19 and types stay dev dependencies; smoke tests pass.
+- H4: Shared package ships `styles/tailwind-v4.css` with export entry, pack test, and adoption import line.
+- H5: Upgraded `vitest` and `@vitest/coverage-v8` to 5.1.2, added `audit:ci`, and recorded the accepted moderate dev-only finding in `docs/security-notes.md`.
+- H6: Added data-kit API bearer token guard, public bind refusal with `--insecure`, optional CORS allowed origins, tests, warning docs, and the approved manifest change.
+- H7: Applied LICENSE holder `Sotonye Dagogo` for 2026, updated open questions, myharvesthub repo and website names, security notes, PRD logs, status, task queue, and QA profile.
+
+**Key Changes:**
+
+- Ledger postings, balance projection, and idempotency writes share one storage transaction with a row lock on the wallet balance row.
+- Default wallet balances cannot go below zero in the database. The overdraft variant is documented.
+- Only authorized dependency changes were made: `pg`, `@types/pg`, patched `vitest` and `@vitest/coverage-v8`, and the React optional peer move.
+- Postgres integration tests require `DATABASE_URL`; local QA used Postgres 18 and staged CI uses Postgres 16.
+- The data-kit API refuses a non-loopback bind without a token unless `--insecure` is passed.
+- `ci/ci.yml` is staged for the owner because agents cannot edit `.github/workflows/`.
+
+**Next Sprint Focus:**
+Owner copies `ci/ci.yml`, runs host migrations and Prisma trigger step, confirms Monnify with a real test webhook, provides real sanitized webhook samples, schedules a live browser UI pass, and handles host adoption items.

@@ -39,6 +39,13 @@ def test_cli_help_text():
         assert command_exit.value.code == 0
 
 
+def test_cli_serve_refuses_public_bind_without_token(monkeypatch, capsys):
+    monkeypatch.delenv("SD_DATA_KIT_TOKEN", raising=False)
+    code = cli.main(["serve", "--host", "0.0.0.0", "--port", "0"])
+    assert code == 1
+    assert "Refusing to bind" in capsys.readouterr().err
+
+
 def test_cli_profile_writes_json(tmp_path: Path, capsys):
     data, _ = write_inputs(tmp_path)
     code = cli.main(["profile", str(data), "--output", str(tmp_path / "out")])
