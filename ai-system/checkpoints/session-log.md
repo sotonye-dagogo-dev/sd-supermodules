@@ -2,8 +2,8 @@
 
 > **Metadata**
 >
-> - last-updated-by: cloud-session (execute-feature C1 to C.D, sync-context, and update-ai-system)
-> - last-verified-against-code: 2026-12-27
+> - last-updated-by: cloud-session (plan-feature hardening directive)
+> - last-verified-against-code: 2026-12-29
 > - staleness-policy: append-only - never modify past entries
 
 > **Overview:** Append-only running log of development sessions.
@@ -994,3 +994,53 @@ Directive Set Slice 1 tasks A1 to A.D, B1 to B.D, and C1 to C.D are complete. Ow
 - chain: execute-feature.md -> update-ai-system.md | ran
 - chain: sync-context.md -> checkpoints/in-progress.md | ran
 - chain: update-ai-system.md -> None | ran
+
+## Session 14 - 2026-12-29
+
+### plan-feature.md
+
+**Completed:**
+Ran `ai-system/commands/plan-feature.md` for `ai-system/planning/hardening-directive.md` on `develop`. Wrote the preflight receipt, impact analysis, and QA plan. Planning only. No implementation code changed.
+
+- Wrote `ai-system/planning/hardening-plan.md` with feature summary, current code facts, affected modules and files, architecture impact for H1 to H7, data flow, UI and UX alignment, risks and edge cases, QA plan with change tiers and gates, task order, and dependency changes.
+- Appended the hardening tasks to `ai-system/planning/task-queue.md` and set `last-synced` to 2026-12-29.
+
+Tasks added and why:
+
+- **H1** `[M]`: Fix the Monnify webhook signature rule and add independent known-answer tests for Monnify and Paystack. The current Monnify verifier uses `SHA-512(secret + rawBody)` and the tests sign with the same helper, so the tests cannot catch a wrong rule. Mark Monnify `test mode only` and `unverified`. Add an open question for a real test webhook.
+- **H2a** `[L]`: Add the schema pieces needed for real persistence: idempotency keys, wallet balance projection, append-only and balanced ledger triggers, webhook unique key, ads dedupe alignment, Prisma raw SQL triggers, and a SQL and Prisma parity test. Current ledger state and idempotency live in memory, and the tables have no database-level guards.
+- **H2b** `[L]`: Add `withTransaction` to the payments and shared storage interfaces and move ledger, escrow, webhook, and idempotency state out of in-memory maps. Current replay and balance checks have no transaction boundary, so parallel calls can double spend or double process.
+- **H2c** `[L]`: Build the Postgres reference adapter with `pg` and a server-only database config field. The directive chooses Postgres as the only v1 integration target and authorizes `pg` and `@types/pg`.
+- **H2d** `[L]`: Add the 12 Postgres integration cases for migrations, concurrency, idempotency, replay, atomicity, append-only, balance rule, escrow, reconciliation, ads dedupe, and schema parity. Tests skip cleanly when `DATABASE_URL` is unset.
+- **H2e** `[S]`: Stage `ci/ci.yml` with a Postgres 16 service, `DATABASE_URL`, and an integration test step. Agents must not edit `.github/workflows/`.
+- **H3** `[M]`: Move React and React DOM to optional peer dependencies `>=18 <20` in ads and payments. Current manifests list React as a regular dependency, which can add a second React copy for headless hosts.
+- **H4** `[S]`: Add `styles` to the shared package `files` and export `./styles/tailwind-v4.css`. The CSS file exists but is not in the package contents.
+- **H5** `[M]`: Patch `vitest` and `@vitest/coverage-v8`, run the audit, add `audit:ci`, update the QA profile, stage the CI audit step, and record accepted risks. Only authorized dependency changes are allowed.
+- **H6** `[M]`: Add an optional bearer token guard, public bind refusal with `--insecure`, and a CORS allowed-origins option to the data-kit API. The current API has no auth guard, no public bind refusal, and no CORS option. Record the approved manifest generator script change in the PRD.
+- **H7** `[S]`: Apply the owner decisions to LICENSE, open questions, analysis, parity docs, security notes, PRD change logs, status, task queue, and QA profile. Run last.
+- **H.Final** `[M]`: Run full hardening QA, check Postgres tests when available, verify the final done checklist, and write the handoff summary.
+
+**Files Modified:**
+- `ai-system/planning/hardening-plan.md` - new plan artifact with impact analysis, risks, data flow, and QA plan.
+- `ai-system/planning/task-queue.md` - appended sized H1 to H7 and H.Final tasks with dependencies and done-when criteria, and updated `last-synced`.
+- `ai-system/checkpoints/in-progress.md` - preflight receipt, then cleared to idle.
+- `ai-system/checkpoints/session-log.md` - this trace and chain ledger.
+
+**Next Task:**
+Run `execute-feature.md` for H1 and H2 first. H2 may use a separate branch. Then run H3 to H6 after H1 and H2 merge, then H7, then H.Final.
+
+**Assumptions Made:**
+- H1 follows the Monnify provider documentation. Current code uses SHA-512 of secret plus body. Confirm the rule from provider docs and the Crellab handler before changing code.
+- The default wallet balance projection uses `CHECK (balance_minor >= 0)`. Hosts with overdraft enabled use a documented variant rule.
+- The recommended row lock is `SELECT ... FOR UPDATE` on the wallet balance projection row. A serializable transaction choice is also allowed if the PRD records the reason and the concurrency tests pass.
+- Tests read `DATABASE_URL` only to build the test host config. Library code reads the database connection string from the host config object only.
+- Only `pg`, `@types/pg`, patched `vitest`, and patched `@vitest/coverage-v8` are authorized dependency changes. React moves between dependency sections but is not a new package.
+- The UI quality gate defaults to static mode because the runner has no browser tool. No new screen or component style is added.
+- Data-kit `files` needs `scripts` added because the directive approves the generator scripts and `openapi.json`. The current manifest lists only `openapi.json`.
+- Owner decisions in the directive are final: Postgres only for v1 tests, LICENSE holder Sotonye Dagogo for 2026, npm scope `@sd-supermodules`, Python name `sd-data-kit` with dry-run publish only, Monnify `unverified` and test mode only, documented webhook examples labeled `unverified-live`, and myharvesthub repo `harvesthub-reboot` with website `myharvesthub.com`.
+
+**Chain Ledger:**
+- chain: plan-feature.md -> checkpoints/session-log.md | ran
+
+**Notes / Blockers:**
+No blockers. Planning only. No code, manifest, lockfile, or test file changed. No commit, push, `gh` call, or pull request. Never edit `.github/workflows/`. Run planning checks: writing check and Prettier format check.

@@ -1,9 +1,9 @@
 # Development Task Queue
 
 > **Metadata**
-> - last-updated-by: cloud-session (execute-feature C1 to C.D, sync-context, and update-ai-system)
-> - last-verified-against-code: 2026-12-27
-> - last-synced: 2026-12-27
+> - last-updated-by: cloud-session (plan-feature hardening directive)
+> - last-verified-against-code: 2026-12-29
+> - last-synced: 2026-12-29
 > - staleness-policy: re-verify before each session
 
 > **Overview:** Sprint-level task queue.
@@ -89,6 +89,43 @@ Directive 0 merged. Tasks A1 to A.D, B1 to B.D, and C1 to C.D are complete.
 | C10 | [M] | Generated TypeScript client with mock server tests | C9 | [x] |
 | C11 | [M] | Data-kit docs and three sample datasets | C8, C9, C10 | [x] |
 | C.D | [S] | Run Directive C QA and update status | C1 to C11 | [x] |
+
+---
+
+## Hardening Directive Tasks
+
+Plan details, impact analysis, risks, and QA plan: `ai-system/planning/hardening-plan.md`.
+Run H1 and H2 first. H2 may use a separate branch from H1. Run H3 to H6 after H1 and H2 merge. Run H7 last. Run H.Final after H7. Use one pull request per task. Never edit `.github/workflows/`.
+
+| Id | Size | Task | Depends on | Status |
+| --- | --- | --- | --- | --- |
+| H1 | [M] | Fix Monnify webhook signature and add independent known-answer tests for Monnify and Paystack | none | [ ] |
+| H2a | [L] | Add idempotency, balance projection, append-only and balanced ledger triggers, webhook unique key, ads dedupe alignment, Prisma raw SQL, and schema parity test | none | [ ] |
+| H2b | [L] | Add `withTransaction` boundary and shared contract for memory and Postgres adapters, including persisted idempotency and row-lock balance check | H2a | [ ] |
+| H2c | [L] | Build Postgres reference adapter with `pg` and server-only database config | H2a, H2b | [ ] |
+| H2d | [L] | Add Postgres integration tests for migrations, concurrency, idempotency, replay, atomicity, append-only, balance rule, escrow, reconciliation, ads dedupe, and schema parity | H2a, H2b, H2c | [ ] |
+| H2e | [S] | Stage `ci/ci.yml` with Postgres 16 service, `DATABASE_URL`, and integration test step | H2d | [ ] |
+| H3 | [M] | Move React and React DOM to optional peer dependencies `>=18 <20` in ads and payments | H1, H2e | [ ] |
+| H4 | [S] | Add shared `styles` to package `files` and export `./styles/tailwind-v4.css` | H1, H2e | [ ] |
+| H5 | [M] | Patch `vitest` and `@vitest/coverage-v8`, run audit, add `audit:ci`, update QA profile, stage CI audit step, record accepted risks | H1, H2e | [ ] |
+| H6 | [M] | Add optional data-kit bearer token guard, public bind refusal with `--insecure`, CORS allowed origins option, tests, docs, and approved manifest change | H1, H2e | [ ] |
+| H7 | [S] | Apply owner decisions, update LICENSE, open questions, analysis, parity, security notes, PRDs, status, task queue, and QA profile | H1, H2a, H2b, H2c, H2d, H2e, H3, H4, H5, H6 | [ ] |
+| H.Final | [M] | Run full hardening QA, verify final done checklist, and write handoff summary | H1, H2a, H2b, H2c, H2d, H2e, H3, H4, H5, H6, H7 | [ ] |
+
+**Done when:**
+
+- **H1:** Provider docs and Crellab handler are checked and recorded. Monnify signature rule matches the docs. Known-answer tests use hard-coded expected signatures from an external tool. Wrong secret, altered body, whitespace change, empty signature, and wrong-length signature cases pass. Monnify is marked `test mode only` and `unverified`. An open question asks for a real test webhook.
+- **H2a:** SQL and Prisma define the same tables and columns for each module. Migrations reapply safely. Triggers block ledger update and delete. The deferred check fails unbalanced commits. The webhook unique key exists. Ads dedupe is aligned. The schema parity test passes.
+- **H2b:** The memory adapter passes the shared transaction, idempotency, concurrency, replay, and rollback contract. Ledger and escrow use the storage transaction and persisted idempotency. Same key and same hash returns the first result. Same key and a different hash returns `idempotency_conflict`. The row lock choice is recorded in the payments PRD.
+- **H2c:** The adapter implements the repository interfaces and `withTransaction`. It uses parameterized queries only. It reads the connection string from the host config object. `publicConfig` strips the database config. Library code reads no environment variable. Only `pg` and `@types/pg` are added and the lockfile is updated.
+- **H2d:** All 12 integration cases pass against Postgres 16 when `DATABASE_URL` is set. Tests skip with a clear message when it is unset. Tests use no live provider.
+- **H2e:** `ci/ci.yml` keeps the current Node and Python jobs, adds a Postgres 16 service and an integration step, and passes workflow lint. `.github/workflows/` is unchanged.
+- **H3:** React 19 and both type packages stay in dev dependencies. Both peers are marked optional. `npm ci`, build, tests, and the UI smoke test pass. Built output imports React and does not bundle a second copy. `npm pack --dry-run` lists no React in dependencies. README and PRD change logs are updated.
+- **H4:** The `npm pack --dry-run --json` test lists `styles/tailwind-v4.css`. The export resolves. The adoption guide shows the package import line.
+- **H5:** `npm ci`, build, lint, typecheck, tests, and `npm run audit:ci` pass, or each remaining high finding has a written reason in `docs/security-notes.md`. The audit step is in staged `ci/ci.yml`. Only authorized dependency changes occur.
+- **H6:** No token on loopback works. No token on a public host refuses. `--insecure` permits it. Wrong token gets 401. Correct token works. No CORS header appears by default. An allowed origin gets the CORS header. Warning docs and the PRD manifest approval are updated. Node and Python gates pass.
+- **H7:** LICENSE holder is Sotonye Dagogo for 2026. Open questions are closed and kept as directed. The myharvesthub repo and website names are corrected. Security notes include the H2 and H5 choices. PRD change logs, status, task queue, and QA profile are updated.
+- **H.Final:** Full local QA and `audit:ci` pass. Postgres tests run when `DATABASE_URL` is set, or the handoff states why not. Final done checks pass. The handoff lists tasks done, gate results, Postgres results, decisions, dependency changes, and open owner items.
 
 ---
 

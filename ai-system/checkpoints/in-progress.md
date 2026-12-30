@@ -2,8 +2,8 @@
 
 > **Metadata**
 >
-> - last-updated-by: cloud-session (execute-feature C1 to C.D complete)
-> - last-verified-against-code: 2026-12-27
+> - last-updated-by: cloud-session (plan-feature hardening directive)
+> - last-verified-against-code: 2026-12-29
 > - staleness-policy: this file is overwritten every session - always current
 
 > **Overview:** Tracks work that is currently in progress but not yet complete. Cleared on clean completion.
@@ -12,4 +12,4 @@
 
 **Status:** Idle
 
-No work in progress. Directive Set Slice 1 tasks C1 to C.D are complete and verified. All slice 1 directives A, B, and C are complete. Review the data-kit manifest script and `files` addition and open owner items before merge.
+No work in progress. Planning for the hardening directive is complete. See `ai-system/planning/hardening-plan.md` and `ai-system/planning/task-queue.md` for tasks H1 to H7 and H.Final.
