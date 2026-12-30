@@ -1,5 +1,5 @@
 import { Buffer } from "node:buffer";
-import { createHash } from "node:crypto";
+import { createHmac } from "node:crypto";
 import {
   defineProvider,
   getProviderConfig,
@@ -132,8 +132,8 @@ function requireContractCode(context: MonnifyContext): string {
 }
 
 /**
- * Monnify signs webhooks with SHA-512(secretKey + rawBody) in the
- * monnify-signature header.
+ * Monnify signs webhooks with HMAC-SHA512 over the raw body using the client
+ * secret key in the monnify-signature header.
  */
 export function verifyMonnifyWebhookSignature(
   rawBody: string,
@@ -144,11 +144,12 @@ export function verifyMonnifyWebhookSignature(
     typeof rawBody !== "string" ||
     typeof signature !== "string" ||
     typeof secret !== "string" ||
-    secret.length === 0
+    secret.length === 0 ||
+    signature.length === 0
   ) {
     return false;
   }
-  const expected = createHash("sha512").update(secret).update(rawBody).digest("hex");
+  const expected = createHmac("sha512", secret).update(rawBody).digest("hex");
   return timingSafeHexEqual(expected, signature);
 }
 

@@ -226,3 +226,31 @@ A module promises offline, deterministic, or no-AI behavior in v1.
 
 **Supersedes:** None
 **Superseded by:** None
+
+## [Use independent known-answer tests for webhook signatures]
+
+**Context:**
+H1 found that Monnify tests signed with the same helper that verified, so a wrong rule passed. The Crellab handler also disagreed with the provider docs.
+
+**What We Learned:**
+Compute fixed expected signatures with an external tool such as `openssl`, hard-code them in tests, and include wrong secret, altered body, whitespace, empty, and wrong-length cases. A self-signed test only proves internal consistency.
+
+**Apply When:**
+Testing webhook or request signature verification for any provider.
+
+**Supersedes:** None
+**Superseded by:** None
+
+## [Test transaction behavior on a real database, not only memory]
+
+**Context:**
+H2 moved idempotency and balance checks out of in-memory maps. Memory transaction snapshots cannot prove row locks, database triggers, or SQL uniqueness.
+
+**What We Learned:**
+Run one contract on memory and Postgres adapters, then add gated integration tests on a real database for parallel spends, idempotency races, webhook replay, rollback, triggers, and snapshot isolation. Skip with a clear message when `DATABASE_URL` is unset.
+
+**Apply When:**
+Changing storage transactions, constraints, or concurrency behavior.
+
+**Supersedes:** None
+**Superseded by:** None

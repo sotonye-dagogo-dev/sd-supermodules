@@ -115,13 +115,13 @@ export default {
 ### Tailwind v4 `@theme`
 
 Hosts with Tailwind v4 use `@theme` in CSS and no config file.
-The repo has a generated reference file at `modules/shared/styles/tailwind-v4.css`.
+The package ships the generated reference file as `@sd-supermodules/shared/styles/tailwind-v4.css`.
 The file has an `@theme` block with all default token names.
 Build the same CSS from config with `buildTailwindThemeCss(config)` and write it to the host app.
 
 ```css
 @import "tailwindcss";
-@import "./tailwind-v4.css";
+@import "@sd-supermodules/shared/styles/tailwind-v4.css";
 ```
 
 Import the theme CSS from `buildThemeCss` after the `@theme` block so host overrides and dark mode values win.

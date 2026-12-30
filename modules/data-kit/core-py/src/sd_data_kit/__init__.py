@@ -8,6 +8,8 @@ from .api import (
     DataKitApi,
     RowScopeDenied,
     create_server,
+    is_loopback_host,
+    resolve_api_token,
     serve,
 )
 from .charts import (
@@ -39,7 +41,14 @@ from .engine import (
     create_engine,
     default_engine_name,
 )
-from .errors import DataKitError, DataLoadError, EngineError, ExportError, PipelineError
+from .errors import (
+    ApiStartupError,
+    DataKitError,
+    DataLoadError,
+    EngineError,
+    ExportError,
+    PipelineError,
+)
 from .export import (
     PDF_STATUS,
     build_html_report,
@@ -79,6 +88,7 @@ __all__ = [
     "ApiConfig",
     "ApiRequest",
     "ApiResponse",
+    "ApiStartupError",
     "CHART_FORMAT",
     "ColumnProfile",
     "CommentaryReport",
@@ -122,6 +132,7 @@ __all__ = [
     "export_excel",
     "export_html_report",
     "generate_commentary",
+    "is_loopback_host",
     "iter_records",
     "load_pipeline_config",
     "load_records",
@@ -131,6 +142,7 @@ __all__ = [
     "profile_records",
     "profile_to_dict",
     "profile_to_json",
+    "resolve_api_token",
     "run_pipeline",
     "serve",
     "suggest_charts",

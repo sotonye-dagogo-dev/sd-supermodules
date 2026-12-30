@@ -18,6 +18,7 @@ model LedgerAccount {
   createdAt DateTime @default(now()) @map("created_at")
 
   entries LedgerEntry[]
+  balance WalletBalance?
 
   @@map("ledger_accounts")
 }
@@ -47,8 +48,32 @@ model LedgerEntry {
   transaction LedgerTransaction @relation(fields: [transactionId], references: [id])
   account     LedgerAccount     @relation(fields: [accountId], references: [id])
 
+  @@unique([transactionId, id])
   @@index([accountId, postedAt])
   @@map("ledger_entries")
+}
+
+model IdempotencyKey {
+  scope           String
+  key             String
+  requestHash     String   @map("request_hash")
+  resultReference String?  @map("result_reference")
+  status          String
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  @@unique([scope, key])
+  @@map("idempotency_keys")
+}
+
+model WalletBalance {
+  accountId    String   @id @map("account_id")
+  currency     String   @db.Char(3)
+  balanceMinor BigInt   @default(0) @map("balance_minor")
+  updatedAt    DateTime @default(now()) @map("updated_at")
+
+  account LedgerAccount @relation(fields: [accountId], references: [id])
+
+  @@map("wallet_balances")
 }
 
 model AdSlot {
@@ -86,6 +111,11 @@ model AdEvent {
   slotId     String   @map("slot_id")
   type       String
   occurredAt DateTime @map("occurred_at")
+  dedupeKey  String?  @unique @map("dedupe_key")
+  placement  String?
+  provider   String?
+  viewerId   String?  @map("viewer_id")
+  pageViewId String?  @map("page_view_id")
 
   ad   Ad     @relation(fields: [adId], references: [id])
   slot AdSlot @relation(fields: [slotId], references: [id])

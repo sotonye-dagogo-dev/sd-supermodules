@@ -107,7 +107,8 @@ export function verifyPaystackWebhookSignature(
     typeof rawBody !== "string" ||
     typeof signature !== "string" ||
     typeof secret !== "string" ||
-    secret.length === 0
+    secret.length === 0 ||
+    signature.length === 0
   ) {
     return false;
   }

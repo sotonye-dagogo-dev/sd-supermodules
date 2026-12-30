@@ -12,6 +12,13 @@ class DataKitError(Exception):
         self.code = code
 
 
+class ApiStartupError(DataKitError):
+    """The API refused an unsafe bind configuration."""
+
+    def __init__(self, message: str) -> None:
+        super().__init__(message, code="unsafe_bind")
+
+
 class DataLoadError(DataKitError):
     """A source could not be read within the configured limits."""
 

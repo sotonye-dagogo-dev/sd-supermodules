@@ -2,8 +2,8 @@
 
 > **Metadata**
 >
-> - last-updated-by: cloud-session (execute-feature C1 to C.D)
-> - last-verified-against-code: 2026-12-27
+> - last-updated-by: cloud-session (execute-feature hardening directive H1 to H.Final)
+> - last-verified-against-code: 2026-12-30
 > - staleness-policy: re-verify when scripts, runtime versions, or CI steps change
 
 > **Overview:** Project facts for checking work. Agents read this file first (see `protocols/environment-readiness.md`). Fill what you know. An agent fills the rest by detection and writes it back here. Keep each cell short.
@@ -18,8 +18,8 @@
 | Package manager | npm 11.21.3 |
 | Runtime version | Node >=20, npm >=10, Python >=3.11 |
 | Restore command (from lockfile) | `npm ci`; Python test tools: `python3 -m pip install pytest ruff` |
-| Secrets or variables the tests need | none |
-| Services the integration tests need | none |
+| Secrets or variables the tests need | `DATABASE_URL` only for Postgres integration tests |
+| Services the integration tests need | Postgres 16 for `test:integration`; tests skip cleanly when `DATABASE_URL` is unset |
 
 ## Gates
 
@@ -30,6 +30,8 @@
 | build | `npm run build` | 2, 3 | 2 s | Runs `tsc` in all packages. |
 | unit tests | `npm run test` | 2, 3 | 3 s | Runs Vitest in all packages and pytest for Python. |
 | contract tests | `npm run test:contract` | 2, 3 | 1 s | Runs provider and storage contract suites. |
+| Postgres integration tests | `DATABASE_URL=... npm run test:integration` | 3 | 5 s | Runs the 12 payment Postgres integration tests against a local or service Postgres 16 database. Skips with a clear message when `DATABASE_URL` is unset. |
+| dependency audit | `npm run audit:ci` | 2, 3 | 2 s | Runs `npm audit --audit-level=high`. One accepted moderate dev-only finding is recorded in `docs/security-notes.md`. |
 | format check | `npm run format:check && npm run format:python` | 1, 2, 3 | 2 s | Prettier and Ruff format checks. |
 | workflow lint | `npm run lint:workflows` | 2, 3 | 1 s | Downloads actionlint to `/tmp/opencode/bin` if missing. Lints `.github/workflows/` and any `ci/` folder. |
 | secret scan | `gitleaks git --redact --no-banner` | 2, 3 | 1 s | Gitleaks must be on PATH. CI installs v8.24.3. |
@@ -57,3 +59,4 @@
 - 2026-12-26, cloud-session tasks A3 to A.D: `npm ci`, build, typecheck, format checks, lint (ESLint, Ruff, writing check 214 files, client secret check), TypeScript 139, Python 4, contract 3, workflow lint, gitleaks history and worktree scans (8.30.1, 15 commits), and release dry run passed. UI quality gate: passed in static mode for payments checkout and wallet UI; live browser pass still open.
 - 2026-12-27, cloud-session tasks B1 to B.D: `npm ci`, build, typecheck, format checks, lint (ESLint, Ruff, writing check 219 files, client secret check), TypeScript 229, Python 4, contract 8 (3 shared, 5 ads), workflow lint, gitleaks history and worktree scans (8.30.1, 17 commits), and release dry run passed. UI quality gate: passed in static mode for payments and ads UI; live browser pass still open.
 - 2026-12-27, cloud-session tasks C1 to C.D: `npm ci`, build, typecheck, format checks, lint (ESLint, Ruff, writing check 224 files, client secret check), TypeScript 234, Python 74, contract 8 (3 shared, 5 ads), workflow lint, gitleaks history and worktree scans (8.30.1, 18 commits), generated client check, engine benchmark, and release dry run passed. UI quality gate: not-applicable for new data-kit files; payments and ads static checks remain passed; live browser pass still open.
+- 2026-12-30, cloud-session hardening directive H1 to H.Final: `npm ci`, build, typecheck, format checks, lint (ESLint, Ruff, writing check, client secret check), TypeScript 245 unit tests plus 12 Postgres integration tests, Python 81, contract 8 (3 shared, 5 ads), `audit:ci`, workflow lint (`ci/ci.yml` included), gitleaks history and worktree scans (8.24.3), generated client check, and release dry run passed. Postgres integration tests ran against local Postgres 18 at `postgres://postgres@127.0.0.1:55432/sd_hardening_test`. Changesets status reported no pending changesets; `npm pack --dry-run` passed. UI quality gate: static checks remain passed; live browser pass still open.

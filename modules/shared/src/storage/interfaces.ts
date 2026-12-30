@@ -1,5 +1,5 @@
 import type { AnyEvent } from "../events/events.js";
-import type { LedgerEntry, LedgerTransaction } from "../ledger/ledger.js";
+import type { LedgerAccount, LedgerEntry, LedgerTransaction } from "../ledger/ledger.js";
 
 export interface ListOptions {
   readonly limit?: number;
@@ -19,9 +19,42 @@ export interface EntityRepository<T> {
 }
 
 export interface LedgerRepository {
+  ensureAccount?(account: LedgerAccount): Promise<void>;
   appendTransaction(transaction: LedgerTransaction): Promise<void>;
   getTransaction(id: string): Promise<LedgerTransaction | null>;
   listEntries(accountId?: string, options?: ListOptions): Promise<Page<LedgerEntry>>;
+  getAccountBalance(accountId: string, normal?: "debit" | "credit"): Promise<number>;
+}
+
+export type IdempotencyStatus = "pending" | "completed" | "failed";
+
+export interface IdempotencyRecord {
+  readonly scope: string;
+  readonly key: string;
+  readonly requestHash: string;
+  readonly resultReference: string | null;
+  readonly status: IdempotencyStatus;
+  readonly createdAt: string;
+}
+
+export interface IdempotencyRepository {
+  get(scope: string, key: string): Promise<IdempotencyRecord | null>;
+  insertIfAbsent(record: IdempotencyRecord): Promise<boolean>;
+  save(record: IdempotencyRecord): Promise<IdempotencyRecord>;
+}
+
+export interface WalletBalanceRecord {
+  readonly accountId: string;
+  readonly currency: string;
+  readonly balanceMinor: number;
+  readonly updatedAt: string;
+}
+
+export interface WalletBalancesRepository {
+  lock(accountId: string, currency: string, updatedAt: string): Promise<WalletBalanceRecord>;
+  get(accountId: string): Promise<WalletBalanceRecord | null>;
+  save(balance: WalletBalanceRecord): Promise<WalletBalanceRecord>;
+  list(options?: ListOptions): Promise<Page<WalletBalanceRecord>>;
 }
 
 export type AdStatus = "draft" | "active" | "paused" | "ended";
@@ -79,8 +112,22 @@ export interface EventsRepository {
   list(options?: ListOptions): Promise<Page<AnyEvent>>;
 }
 
+export interface TransactionOptions {
+  /**
+   * Use repeatable_read for multi-statement read snapshots such as reconciliation.
+   * The default read_committed keeps row-lock transactions simple.
+   */
+  readonly isolation?: "read_committed" | "repeatable_read";
+}
+
 export interface StorageAdapter {
   readonly ledger: LedgerRepository;
+  readonly balances: WalletBalancesRepository;
+  readonly idempotency: IdempotencyRepository;
   readonly ads: AdsRepository;
   readonly events: EventsRepository;
+  withTransaction<T>(
+    work: (storage: StorageAdapter) => Promise<T>,
+    options?: TransactionOptions,
+  ): Promise<T>;
 }

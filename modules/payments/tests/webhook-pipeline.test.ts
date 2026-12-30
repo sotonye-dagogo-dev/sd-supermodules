@@ -1,4 +1,4 @@
-import { createHash, createHmac } from "node:crypto";
+import { createHmac } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -22,7 +22,7 @@ function signPaystack(rawBody: string, key = secret): string {
 }
 
 function signMonnify(rawBody: string, key = secret): string {
-  return createHash("sha512").update(key).update(rawBody).digest("hex");
+  return createHmac("sha512", key).update(rawBody).digest("hex");
 }
 
 describe("webhook pipeline", () => {
@@ -45,9 +45,14 @@ describe("webhook pipeline", () => {
     expect(verifyWebhookSignature("monnify", monnifyRaw, signMonnify(monnifyRaw), secret)).toBe(
       true,
     );
-    expect(verifyWebhookSignature("monnify", monnifyRaw, signPaystack(monnifyRaw), secret)).toBe(
-      false,
-    );
+    expect(
+      verifyWebhookSignature(
+        "monnify",
+        monnifyRaw,
+        signMonnify(monnifyRaw, "wrong-secret"),
+        secret,
+      ),
+    ).toBe(false);
   });
 
   it("rejects bad signatures before parsing and writes no log", async () => {

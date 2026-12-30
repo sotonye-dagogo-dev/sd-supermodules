@@ -353,6 +353,18 @@ export const serverConfigSchema: JsonSchema = {
       },
       description: "Server-only provider credentials and settings.",
     },
+    database: {
+      type: "object",
+      additionalProperties: false,
+      properties: {
+        connectionString: {
+          type: "string",
+          minLength: 1,
+          description: "Server-only Postgres connection string.",
+        },
+      },
+      description: "Server-only database settings. Never expose in public config.",
+    },
   },
 };
 
@@ -439,6 +451,11 @@ export interface ProviderServerConfig {
   metadata?: Record<string, unknown>;
 }
 
+export interface DatabaseServerConfig {
+  connectionString?: string;
+}
+
 export interface ServerConfig extends SharedConfig {
   providers: Record<string, ProviderServerConfig>;
+  database?: DatabaseServerConfig;
 }

@@ -1,9 +1,9 @@
 # Development Task Queue
 
 > **Metadata**
-> - last-updated-by: cloud-session (plan-feature hardening directive)
-> - last-verified-against-code: 2026-12-29
-> - last-synced: 2026-12-29
+> - last-updated-by: cloud-session (execute-feature hardening directive H1 to H.Final)
+> - last-verified-against-code: 2026-12-30
+> - last-synced: 2026-12-30
 > - staleness-policy: re-verify before each session
 
 > **Overview:** Sprint-level task queue.
@@ -99,18 +99,18 @@ Run H1 and H2 first. H2 may use a separate branch from H1. Run H3 to H6 after H1
 
 | Id | Size | Task | Depends on | Status |
 | --- | --- | --- | --- | --- |
-| H1 | [M] | Fix Monnify webhook signature and add independent known-answer tests for Monnify and Paystack | none | [ ] |
-| H2a | [L] | Add idempotency, balance projection, append-only and balanced ledger triggers, webhook unique key, ads dedupe alignment, Prisma raw SQL, and schema parity test | none | [ ] |
-| H2b | [L] | Add `withTransaction` boundary and shared contract for memory and Postgres adapters, including persisted idempotency and row-lock balance check | H2a | [ ] |
-| H2c | [L] | Build Postgres reference adapter with `pg` and server-only database config | H2a, H2b | [ ] |
-| H2d | [L] | Add Postgres integration tests for migrations, concurrency, idempotency, replay, atomicity, append-only, balance rule, escrow, reconciliation, ads dedupe, and schema parity | H2a, H2b, H2c | [ ] |
-| H2e | [S] | Stage `ci/ci.yml` with Postgres 16 service, `DATABASE_URL`, and integration test step | H2d | [ ] |
-| H3 | [M] | Move React and React DOM to optional peer dependencies `>=18 <20` in ads and payments | H1, H2e | [ ] |
-| H4 | [S] | Add shared `styles` to package `files` and export `./styles/tailwind-v4.css` | H1, H2e | [ ] |
-| H5 | [M] | Patch `vitest` and `@vitest/coverage-v8`, run audit, add `audit:ci`, update QA profile, stage CI audit step, record accepted risks | H1, H2e | [ ] |
-| H6 | [M] | Add optional data-kit bearer token guard, public bind refusal with `--insecure`, CORS allowed origins option, tests, docs, and approved manifest change | H1, H2e | [ ] |
-| H7 | [S] | Apply owner decisions, update LICENSE, open questions, analysis, parity, security notes, PRDs, status, task queue, and QA profile | H1, H2a, H2b, H2c, H2d, H2e, H3, H4, H5, H6 | [ ] |
-| H.Final | [M] | Run full hardening QA, verify final done checklist, and write handoff summary | H1, H2a, H2b, H2c, H2d, H2e, H3, H4, H5, H6, H7 | [ ] |
+| H1 | [M] | Fix Monnify webhook signature and add independent known-answer tests for Monnify and Paystack | none | [x] |
+| H2a | [L] | Add idempotency, balance projection, append-only and balanced ledger triggers, webhook unique key, ads dedupe alignment, Prisma raw SQL, and schema parity test | none | [x] |
+| H2b | [L] | Add `withTransaction` boundary and shared contract for memory and Postgres adapters, including persisted idempotency and row-lock balance check | H2a | [x] |
+| H2c | [L] | Build Postgres reference adapter with `pg` and server-only database config | H2a, H2b | [x] |
+| H2d | [L] | Add Postgres integration tests for migrations, concurrency, idempotency, replay, atomicity, append-only, balance rule, escrow, reconciliation, ads dedupe, and schema parity | H2a, H2b, H2c | [x] |
+| H2e | [S] | Stage `ci/ci.yml` with Postgres 16 service, `DATABASE_URL`, and integration test step | H2d | [x] |
+| H3 | [M] | Move React and React DOM to optional peer dependencies `>=18 <20` in ads and payments | H1, H2e | [x] |
+| H4 | [S] | Add shared `styles` to package `files` and export `./styles/tailwind-v4.css` | H1, H2e | [x] |
+| H5 | [M] | Patch `vitest` and `@vitest/coverage-v8`, run audit, add `audit:ci`, update QA profile, stage CI audit step, record accepted risks | H1, H2e | [x] |
+| H6 | [M] | Add optional data-kit bearer token guard, public bind refusal with `--insecure`, CORS allowed origins option, tests, docs, and approved manifest change | H1, H2e | [x] |
+| H7 | [S] | Apply owner decisions, update LICENSE, open questions, analysis, parity, security notes, PRDs, status, task queue, and QA profile | H1, H2a, H2b, H2c, H2d, H2e, H3, H4, H5, H6 | [x] |
+| H.Final | [M] | Run full hardening QA, verify final done checklist, and write handoff summary | H1, H2a, H2b, H2c, H2d, H2e, H3, H4, H5, H6, H7 | [x] |
 
 **Done when:**
 
@@ -142,3 +142,4 @@ Run H1 and H2 first. H2 may use a separate branch from H1. Run H3 to H6 after H1
 | Tasks A3 to A.D payments v1 core, config, HTTP, UI, parity, and QA | 2026-12-26 |
 | Tasks B1 to B.D ads v1 core, providers, consent, tracking, UI, adapters, storage, admin, docs, and QA | 2026-12-27 |
 | Tasks C1 to C.D data-kit v1 core, CLI, API, client, docs, samples, and QA | 2026-12-27 |
+| Hardening directive tasks H1 to H.Final: webhook HMAC fix, schemas, transactions, Postgres adapter and integration tests, staged CI, React peers, Tailwind CSS pack, dependency audit, API guard, housekeeping, and QA | 2026-12-30 |

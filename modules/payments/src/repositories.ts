@@ -1,4 +1,15 @@
-import type { ListOptions, Page } from "@sd-supermodules/shared";
+import {
+  createMemoryStorage,
+  type AdsRepository,
+  type EventsRepository,
+  type IdempotencyRepository,
+  type LedgerRepository,
+  type ListOptions,
+  type Page,
+  type StorageAdapter,
+  type TransactionOptions,
+  type WalletBalancesRepository,
+} from "@sd-supermodules/shared";
 import type { AccountKind, PaymentMethod, PaymentProviderId, WalletDestination } from "./domain.js";
 
 /**
@@ -137,6 +148,7 @@ export interface WalletsRepository {
 export interface HoldsRepository {
   saveHold(hold: HoldRecord): Promise<HoldRecord>;
   getHold(id: string): Promise<HoldRecord | null>;
+  lockHold?(id: string): Promise<HoldRecord | null>;
   listHolds(userId?: string, options?: ListOptions): Promise<Page<HoldRecord>>;
 }
 
@@ -161,12 +173,22 @@ export interface WithdrawalRequestsRepository {
 }
 
 export interface PaymentsStorageAdapter {
+  readonly ledger: LedgerRepository;
+  readonly balances: WalletBalancesRepository;
+  readonly idempotency: IdempotencyRepository;
+  readonly ads: AdsRepository;
+  readonly events: EventsRepository;
   readonly payments: PaymentsRepository;
   readonly wallets: WalletsRepository;
   readonly holds: HoldsRepository;
   readonly webhookLog: WebhookLogRepository;
   readonly proofs: TransferProofsRepository;
   readonly withdrawals: WithdrawalRequestsRepository;
+  withTransaction<T>(
+    work: (storage: PaymentsStorageAdapter) => Promise<T>,
+    options?: TransactionOptions,
+  ): Promise<T>;
+  close?(): Promise<void>;
 }
 
 function paginate<T>(items: readonly T[], options: ListOptions = {}): Page<T> {
@@ -192,129 +214,224 @@ function saveCopy<T>(map: Map<string, T>, key: string, value: T): T {
   return structuredClone(copy);
 }
 
-export function createMemoryPaymentsStorage(): PaymentsStorageAdapter {
-  const payments = new Map<string, PaymentRecord>();
-  const wallets = new Map<string, WalletRecord>();
-  const holds = new Map<string, HoldRecord>();
-  const webhookLog = new Map<string, ProcessedWebhookRecord>();
-  const proofs = new Map<string, TransferProofRecord>();
-  const withdrawals = new Map<string, WithdrawalRequestRecord>();
+function freezeCopy<T>(value: T): T {
+  return Object.freeze(structuredClone(value));
+}
 
+interface PaymentMemoryState {
+  payments: Map<string, PaymentRecord>;
+  wallets: Map<string, WalletRecord>;
+  holds: Map<string, HoldRecord>;
+  webhookLog: Map<string, ProcessedWebhookRecord>;
+  proofs: Map<string, TransferProofRecord>;
+  withdrawals: Map<string, WithdrawalRequestRecord>;
+}
+
+function createPaymentMemoryState(): PaymentMemoryState {
   return {
-    payments: {
-      async savePayment(payment) {
-        return saveCopy(payments, payment.id, payment);
-      },
-      async getPayment(id) {
-        const value = payments.get(id);
-        return value === undefined ? null : structuredClone(value);
-      },
-      async getPaymentByReference(provider, reference) {
-        for (const payment of payments.values()) {
-          if (payment.provider === provider && payment.reference === reference) {
-            return structuredClone(payment);
-          }
-        }
-        return null;
-      },
-      async listPayments(options) {
-        return paginate([...payments.values()], options);
-      },
-    },
-    wallets: {
-      async saveWallet(wallet) {
-        return saveCopy(wallets, wallet.id, wallet);
-      },
-      async getWallet(id) {
-        const value = wallets.get(id);
-        return value === undefined ? null : structuredClone(value);
-      },
-      async getWalletByAccount(accountId) {
-        for (const wallet of wallets.values()) {
-          if (wallet.accountId === accountId) {
-            return structuredClone(wallet);
-          }
-        }
-        return null;
-      },
-      async listWallets(options) {
-        return paginate([...wallets.values()], options);
-      },
-    },
-    holds: {
-      async saveHold(hold) {
-        return saveCopy(holds, hold.id, hold);
-      },
-      async getHold(id) {
-        const value = holds.get(id);
-        return value === undefined ? null : structuredClone(value);
-      },
-      async listHolds(userId, options) {
-        const items =
-          userId === undefined
-            ? [...holds.values()]
-            : [...holds.values()].filter((hold) => hold.userId === userId);
-        return paginate(items, options);
-      },
-    },
-    webhookLog: {
-      async insertIfAbsent(record) {
-        if (webhookLog.has(record.key)) {
-          return false;
-        }
-        webhookLog.set(record.key, Object.freeze(structuredClone(record)));
-        return true;
-      },
-      async save(record) {
-        return saveCopy(webhookLog, record.key, record);
-      },
-      async get(key) {
-        const value = webhookLog.get(key);
-        return value === undefined ? null : structuredClone(value);
-      },
-      async list(options) {
-        return paginate([...webhookLog.values()], options);
-      },
-    },
-    proofs: {
-      async saveProof(proof) {
-        return saveCopy(proofs, proof.id, proof);
-      },
-      async getProof(id) {
-        const value = proofs.get(id);
-        return value === undefined ? null : structuredClone(value);
-      },
-      async listProofs(orderId, options) {
-        const items =
-          orderId === undefined
-            ? [...proofs.values()]
-            : [...proofs.values()].filter((proof) => proof.orderId === orderId);
-        return paginate(items, options);
-      },
-    },
-    withdrawals: {
-      async saveWithdrawal(request) {
-        return saveCopy(withdrawals, request.id, request);
-      },
-      async getWithdrawal(id) {
-        const value = withdrawals.get(id);
-        return value === undefined ? null : structuredClone(value);
-      },
-      async getWithdrawalByIdempotencyKey(key) {
-        for (const request of withdrawals.values()) {
-          if (request.idempotencyKey === key) {
-            return structuredClone(request);
-          }
-        }
-        return null;
-      },
-      async listWithdrawals(userId, options) {
-        const items =
-          userId === undefined
-            ? [...withdrawals.values()]
-            : [...withdrawals.values()].filter((item) => item.userId === userId);
-        return paginate(items, options);
-      },
-    },
+    payments: new Map(),
+    wallets: new Map(),
+    holds: new Map(),
+    webhookLog: new Map(),
+    proofs: new Map(),
+    withdrawals: new Map(),
   };
+}
+
+function snapshotPayments(state: PaymentMemoryState): PaymentMemoryState {
+  return {
+    payments: new Map(state.payments),
+    wallets: new Map(state.wallets),
+    holds: new Map(state.holds),
+    webhookLog: new Map(state.webhookLog),
+    proofs: new Map(state.proofs),
+    withdrawals: new Map(state.withdrawals),
+  };
+}
+
+function restorePayments(target: PaymentMemoryState, snapshot: PaymentMemoryState): void {
+  for (const key of Object.keys(target) as Array<keyof PaymentMemoryState>) {
+    const map = target[key] as Map<string, unknown>;
+    const source = snapshot[key] as Map<string, unknown>;
+    map.clear();
+    for (const [entryKey, value] of source) {
+      map.set(entryKey, value);
+    }
+  }
+}
+
+export function createMemoryPaymentsStorage(): PaymentsStorageAdapter {
+  const state = createPaymentMemoryState();
+  const shared = createMemoryStorage();
+  let tail = Promise.resolve();
+
+  function runPaymentsExclusive<T>(work: () => Promise<T>): Promise<T> {
+    const run = tail.then(work, work);
+    tail = run.then(
+      () => undefined,
+      () => undefined,
+    );
+    return run;
+  }
+
+  function buildView(sharedView: StorageAdapter, transactional: boolean): PaymentsStorageAdapter {
+    const view: PaymentsStorageAdapter = {
+      ledger: sharedView.ledger,
+      balances: sharedView.balances,
+      idempotency: sharedView.idempotency,
+      ads: sharedView.ads,
+      events: sharedView.events,
+      payments: {
+        async savePayment(payment) {
+          return saveCopy(state.payments, payment.id, payment);
+        },
+        async getPayment(id) {
+          const value = state.payments.get(id);
+          return value === undefined ? null : structuredClone(value);
+        },
+        async getPaymentByReference(provider, reference) {
+          for (const payment of state.payments.values()) {
+            if (payment.provider === provider && payment.reference === reference) {
+              return structuredClone(payment);
+            }
+          }
+          return null;
+        },
+        async listPayments(options) {
+          return paginate([...state.payments.values()], options);
+        },
+      },
+      wallets: {
+        async saveWallet(wallet) {
+          return saveCopy(state.wallets, wallet.id, wallet);
+        },
+        async getWallet(id) {
+          const value = state.wallets.get(id);
+          return value === undefined ? null : structuredClone(value);
+        },
+        async getWalletByAccount(accountId) {
+          for (const wallet of state.wallets.values()) {
+            if (wallet.accountId === accountId) {
+              return structuredClone(wallet);
+            }
+          }
+          return null;
+        },
+        async listWallets(options) {
+          return paginate([...state.wallets.values()], options);
+        },
+      },
+      holds: {
+        async saveHold(hold) {
+          return saveCopy(state.holds, hold.id, hold);
+        },
+        async getHold(id) {
+          const value = state.holds.get(id);
+          return value === undefined ? null : structuredClone(value);
+        },
+        async lockHold(id) {
+          const value = state.holds.get(id);
+          return value === undefined ? null : structuredClone(value);
+        },
+        async listHolds(userId, options) {
+          const items =
+            userId === undefined
+              ? [...state.holds.values()]
+              : [...state.holds.values()].filter((hold) => hold.userId === userId);
+          return paginate(items, options);
+        },
+      },
+      webhookLog: {
+        async insertIfAbsent(record) {
+          if (state.webhookLog.has(record.key)) {
+            return false;
+          }
+          for (const existing of state.webhookLog.values()) {
+            if (existing.provider === record.provider && existing.eventId === record.eventId) {
+              return false;
+            }
+          }
+          state.webhookLog.set(record.key, Object.freeze(structuredClone(record)));
+          return true;
+        },
+        async save(record) {
+          return saveCopy(state.webhookLog, record.key, record);
+        },
+        async get(key) {
+          const value = state.webhookLog.get(key);
+          return value === undefined ? null : structuredClone(value);
+        },
+        async list(options) {
+          return paginate([...state.webhookLog.values()], options);
+        },
+      },
+      proofs: {
+        async saveProof(proof) {
+          return saveCopy(state.proofs, proof.id, proof);
+        },
+        async getProof(id) {
+          const value = state.proofs.get(id);
+          return value === undefined ? null : structuredClone(value);
+        },
+        async listProofs(orderId, options) {
+          const items =
+            orderId === undefined
+              ? [...state.proofs.values()]
+              : [...state.proofs.values()].filter((proof) => proof.orderId === orderId);
+          return paginate(items, options);
+        },
+      },
+      withdrawals: {
+        async saveWithdrawal(request) {
+          return saveCopy(state.withdrawals, request.id, request);
+        },
+        async getWithdrawal(id) {
+          const value = state.withdrawals.get(id);
+          return value === undefined ? null : structuredClone(value);
+        },
+        async getWithdrawalByIdempotencyKey(key) {
+          for (const request of state.withdrawals.values()) {
+            if (request.idempotencyKey === key) {
+              return structuredClone(request);
+            }
+          }
+          return null;
+        },
+        async listWithdrawals(userId, options) {
+          const items =
+            userId === undefined
+              ? [...state.withdrawals.values()]
+              : [...state.withdrawals.values()].filter((item) => item.userId === userId);
+          return paginate(items, options);
+        },
+      },
+      async withTransaction<T>(
+        work: (storage: PaymentsStorageAdapter) => Promise<T>,
+        options?: TransactionOptions,
+      ): Promise<T> {
+        if (transactional) {
+          return work(view);
+        }
+        return runPaymentsExclusive(async () => {
+          const snapshot = snapshotPayments(state);
+          try {
+            return await shared.withTransaction(async (sharedTx) => {
+              const txView = buildView(sharedTx, true);
+              return work(txView);
+            }, options);
+          } catch (error) {
+            restorePayments(state, snapshot);
+            throw error;
+          }
+        });
+      },
+    };
+    return view;
+  }
+
+  return buildView(shared, false);
+}
+
+export function freezePaymentRecord<T>(record: T): T {
+  return freezeCopy(record);
 }

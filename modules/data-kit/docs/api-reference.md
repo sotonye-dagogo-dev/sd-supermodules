@@ -1,5 +1,13 @@
 # API Reference
 
+## Security warning
+
+The HTTP API can upload and process files. By default it binds to loopback and has no bearer token. A token is optional for local use. Set the token in `SD_DATA_KIT_TOKEN` or `ApiConfig.auth_token` before you serve shared or public clients. The API checks the token with a constant-time compare.
+
+The server refuses to bind to a non-loopback host when no token is set. The `serve` command has an explicit `--insecure` flag to override this check. Use it only on a trusted local network.
+
+The API sends no CORS headers by default. Set `ApiConfig.allowed_origins` or repeat `--cors-origin` for browser hosts that must call it. Keep upload limits and host row scope hooks in place for multi-tenant use.
+
 ## Python core
 
 Install or import the package `sd_data_kit`. All public names are exported from `sd_data_kit`.

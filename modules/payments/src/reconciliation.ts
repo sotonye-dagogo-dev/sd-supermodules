@@ -6,7 +6,7 @@
 import { randomUUID } from "node:crypto";
 import type { PaymentProviderId } from "./domain.js";
 import { assertMinorUnits } from "./money.js";
-import type { PaymentRecord, PaymentStatus } from "./repositories.js";
+import type { PaymentRecord, PaymentStatus, PaymentsStorageAdapter } from "./repositories.js";
 
 export type ProviderRecordStatus = "success" | "pending" | "failed";
 
@@ -23,6 +23,14 @@ export interface ReconciliationInput {
   readonly providerRecords: readonly ProviderRecordInput[];
   readonly reportId?: string;
   readonly now?: () => Date;
+}
+
+export interface StoredReconciliationInput {
+  readonly provider: PaymentProviderId;
+  readonly providerRecords: readonly ProviderRecordInput[];
+  readonly reportId?: string;
+  readonly now?: () => Date;
+  readonly pageSize?: number;
 }
 
 export type ReconciliationMismatchType =
@@ -238,4 +246,43 @@ export function reconcilePayments(input: ReconciliationInput): ReconciliationRes
     : null;
 
   return { report, event };
+}
+
+/**
+ * Read payment records in one repeatable-read transaction before comparison.
+ * The provider records come from a provider export and are passed by the host.
+ */
+export async function reconcileStoredPayments(
+  storage: PaymentsStorageAdapter,
+  input: StoredReconciliationInput,
+): Promise<ReconciliationResult> {
+  const pageSize = input.pageSize ?? 100;
+  const ledgerRecords: PaymentRecord[] = [];
+  await storage.withTransaction(
+    async (tx) => {
+      let cursor: string | undefined;
+      for (;;) {
+        const page = await tx.payments.listPayments(
+          cursor === undefined ? { limit: pageSize } : { limit: pageSize, cursor },
+        );
+        for (const payment of page.items) {
+          if (payment.provider === input.provider) {
+            ledgerRecords.push(payment);
+          }
+        }
+        if (page.nextCursor === null) {
+          return;
+        }
+        cursor = page.nextCursor;
+      }
+    },
+    { isolation: "repeatable_read" },
+  );
+  return reconcilePayments({
+    provider: input.provider,
+    ledgerRecords,
+    providerRecords: input.providerRecords,
+    ...(input.reportId === undefined ? {} : { reportId: input.reportId }),
+    ...(input.now === undefined ? {} : { now: input.now }),
+  });
 }

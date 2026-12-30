@@ -15,11 +15,13 @@
       "types": "./dist/contracts/index.d.ts",
       "import": "./dist/contracts/index.js"
     },
-    "./migrations/*": "./migrations/*"
+    "./migrations/*": "./migrations/*",
+    "./styles/tailwind-v4.css": "./styles/tailwind-v4.css"
   },
   "files": [
     "dist",
     "migrations",
+    "styles",
     "README.md"
   ],
   "scripts": {

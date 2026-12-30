@@ -67,6 +67,17 @@ def _build_parser() -> argparse.ArgumentParser:
     serve_parser.add_argument(
         "--store", action="store_true", help="Keep uploaded datasets in memory"
     )
+    serve_parser.add_argument(
+        "--cors-origin",
+        action="append",
+        default=[],
+        help="Allowed browser origin for CORS. Repeat for more than one.",
+    )
+    serve_parser.add_argument(
+        "--insecure",
+        action="store_true",
+        help="Allow a non-loopback bind without a bearer token. Use with care.",
+    )
     return parser
 
 
@@ -75,8 +86,13 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         if args.command == "serve":
-            api = DataKitApi(ApiConfig(store_enabled=args.store))
-            serve(args.host, args.port, api=api)
+            api = DataKitApi(
+                ApiConfig(
+                    store_enabled=args.store,
+                    allowed_origins=tuple(args.cors_origin),
+                )
+            )
+            serve(args.host, args.port, api=api, insecure=args.insecure)
             return 0
         rows = load_records(args.input, format=getattr(args, "format", None))
         output = Path(args.output)
