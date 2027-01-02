@@ -2,8 +2,8 @@
 
 > **Metadata**
 >
-> - last-updated-by: cloud-session (plan-feature hardening directive)
-> - last-verified-against-code: 2026-12-29
+> - last-updated-by: cloud-session (plan-feature playground directive)
+> - last-verified-against-code: 2027-01-02
 > - staleness-policy: append-only - never modify past entries
 
 > **Overview:** Append-only running log of development sessions.
@@ -1092,3 +1092,56 @@ Owner items are tracked in `analysis/open-questions.md`: Monnify live check with
 - chain: execute-feature.md -> update-ai-system.md | ran
 - chain: sync-context.md -> checkpoints/in-progress.md | ran
 - chain: update-ai-system.md -> None | ran
+
+## Session 16 - 2027-01-02
+
+### plan-feature.md
+
+**Completed:**
+Ran `ai-system/commands/plan-feature.md` for `ai-system/planning/playground-directive.md` on `develop` with the owner risk note about `node:crypto` and `pg` in browser bundles. Wrote the preflight receipt, impact analysis, and QA plan. Planning only. No implementation code changed.
+
+- Wrote `ai-system/planning/playground-plan.md` with feature summary, current code facts, affected modules and files, architecture impact for P1 to P7, data flow, UI and UX alignment, risks and edge cases, QA plan with tiers and gates, task order, dependency changes, and open questions to add.
+- Appended the playground tasks P1a to P7 and P.Final to `ai-system/planning/task-queue.md` and set `last-synced` to 2027-01-02.
+- Recorded the current browser signal: `detect_environment` reports headless true and `browser.available: false`. The plan uses static UI checks now and live Playwright checks only when a browser exists or in staged CI.
+
+Tasks added and why:
+
+- **P1a** `[M]`: Build the private shared scenarios package with JSON Schema, all ads, payments, and theming scenarios, fake Host A and B themes, and fake sample data. Both apps and the checklist need one framework-free source.
+- **P1b** `[S]`: Add the checklist generator and instance contract README. The owner needs `docs/playground-checklist.md`, and a later Angular instance needs the mount, event log, reset, and theme hooks.
+- **P2a** `[L]`: Audit package exports and add the payments `./browser` entry. Current payments root exports pull `node:crypto`, `node:buffer`, `node:assert`, and `pg` into the browser. Browser-facing services also use sync `createHash` and `randomUUID`. The plan uses a browser-safe sync SHA-256 and UUID helper and keeps node-only code in server entry modules. Record every module change in the payments PRD change log and open questions.
+- **P2b** `[L]`: Build the React shell, Ads tab, Theming tab, event log, layout shift meter, and reset. The app must run ads and theming scenarios with module UI components and fake providers only.
+- **P2c** `[L]`: Build the React Payments tab with fake Paystack, test-mode-only fake Monnify, simulated webhook success, failure, and duplicate replay, the signature note label, escrow, bank transfer states, ledger panel, double-click idempotency, and reconciliation mismatch report.
+- **P2d** `[S]`: Verify the built React bundle has no node-only code or Postgres, and check 375 and 1280 widths and the UI gate.
+- **P3a** `[S]`: Add a standalone built ads CDN script artifact. Current `modules/ads` only has `createAdCdnScript` and emits an ES module builder, not a browser script to copy. Flag the build change in the ads PRD and open questions.
+- **P3b** `[M]`: Build the CDN playground app with three pages, config-driven slots, consent, ad-block, theme, event log, local fake network, and a same-origin local fetch shim so the built script works with no backend.
+- **P4a** `[L]`: Add the Playwright and axe suite in `apps/playground-tests`, outside-origin guard, screenshots, 375 and 1280 viewports, honest skip reporting, and root `test:playground`.
+- **P4b** `[S]`: Stage `ci/ci.yml` with Playwright browser install and the playground test run. Do not edit `.github/workflows/`.
+- **P5** `[M]`: Add root build scripts with Turbo filters, Cloudflare Pages deploy doc, `_headers`, `robots.txt`, React `_redirects`, and the test banner. Flag any CSP conflict with module inline styles.
+- **P6** `[S]`: Write `docs/playground.md` and link from ads and payments READMEs.
+- **P7** `[S]`: Update PRDs, open questions, status, QA profile, task queue, and release exclusions for `apps/*`.
+- **P.Final** `[M]`: Run full playground QA, check clean clone builds, bundle safety, outside origins, browser tests or honest skips, deploy files, banner, and release exclusion, and write the handoff summary.
+
+**Files Modified:**
+- `ai-system/planning/playground-plan.md` - new plan artifact with impact analysis, browser safety design, risks, data flow, and QA plan.
+- `ai-system/planning/task-queue.md` - appended sized P1a to P7 and P.Final tasks with dependencies and done criteria, and updated `last-synced`.
+- `ai-system/checkpoints/in-progress.md` - preflight receipt, then cleared to idle.
+- `ai-system/checkpoints/session-log.md` - this trace and chain ledger.
+
+**Next Task:**
+Run `execute-feature.md` for P1a, then P1b. Run P2a first for browser safety. Then run P2b and P3a/P3b in parallel, then P2c and P2d. Run P4a, P4b, P5, P6, P7, then P.Final.
+
+**Assumptions Made:**
+- The payments `./browser` entry needs a module change because ledger, escrow, checkout, bank transfer, and reconciliation use `node:crypto`. A small pure TypeScript SHA-256 helper keeps the sync API and needs known-answer tests. Flag this change in the PRD and open questions.
+- The ads CDN script needs a build artifact because the current module only exports a script string builder. Flag this module change.
+- Only `vite`, `@vitejs/plugin-react`, `@playwright/test`, and `@axe-core/playwright` are authorized new packages. React and React DOM reuse the existing 19.3.1 versions. Adding `apps/*` workspaces and lockfile entries is expected.
+- No JSON Schema validator dependency is authorized. The safe default is a small local validator or typed check, with an open question if a package is needed.
+- Fake images use inline SVG or same-origin SVG files to keep `img-src 'self'` strict. Fake provider data uses no real keys or provider scripts.
+- Strict CSP with `style-src 'self'` may conflict with the inline style prop in `AdSlot`. P5 must test and flag any exception.
+- Browser tests use the ai-system `browser.available` signal. This runner has no browser, so skipped browser checks must be listed as skipped, not passed. Staged CI installs browsers.
+- All workflow changes are staged in `ci/`. `.github/workflows/` stays untouched.
+
+**Chain Ledger:**
+- chain: plan-feature.md -> checkpoints/session-log.md | ran
+
+**Notes / Blockers:**
+No blockers. Planning only. No code, manifest, lockfile, app, or test file changed. No commit, push, `gh` call, or pull request. Never edit `.github/workflows/`. Run planning checks: writing check and Prettier format check.
