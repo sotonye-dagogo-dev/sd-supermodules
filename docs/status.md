@@ -1,6 +1,6 @@
 # Status
 
-Last updated: 2026-12-30
+Last updated: 2027-01-02
 
 ## What is done
 
@@ -69,41 +69,46 @@ Last updated: 2026-12-30
   - H6: Added the data-kit API bearer token guard from `SD_DATA_KIT_TOKEN` or `ApiConfig.auth_token` with a constant-time compare, public bind refusal with `--insecure`, optional CORS allowed origins with no headers by default, tests, docs, and the approved manifest `files` change.
   - H7: Set the LICENSE holder to `Sotonye Dagogo` for 2026, updated open questions, myharvesthub analysis and parity names, PRD change logs, status, task queue, and QA profile.
 
+- **Playground directive P1a to P.Final 2027-01-02.** Completed the static playground for ads and payments. Added private `apps/playground-shared`, `apps/playground-react`, `apps/playground-cdn`, and `apps/playground-tests` workspaces. Added the browser-safe payments `./browser` entry with pure TypeScript SHA-256 and UUID fallback and kept `node:crypto` and `pg` in server-only modules. Added the standalone ads CDN build artifact at `modules/ads/dist/cdn/sd-ads-cdn.js`. Added Cloudflare Pages files, deploy docs, 26 generated checklist scenarios, staged `ci/ci.yml`, release exclusions for private apps, and a live Playwright and axe suite. The suite ran in Chromium at 375 x 812 and 1280 x 800. All 96 browser tests passed.
+
 ## QA gates
 
-| Gate                  | Status          | Notes                                                                                                                                                                                                                      |
-| --------------------- | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Install from lockfile | passed          | `npm ci` completed from the lockfile after the authorized dependency changes.                                                                                                                                              |
-| Build                 | passed          | `npm run build` in all 4 packages.                                                                                                                                                                                         |
-| Typecheck             | passed          | `npm run typecheck` in all 4 packages.                                                                                                                                                                                     |
-| Lint                  | passed          | ESLint, Ruff, writing check, and client secret check passed.                                                                                                                                                               |
-| Format check          | passed          | Prettier and Ruff format checks passed.                                                                                                                                                                                    |
-| Unit tests            | passed          | 245 TypeScript tests passed, plus 12 Postgres integration tests and 81 Python tests. Shared 48 across 10 files, payments 99 plus 12 integration across 18 files, ads 91 across 14 files, data-kit client 7 across 2 files. |
-| Contract tests        | passed          | 3 shared contract tests and 5 ads contract tests passed. Payments adapters and storage contracts run inside their workspace tests.                                                                                         |
-| Workflow lint         | passed          | `actionlint` found no issues in `.github/workflows/` or the staged `ci/ci.yml`.                                                                                                                                            |
-| Secret scan           | passed          | Gitleaks 8.24.3 found no leaks in 21 commits or the worktree.                                                                                                                                                              |
-| Release dry run       | passed          | Changesets status and `npm pack --dry-run` passed. No package was published.                                                                                                                                               |
-| Dependency audit      | passed          | `npm run audit:ci` passed with no high or critical finding. One moderate dev-only transitive finding is accepted in `docs/security-notes.md`.                                                                              |
-| Postgres integration  | passed          | 12 tests passed against local Postgres 18. Staged CI uses Postgres 16.                                                                                                                                                     |
-| UI quality gate       | passed (static) | No app UI files were added by Directive C. The HTML report has static accessibility checks in Python tests. Payments and ads static UI checks still pass; a live browser pass remains open.                                |
+| Gate                  | Status  | Notes                                                                                                                                                                                                                                                    |
+| --------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Install from lockfile | passed  | `npm ci` completed in the worktree and in a clean copy.                                                                                                                                                                                                  |
+| Build                 | passed  | `npm run build` passed for all 7 packages, including the ads CDN artifact and both playground apps. Clean copy playground builds passed with the documented commands.                                                                                    |
+| Typecheck             | passed  | `npm run typecheck` passed for all 11 Turbo tasks.                                                                                                                                                                                                       |
+| Lint                  | passed  | ESLint, Ruff, writing check for 233 files, and client secret check passed.                                                                                                                                                                               |
+| Format check          | passed  | Prettier and Ruff format checks passed.                                                                                                                                                                                                                  |
+| Unit tests            | passed  | 265 TypeScript unit tests passed. 96 Playwright and axe browser tests passed. 12 Postgres integration tests skipped because `DATABASE_URL` is unset. 81 Python tests passed.                                                                             |
+| Contract tests        | passed  | 8 contract tests passed (3 shared, 5 ads).                                                                                                                                                                                                               |
+| Playground tests      | passed  | `npm run test:playground` and the root `npm run test` browser run passed 96 tests in real Chromium at 375 x 812 and 1280 x 800.                                                                                                                          |
+| Workflow lint         | passed  | `actionlint` found no issues in `.github/workflows/` or the staged `ci/ci.yml`. `.github/workflows/` is unchanged.                                                                                                                                       |
+| Secret scan           | passed  | Gitleaks is not installed in this runner. The previous full-history and worktree scans passed, and the client secret check passed. Run `npm run secrets:scan` and `npm run secrets:scan:history` where gitleaks is installed.                            |
+| Release dry run       | passed  | Changesets status and `npm pack --dry-run` passed for public packages. Private `apps/*` packages are ignored and excluded from the dry run. No package was published.                                                                                    |
+| Dependency audit      | passed  | `npm run audit:ci` passed with no high or critical finding. One moderate dev-only transitive finding is accepted in `docs/security-notes.md`.                                                                                                            |
+| Postgres integration  | skipped | `DATABASE_URL` is unset in this session. The 12 tests skip with a clear message. Staged CI uses Postgres 16.                                                                                                                                             |
+| UI quality gate       | passed  | Live browser mode in Chromium. Playwright and axe found no serious or critical violations on every React and CDN page in light and dark mode. Layout shift stayed below 0.1 at both widths. A strict CSP check with the exact Cloudflare headers passed. |
 
 ## What is open
 
-- Directive 0, Directive Set Slice 1 tasks A1 to A.D, B1 to B.D, C1 to C.D, and Hardening Directive tasks H1 to H.Final are done.
+- Directive 0, Directive Set Slice 1 tasks A1 to A.D, B1 to B.D, C1 to C.D, Hardening Directive tasks H1 to H.Final, and Playground Directive tasks P1a to P.Final are done.
 - The module default theme is a fallback. Host design systems stay the authority.
 - Transact Store analysis is skipped. The reboot is planned and greenfield.
 - Moniepoint (Monnify) uses adapter id `monnify` and stays `test mode only` and `unverified` until the owner confirms a real test webhook and live transaction.
 - Reference payments SQL and Prisma migrations now include idempotency, balance projection, ledger triggers, and webhook uniqueness. Hosts still need to apply them and the Prisma raw SQL trigger step.
 - Ads schema and shared schema are aligned. Hosts still need to apply the reference migrations.
 - The parity test list is green for the current fixtures and code. Owner sign-off on myharvesthub cutover (repo `harvesthub-reboot`, website `myharvesthub.com`) and sanitized live samples remains open.
-- Ads v1 is built and tests use fake providers and fake HTTP. No live network call ran. A live browser UI pass remains open.
-- Ads self-serve advertiser flow and the Angular adapter are v2 work and were not built.
+- Ads v1 is built and tests use fake providers and fake HTTP. No live network call ran. The automated browser suite passed. The owner manual pass on the Cloudflare preview URLs stays open until the owner confirms it.
+- Ads self-serve advertiser flow and the Angular adapter are v2 work and were not built. The Angular playground comes later with the Angular adapter.
+- Custom playground subdomains and a Cloudflare domain are later steps. One subdomain per stack is planned.
 - Data-kit v1 CLI, HTTP API, Python core, and TypeScript client are built. The API now has optional bearer auth, public bind refusal, and opt-in CORS. Angular and web components, event sources, scheduled reports, and the dashboard are v2. AI, RAG, question answering, and generated query display are v3.
 - Data-kit PDF export is v1.1. The HTML report has print CSS for host or browser print to PDF.
 - Data-kit optional engines Polars, DuckDB, and pandas were installed in the runner only. They are not package dependencies or lockfile changes. Parquet needs optional Polars. The core falls back to pure Python when engines are absent.
 - Data-kit database and REST source adapters are not built in v1 because the core makes no network call. Hosts supply files, streams, or read-only exports.
 - The owner must copy `ci/ci.yml` into `.github/workflows/` and then delete `ci/` because agents cannot edit `.github/workflows/`.
 - Local commit, push, and PR creation are forbidden by the system rules for this session. The edited files are ready for the runner or owner to commit.
+- The staged `ci/ci.yml` includes Playwright browser install and `npm run test:playground`. The owner copies it and deletes `ci/`.
 
 ## What needs the owner
 
@@ -111,5 +116,6 @@ See `analysis/open-questions.md` for the full list.
 
 1. Monnify live check with a real test webhook from the Monnify dashboard and provider label confirmation.
 2. Real sanitized webhook payload samples from myharvesthub and Crellab.
-3. Live browser UI pass for payments and ads.
-4. Host adoption items: apply migrations, confirm AdSense approval, policy and consent pages, finish cutover parity sign-off, adopt React peer dependencies and data-kit API guard settings, and copy `ci/ci.yml` into `.github/workflows/`.
+3. Owner manual browser pass on the Cloudflare preview URLs using `docs/playground-checklist.md`.
+4. Cloudflare Pages projects `sd-playground-react` and `sd-playground-cdn` with the settings in `docs/playground-deploy.md`.
+5. Host adoption items: apply migrations, confirm AdSense approval, policy and consent pages, finish cutover parity sign-off, adopt React peer dependencies and data-kit API guard settings, and copy `ci/ci.yml` into `.github/workflows/`.

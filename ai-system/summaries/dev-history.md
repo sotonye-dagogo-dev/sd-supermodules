@@ -306,3 +306,34 @@ Completed hardening directive tasks H1, H2a to H2e, H3, H4, H5, H6, H7, and H.Fi
 
 **Next Sprint Focus:**
 Owner copies `ci/ci.yml`, runs host migrations and Prisma trigger step, confirms Monnify with a real test webhook, provides real sanitized webhook samples, schedules a live browser UI pass, and handles host adoption items.
+
+---
+
+## [2027-01-02] - Playground Directive P1a to P.Final
+
+**Summary:**
+Completed the playground directive on `develop`. Added two static playground apps, a framework-free shared scenarios package, a browser-safe payments entry, the ads CDN build artifact, Cloudflare Pages files and docs, release exclusions, and a live Playwright and axe suite. Ran full QA and a clean-copy build check.
+
+**Completed:**
+
+- P1a and P1b: Added `apps/playground-shared` with a typed 26-scenario list, JSON Schema and local validator, Host A and Host B themes with light and dark values and aliases, fake sample data and local SVG images, a checklist generator, and the instance contract README. Regenerated `docs/playground-checklist.md`.
+- P2a: Added `modules/payments/src/browser.ts` and `browser-runtime.ts` with pure TypeScript SHA-256 and UUID fallback. Added known-answer tests and bundle checks. Kept `node:crypto` in signature, provider, webhook, and contract code and `pg` in the Postgres adapter. Updated the PRD and open questions.
+- P3a: Added `modules/ads/scripts/build-cdn.mjs` to emit `dist/cdn/sd-ads-cdn.js` with neutral same-origin endpoints. Added the artifact test and recorded the module change.
+- P2b to P2d: Built the React playground with Ads, Payments, Theming, and Events and ledger tabs, fake providers, memory state, controls, layout shift meter, theme previews, ledger check, reconciliation, reset, Cloudflare files, banner, and bundle safety tests. Fixed layout shift by waiting for stylesheets before render.
+- P3b: Built the plain CDN playground with blog, feed, and gallery pages, copied built CDN script, same-origin fetch shim, controls, theme switch, event log, reset, Cloudflare files, and banner.
+- P4a and P4b: Added Playwright and axe tests at 375 x 812 and 1280 x 800 with an outside-origin guard, screenshots, and an honest skip fallback. Staged `ci/ci.yml` with Playwright browser install and `npm run test:playground`. `.github/workflows/` unchanged.
+- P5: Added root playground build scripts, `docs/playground-deploy.md`, `_headers`, `robots.txt`, React `_redirects`, and banner text. Checked strict CSP with the exact headers in Chromium.
+- P6: Added `docs/playground.md` and linked the playground from ads and payments READMEs.
+- P7: Updated PRDs and change logs, open questions, status, task queue, QA profile, test plan, `docs/status.md`, `.changeset/config.json`, and `scripts/release-dry-run.mjs` to exclude private apps.
+- P.Final: Ran full QA and a clean-copy `npm ci` plus both playground builds. The live browser suite passed 96 tests. Updated indexes, architecture, project plan, decisions, history, and lessons.
+
+**Key Changes:**
+
+- Browser-facing payments services use `sha256Hex` and `randomUUID` from `browser-runtime.ts`. The main payments entry stays unchanged.
+- The ads CDN playground uses the built artifact, not a source copy.
+- `vite`, `@vitejs/plugin-react`, `@playwright/test`, and `@axe-core/playwright` are the only new dependencies. React stays 19.3.1.
+- Private `apps/*` packages are excluded from Changesets and release dry run.
+- Strict CSP passed in Chromium with the module inline style values. Keep the check when browser or React versions change.
+
+**Next Sprint Focus:**
+Owner copies `ci/ci.yml`, creates the two Cloudflare Pages projects with the documented settings, runs `docs/playground-checklist.md` on phone and desktop, and decides the later Angular playground and custom subdomains.

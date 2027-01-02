@@ -8,7 +8,8 @@
     "npm": ">=10"
   },
   "workspaces": [
-    "modules/*"
+    "modules/*",
+    "apps/*"
   ],
   "scripts": {
     "build": "turbo run build",
@@ -31,16 +32,22 @@
     "changeset": "changeset",
     "version-packages": "changeset version",
     "release:dry": "node scripts/release-dry-run.mjs",
-    "prepare": "node scripts/setup-hooks.mjs"
+    "prepare": "node scripts/setup-hooks.mjs",
+    "build:playground-react": "turbo run build --filter=@sd-supermodules/playground-react...",
+    "build:playground-cdn": "turbo run build --filter=@sd-supermodules/playground-cdn...",
+    "test:playground": "npm run build:playground-react && npm run build:playground-cdn && npm run test --workspace @sd-supermodules/playground-tests"
   },
   "lint-staged": {
     "*.{ts,tsx,js,mjs,json,yml,yaml,md}": "prettier --write",
     "*.{ts,tsx,js,mjs}": "eslint --fix"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@changesets/cli": "^2.31.1",
     "@eslint/js": "^9.39.5",
+    "@playwright/test": "^1.66.1",
     "@types/node": "^24.0.0",
+    "@vitejs/plugin-react": "^6.4.0",
     "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^9.39.5",
     "eslint-config-prettier": "^10.1.8",
@@ -50,6 +57,7 @@
     "turbo": "^2.11.17",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.46.4",
+    "vite": "^8.4.6",
     "vitest": "^5.1.2"
   }
 }

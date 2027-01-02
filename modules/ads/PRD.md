@@ -214,6 +214,8 @@ The owner must confirm each cell before any host turns on paid ad networks. Hous
 - `modules/ads/docs/pilot-along.md`: feed and comment slot pilot steps for Along. Status: `verified-in-code`.
 - `modules/ads/docs/ui-spec.md`: props, states, tokens, accessibility, and static gate results. Status: `verified-in-code`.
 - `docs/adoption.md`: host install, config, and token mapping. Status: `verified-in-code`.
+- `docs/playground.md`: playground purpose, local run, tests, scenarios, and new stack steps. Status: `verified-in-code`.
+- Playground UI acceptance test at `apps/playground-react` and `apps/playground-cdn`.
 - PRD at `modules/ads/PRD.md`.
 
 ## 13. Milestones
@@ -269,6 +271,10 @@ No ads reference code has `owner-confirmed` live status. Treat all live claims a
 
 ## 16. Risks and open questions
 
+- The static playground is the UI acceptance test for the React UI and the CDN script. It uses fake providers and local data only. A failed playground check blocks UI changes.
+- The ads build writes the standalone CDN artifact at `modules/ads/dist/cdn/sd-ads-cdn.js` from `createAdCdnScript`. The neutral defaults are `fillEndpoint: "/api/ads/fill"` and `eventsEndpoint: "/api/ads/events"`. The CDN playground copies this built file.
+- The CDN app has no backend. A same-origin shim answers the fill and event endpoints with local fake data.
+
 - The module default theme is a fallback. Hosts keep their own design system. See `modules/shared/docs/default-theme.md` and resolved item 4.
 - Package scope and name are owner-confirmed: keep `@sd-supermodules` and `sd-data-kit`, dry-run publish only. See resolved item 8.
 - Along has no ad code. Treat it as greenfield and as the pilot. See resolved item 5.
@@ -289,3 +295,4 @@ No ads reference code has `owner-confirmed` live status. Treat all live claims a
 | 2026-12-26 | Directive 0.6, 0.7, 0.8 docs update          | Set myharvesthub as the v1 and v2 reference base. Marked Along greenfield and pilot. Marked Transact Store reboot as greenfield with skipped analysis. Updated adoption order and open question references.                                                                                                                                                                                                                                                                                                                                                                    |
 | 2026-12-27 | Directive B ads v1 build                     | Implemented B1 to B12 and B.D: slot JSON Schema, fill engine, house, AdSense, Ad Manager, and fake providers, consent gate and adapters, tracking, controls, HTTP and Next.js adapters, CDN script, storage repositories and reference migrations, native React renderers, admin pages, revenue readiness doc, Along pilot guide, and tests. Updated architecture, config, stack, events, security, docs, and milestones. Self-serve native ads stay v2 and were not built.                                                                                                    |
 | 2026-12-30 | H2 storage schema, H3 React peer, H5/H7 docs | Aligned shared and ads `ad_events` and `ad_slots` schema definitions in SQL and Prisma, kept the ad event dedupe unique constraint, and added a schema parity test. Moved React and React DOM to optional peer dependencies with range `>=18 <20`, kept React 19 and types in devDependencies, and added a render and built-output smoke test. Updated README tested versions. Applied owner-confirmed LICENSE holder, package names, Monnify status, `harvesthub-reboot` and `myharvesthub.com` names, and accepted the H5 dependency audit note in `docs/security-notes.md`. |
+| 2027-01-02 | Playground directive P3a and P7              | Added `scripts/build-cdn.mjs` and a package build step that writes `dist/cdn/sd-ads-cdn.js` from `createAdCdnScript` with neutral same-origin defaults. Added the CDN build test. Added the static playground as the UI acceptance test and recorded the CDN artifact in the README and deploy docs.                                                                                                                                                                                                                                                                           |

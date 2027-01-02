@@ -89,3 +89,17 @@ Directive C requires a standalone data tool with no AI, RAG, network call, or ow
 - v1 has no event sources, Angular component, web component, database adapter, or REST adapter. Those stay v2. AI and RAG stay v3.
 - Parquet loading needs optional Polars. The pure Python engine is the fallback for other work.
 - The API keeps uploads out of disk storage. Hosts can enable the bounded memory store or keep sending files per request.
+
+### 2027-01-02 - Playground apps, browser-safe payments entry, and CDN artifact
+
+**State:**
+The repo adds four private `apps/*` workspaces. `playground-shared` is framework-free data and helpers. `playground-react` is a Vite and React static app. `playground-cdn` is a plain HTML, CSS, and JavaScript static app that copies the built ads CDN script. `playground-tests` is a Playwright and axe suite. Payments adds a `./browser` entry with a browser-safe runtime helper. Ads adds a CDN build artifact with neutral same-origin endpoints.
+
+**Rationale:**
+The owner needs a live UI acceptance test for ads and payments without real providers, secrets, or a backend. Browser safety needs a structural entry point and bundle check. The CDN playground must load the real built ads script, not a source copy.
+
+**Implications:**
+- `node:crypto` stays in signature, provider, webhook, and contract code. `pg` stays in the Postgres adapter only.
+- Cloudflare Pages files and build commands are in the repo. The owner connects the projects.
+- `ci/ci.yml` is staged with Playwright install and `npm run test:playground`.
+- Live browser tests now run in Chromium; the owner manual pass on Cloudflare preview URLs remains open.

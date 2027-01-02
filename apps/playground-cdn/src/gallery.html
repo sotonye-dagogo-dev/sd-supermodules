@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en" data-playground-theme="default" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/svg+xml" href="/images/ad-notebook.svg" />
+    <title>Gallery | SD Supermodules CDN Playground</title>
+    <link rel="stylesheet" href="/playground-tokens.css" />
+    <link rel="stylesheet" href="/ads.css" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="pg-app" data-playground-root="cdn">
+      <header class="pg-header">
+        <div class="pg-header-text">
+          <p class="pg-eyebrow">SD Supermodules CDN Playground</p>
+          <h1 class="pg-title">Gallery</h1>
+          <p class="pg-banner" role="status">Test playground. Fake data. Not a product.</p>
+        </div>
+        <nav class="pg-nav" aria-label="Playground pages">
+          <a class="pg-nav-link" href="/blog.html">Blog</a>
+          <a class="pg-nav-link" href="/feed.html">Feed</a>
+          <a class="pg-nav-link" href="/gallery.html" aria-current="page">Gallery</a>
+        </nav>
+      </header>
+
+      <section class="pg-panel" aria-labelledby="controls-heading">
+        <h2 id="controls-heading" class="pg-heading">Playground controls</h2>
+        <div class="pg-controls">
+          <label class="pg-control">
+            <span>Theme</span>
+            <select id="theme-select">
+              <option value="default">Default</option>
+              <option value="host-a">Host A</option>
+              <option value="host-b">Host B</option>
+            </select>
+          </label>
+          <button id="mode-toggle" class="pg-button" type="button" aria-pressed="false">
+            Switch to dark
+          </button>
+          <label class="pg-check">
+            <input id="consent-toggle" type="checkbox" />
+            Advertising consent
+          </label>
+          <label class="pg-check">
+            <input id="adblock-toggle" type="checkbox" />
+            Simulate ad blocker
+          </label>
+          <label class="pg-control">
+            <span>Fake network mode</span>
+            <select id="network-mode">
+              <option value="fill">Return local fake network ad</option>
+              <option value="no-fill">Return no fill and use house ad</option>
+            </select>
+          </label>
+          <div class="pg-actions">
+            <button id="run-fill-button" class="pg-button" type="button">Run fill</button>
+            <button id="reset-button" class="pg-button pg-button--danger" type="button">
+              Reset
+            </button>
+          </div>
+        </div>
+        <p id="theme-status" class="pg-text">Theme: default, mode: light.</p>
+        <p id="current-page-view" class="pg-text" data-testid="current-page-view">Page view: /</p>
+        <p id="layout-shift-meter" class="pg-text" data-testid="layout-shift-meter">
+          Layout shift: 0.0000 (target under 0.1)
+        </p>
+      </section>
+
+      <section
+        class="pg-panel pg-fake-network"
+        data-testid="fake-network-unit"
+        aria-labelledby="network-heading"
+      >
+        <h2 id="network-heading" class="pg-heading">Fake network ad (stand-in for AdSense)</h2>
+        <p id="network-status" class="pg-text">
+          Local fake network unit. No real AdSense or Ad Manager script loads.
+        </p>
+        <p id="consent-state" class="pg-text" data-testid="consent-state">Consent gate: closed</p>
+      </section>
+      <main class="pg-main" data-testid="cdn-page" data-page="gallery">
+        <div class="pg-slot-block">
+          <h2 class="pg-heading">Gallery card placement</h2>
+          <div
+            class="pg-slot pg-slot--gallery_card"
+            data-sd-ad-slot="gallery-card"
+            data-sd-ad-placement="gallery_card"
+            data-sd-ad-min-height="320px"
+            data-sd-ad-min-height-number="320"
+          ></div>
+        </div>
+        <div id="sample-gallery" class="pg-gallery"></div>
+      </main>
+      <section class="pg-panel" aria-labelledby="events-heading">
+        <h2 id="events-heading" class="pg-heading">Event log</h2>
+        <p id="event-count" class="pg-text" data-testid="event-count">Local event log entries: 0</p>
+        <ol id="event-log" class="pg-event-list" data-testid="event-log">
+          <li>No events yet.</li>
+        </ol>
+      </section>
+      <p class="pg-text pg-footnote">
+        Payments are out of scope for the CDN playground. Use the React playground for payments
+        checks.
+      </p>
+    </div>
+    <script src="/fake-data.js"></script>
+    <script src="/shim.js"></script>
+    <script src="/playground.js"></script>
+    <script id="sd-ads-cdn-runtime" src="/sd-ads-cdn.js"></script>
+  </body>
+</html>

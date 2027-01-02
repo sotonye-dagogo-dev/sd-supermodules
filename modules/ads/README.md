@@ -55,6 +55,10 @@ const engine = createFillEngine({
 - Styles live in `modules/ads/styles/ads.css`.
 - React and React DOM are optional peer dependencies with range `>=18 <20`. Headless hosts do not need to install React. The workspace tests run with React 19.3.1 and React DOM 19.3.1. The built UI imports React from the host and does not bundle a copy. The peer metadata answers the owner review note about React 19.
 
+## Playground
+
+The static playground is the UI acceptance test for the React UI and the CDN script. See `docs/playground.md` and the CDN app in `apps/playground-cdn`. The CDN build writes `dist/cdn/sd-ads-cdn.js` with neutral default endpoints.
+
 ## Docs
 
 - `modules/ads/docs/consent.md`: consent gate, Along adapter, GDPR and NDPR notes.
@@ -62,6 +66,7 @@ const engine = createFillEngine({
 - `modules/ads/docs/revenue-readiness.md`: host checklist and approval rules.
 - `modules/ads/docs/pilot-along.md`: feed and comment slot pilot steps for Along.
 - `modules/ads/docs/ui-spec.md`: props, states, tokens, accessibility, and static gate.
+- `docs/playground.md`: playground purpose, local run, tests, scenarios, and new stack steps.
 
 ## Tests
 

@@ -3,7 +3,7 @@
  * All amounts stay in integer minor units. A mismatch never edits the ledger.
  */
 
-import { randomUUID } from "node:crypto";
+import { randomUUID } from "./browser-runtime.js";
 import type { PaymentProviderId } from "./domain.js";
 import { assertMinorUnits } from "./money.js";
 import type { PaymentRecord, PaymentStatus, PaymentsStorageAdapter } from "./repositories.js";

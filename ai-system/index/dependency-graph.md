@@ -1,8 +1,8 @@
 # Dependency Graph
 
 > **Metadata**
-> - last-updated-by: cloud-session (execute-feature hardening directive H1 to H.Final, sync-context, and update-ai-system)
-> - last-verified-against-code: 2026-12-30
+> - last-updated-by: cloud-session (execute-feature playground directive P1a to P.Final, sync-context, and update-ai-system)
+> - last-verified-against-code: 2027-01-02
 > - staleness-policy: auto-regenerable
 
 > **Overview:** Maps how modules depend on each other.
@@ -28,6 +28,10 @@ Host Project
 | `@sd-supermodules/payments` | `@sd-supermodules/shared`, `pg`; optional peers `react` and `react-dom` `>=18 <20` |
 | `@sd-supermodules/data-kit-client` | `@sd-supermodules/shared`; generated from local `openapi.json` by `scripts/generate-client.mjs` with root Prettier dev dependency |
 | `sd-supermodules-data-kit` (Python) | no runtime dependencies in v1 core; optional Polars for Parquet, DuckDB and pandas for benchmarks, and pandas export only |
+| `@sd-supermodules/playground-shared` | `@sd-supermodules/shared`; private workspace, never published |
+| `@sd-supermodules/playground-react` | `@sd-supermodules/ads`, `@sd-supermodules/ads/ui`, `@sd-supermodules/payments/browser`, `@sd-supermodules/shared`, `@sd-supermodules/playground-shared`, `react`, `react-dom`; private workspace, Vite build |
+| `@sd-supermodules/playground-cdn` | `@sd-supermodules/ads` build artifact and `@sd-supermodules/playground-shared` data at build time; private workspace, plain JavaScript app |
+| `@sd-supermodules/playground-tests` | Playwright and axe against built static apps; private workspace, never published |
 
 ## External Dependencies
 
@@ -43,3 +47,6 @@ Host Project
 - `actionlint`: workflow lint (downloaded on demand by `scripts/actionlint.sh`).
 - `gitleaks`: secret scan (8.24.3 in CI, pre-commit, and local scans; not a package dependency).
 - Provider HTTP calls use built-in `fetch` and `AbortController`. No provider SDK was added. `pg` and `@types/pg` are the only database dependencies, used by the Postgres reference adapter.
+- `vite` and `@vitejs/plugin-react`: React playground build and preview dev dependencies.
+- `@playwright/test` and `@axe-core/playwright`: browser and accessibility test dev dependencies.
+- Private `apps/*` packages are ignored by Changesets and skipped by `scripts/release-dry-run.mjs`. No app package is published.

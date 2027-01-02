@@ -37,6 +37,14 @@ export default tseslint.config(
     },
   },
   {
+    files: ["apps/playground-cdn/src/**/*.js"],
+    languageOptions: {
+      globals: {
+        ...globals.browser,
+      },
+    },
+  },
+  {
     files: ["**/client/**/*.{ts,tsx,js,jsx}", "**/*.client.{ts,tsx,js,jsx}"],
     rules: {
       "no-restricted-syntax": [

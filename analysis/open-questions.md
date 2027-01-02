@@ -1,6 +1,6 @@
 # Open Questions and Flags
 
-Last updated: 2026-12-30.
+Last updated: 2027-01-02.
 
 ## Resolved
 
@@ -26,10 +26,16 @@ Last updated: 2026-12-30.
     Resolution: repo `sotonye-dagogo-dev/harvesthub-reboot`; website `myharvesthub.com`. Status: `owner-confirmed`.
 11. **Sample webhooks.** Are there real webhook samples?
     Resolution: no real samples exist yet. Use documented provider examples and label them `unverified-live`. Status: `owner-confirmed`.
+12. **Payments browser safety.** How do browser apps use payments without `node:crypto` or `pg`?
+    Resolution: `@sd-supermodules/payments/browser` exports the browser-safe services, UI, and memory adapter. Browser-facing services use `sha256Hex` and `randomUUID` from `browser-runtime.ts`, which matches `node:crypto` SHA-256 in known-answer tests. Signature checks, providers, webhooks, and contracts keep `node:crypto`. The Postgres adapter keeps `pg`. The main `.` entry stays backward compatible. Status: `verified-in-code`.
+13. **Ads CDN build artifact.** Where does the CDN playground get the ads CDN script?
+    Resolution: the ads build runs `scripts/build-cdn.mjs` and writes `dist/cdn/sd-ads-cdn.js` from `createAdCdnScript` with neutral defaults `fillEndpoint: "/api/ads/fill"` and `eventsEndpoint: "/api/ads/events"`. The CDN playground copies this built file. Status: `verified-in-code`.
 
 ## Open for the owner
 
 1. **Monnify live check.** Confirm the webhook signature with a real test webhook from the Monnify dashboard and confirm the provider label. Live access and live transactions stay blocked until the owner confirms them. Monnify stays `test mode only`, `unverified`, and `unverified-live`.
 2. **Real webhook samples.** Can the owner provide sanitized real webhook payload samples from myharvesthub and Crellab? The repo uses documented provider examples until then.
-3. **Live browser UI pass.** The payments and ads UI pass static render and accessibility checks. A live browser pass remains open.
+3. **Live browser UI pass.** The payments and ads UI pass static checks. The Playwright and axe suite runs in a real Chromium and passed locally. The owner manual pass on the Cloudflare preview URLs stays open until the owner confirms it.
 4. **Host adoption items.** Each host still needs to apply the reference migrations, confirm AdSense approval and policy and consent pages, finish cutover parity sign-off, and adopt the new peer dependency and API guard settings. The owner must copy `ci/ci.yml` into `.github/workflows/` and then delete `ci/` because agents cannot edit `.github/workflows/`.
+5. **Angular playground.** Add the Angular playground later, together with the Angular adapter. The shared scenarios and instance contract are ready for it. Status: later.
+6. **Custom subdomains and domain.** Add custom subdomains and a Cloudflare domain later. Use one subdomain per stack. This needs the owner to provide a domain on Cloudflare. Status: later.

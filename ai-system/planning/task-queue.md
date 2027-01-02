@@ -1,7 +1,7 @@
 # Development Task Queue
 
 > **Metadata**
-> - last-updated-by: cloud-session (plan-feature playground directive)
+> - last-updated-by: cloud-session (execute-feature playground directive P1a to P.Final)
 > - last-verified-against-code: 2027-01-02
 > - last-synced: 2027-01-02
 > - staleness-policy: re-verify before each session
@@ -136,20 +136,20 @@ Run P1a then P1b. Run P2a first for browser safety. Run P2b and P3a/P3b in paral
 
 | Id | Size | Task | Depends on | Status |
 | --- | --- | --- | --- | --- |
-| P1a | [M] | Build shared scenarios, JSON Schema, fake Host A and B themes, and sample data in `apps/playground-shared` | none | [ ] |
-| P1b | [S] | Add checklist generator and instance contract README in `apps/playground-shared` | P1a | [ ] |
-| P2a | [L] | Audit package exports and add browser-safe payments `./browser` entry, browser runtime helper, tests, PRD change log, and open questions | P1a | [ ] |
-| P2b | [L] | Build React app shell, Ads tab, Theming tab, event log, layout shift meter, and reset | P1b, P2a | [ ] |
-| P2c | [L] | Build React Payments tab with fake providers, webhook simulation label, escrow, bank transfer states, ledger, and reconciliation | P1b, P2a, P2b | [ ] |
-| P2d | [S] | Verify React bundle safety, 375 and 1280 widths, and UI gate | P2b, P2c | [ ] |
-| P3a | [S] | Add built ads CDN script artifact from `createAdCdnScript`, tests, PRD change log, and open questions | P1a | [ ] |
-| P3b | [M] | Build CDN playground app with blog, feed, and gallery pages, controls, event log, and fake providers | P1b, P3a | [ ] |
-| P4a | [L] | Add Playwright and axe suite, outside-origin guard, screenshots, honest skips, and root `test:playground` | P2d, P3b | [ ] |
-| P4b | [S] | Stage CI job in `ci/ci.yml` to install Playwright browsers and run playground tests | P4a | [ ] |
-| P5 | [M] | Add Cloudflare Pages build scripts, deploy doc, `_headers`, `robots.txt`, `_redirects`, and test banner | P2d, P3b | [ ] |
-| P6 | [S] | Write `docs/playground.md` and link playground from ads and payments READMEs | P5 | [ ] |
-| P7 | [S] | Update PRDs, open questions, status, QA profile, task queue, and release exclusions for `apps/*` | P5, P6 | [ ] |
-| P.Final | [M] | Run full playground QA, verify final done check, and write handoff summary | P1a, P1b, P2a, P2b, P2c, P2d, P3a, P3b, P4a, P4b, P5, P6, P7 | [ ] |
+| P1a | [M] | Build shared scenarios, JSON Schema, fake Host A and B themes, and sample data in `apps/playground-shared` | none | [x] |
+| P1b | [S] | Add checklist generator and instance contract README in `apps/playground-shared` | P1a | [x] |
+| P2a | [L] | Audit package exports and add browser-safe payments `./browser` entry, browser runtime helper, tests, PRD change log, and open questions | P1a | [x] |
+| P2b | [L] | Build React app shell, Ads tab, Theming tab, event log, layout shift meter, and reset | P1b, P2a | [x] |
+| P2c | [L] | Build React Payments tab with fake providers, webhook simulation label, escrow, bank transfer states, ledger, and reconciliation | P1b, P2a, P2b | [x] |
+| P2d | [S] | Verify React bundle safety, 375 and 1280 widths, and UI gate | P2b, P2c | [x] |
+| P3a | [S] | Add built ads CDN script artifact from `createAdCdnScript`, tests, PRD change log, and open questions | P1a | [x] |
+| P3b | [M] | Build CDN playground app with blog, feed, and gallery pages, controls, event log, and fake providers | P1b, P3a | [x] |
+| P4a | [L] | Add Playwright and axe suite, outside-origin guard, screenshots, honest skips, and root `test:playground` | P2d, P3b | [x] |
+| P4b | [S] | Stage CI job in `ci/ci.yml` to install Playwright browsers and run playground tests | P4a | [x] |
+| P5 | [M] | Add Cloudflare Pages build scripts, deploy doc, `_headers`, `robots.txt`, `_redirects`, and test banner | P2d, P3b | [x] |
+| P6 | [S] | Write `docs/playground.md` and link playground from ads and payments READMEs | P5 | [x] |
+| P7 | [S] | Update PRDs, open questions, status, QA profile, task queue, and release exclusions for `apps/*` | P5, P6 | [x] |
+| P.Final | [M] | Run full playground QA, verify final done check, and write handoff summary | P1a, P1b, P2a, P2b, P2c, P2d, P3a, P3b, P4a, P4b, P5, P6, P7 | [x] |
 
 **Done when:**
 
@@ -184,3 +184,4 @@ Run P1a then P1b. Run P2a first for browser safety. Run P2b and P3a/P3b in paral
 | Tasks B1 to B.D ads v1 core, providers, consent, tracking, UI, adapters, storage, admin, docs, and QA | 2026-12-27 |
 | Tasks C1 to C.D data-kit v1 core, CLI, API, client, docs, samples, and QA | 2026-12-27 |
 | Hardening directive tasks H1 to H.Final: webhook HMAC fix, schemas, transactions, Postgres adapter and integration tests, staged CI, React peers, Tailwind CSS pack, dependency audit, API guard, housekeeping, and QA | 2026-12-30 |
+| Playground directive tasks P1a to P.Final: shared scenarios, browser-safe payments entry, React and CDN playgrounds, Playwright and axe suite, Cloudflare files, docs, module changes, release exclusions, and QA | 2027-01-02 |

@@ -228,6 +228,7 @@ Threats and rules:
 - Checkout and wallet UI guide at `modules/payments/docs/ui-spec.md`.
 - Storage and migration notes at `modules/payments/docs/migrations.md`.
 - Parity test list and host disagreement log at `modules/payments/docs/parity.md`.
+- Playground UI acceptance test at `docs/playground.md` and `apps/playground-react`.
 - PRD at `modules/payments/PRD.md`.
 
 ## 13. Milestones
@@ -320,6 +321,10 @@ Parity test list:
 
 ## 16. Risks and open questions
 
+- The playground is the UI acceptance test for the payments components and the browser-safe entry. It uses fake providers and in-memory storage only. A failed playground check blocks UI changes.
+- The `./browser` entry exports money, ledger, wallet, escrow, checkout, bank transfer, reconciliation, UI, and the memory adapter. It leaves out signature checks, the webhook pipeline, provider signature modules, and the Postgres adapter.
+- Browser-facing services use `sha256Hex` and `randomUUID` from `browser-runtime.ts`. Keep `node:crypto` in signature, provider, webhook, and contract code. Keep `pg` in the Postgres adapter only.
+
 - Custody drift is a release blocker. Flag any design that holds funds or pools balances.
 - Moniepoint (Monnify) live access needs owner confirmation. Adapter id is `monnify`. Monnify stays `test mode only` and `unverified`. See `analysis/open-questions.md` open item 1 and resolved item 9.
 - The owner naming check for `Moniepoint (Monnify)` with the provider dashboard is open. See `analysis/open-questions.md` open item 1.
@@ -348,3 +353,4 @@ Parity test list:
 | 2026-12-30 | H2 real persistence                       | Added `idempotency_keys`, `wallet_balances` with a non-negative check by default, append-only ledger triggers, deferred balanced-transaction triggers, and unique webhook `(provider, event_id)`. Added `withTransaction` to shared and payments storage, persisted idempotency and balance projection in ledger and escrow, memory contract updates, and a Postgres reference adapter with server-only database config. Recorded the `SELECT ... FOR UPDATE` row lock choice and reason above. Added 12 Postgres integration tests and staged `ci/ci.yml` with Postgres 16. |
 | 2026-12-30 | H3 React peer dependency                  | Moved React and React DOM to optional peer dependencies with range `>=18 <20`. Kept React 19 and its types in devDependencies for tests. Added a smoke test that renders a component and checks that the built output imports React without bundling it. Updated README tested versions. This answers the owner review note about React 19.                                                                                                                                                                                                                                  |
 | 2026-12-30 | H5 dependency audit and H7 docs           | Upgraded `vitest` and `@vitest/coverage-v8` to 5.1.2. Added `audit:ci` and staged the audit step. Recorded the remaining moderate dev-only transitive finding and H2 design choices in `docs/security-notes.md`. Applied the owner-confirmed LICENSE holder, package names, Monnify unverified status, harvesthub-reboot and myharvesthub.com names, and open question updates.                                                                                                                                                                                              |
+| 2027-01-02 | Playground directive P2a and P7           | Added the browser-safe `./browser` entry with money, ledger, wallet, escrow, checkout, bank transfer, reconciliation, UI, and memory storage exports. Added `browser-runtime.ts` with pure TypeScript SHA-256 and UUID fallback. Updated `ledger-service.ts`, `escrow.ts`, `checkout.ts`, `bank-transfer.ts`, and `reconciliation.ts` to use it. Kept `node:crypto` in signature, provider, webhook, and contract code and `pg` in the Postgres adapter. Added known-answer SHA-256 tests and browser bundle checks. Added the static playground as the UI acceptance test.  |

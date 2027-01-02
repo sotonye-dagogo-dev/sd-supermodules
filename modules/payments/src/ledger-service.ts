@@ -4,7 +4,7 @@
  * Idempotency keys and wallet balances persist in the storage transaction.
  */
 
-import { createHash, randomUUID } from "node:crypto";
+import { randomUUID, sha256Hex } from "./browser-runtime.js";
 import {
   computeBalance,
   Ledger,
@@ -572,7 +572,7 @@ export class LedgerService {
     if (key.length === 0) {
       throw new LedgerServiceError("missing_idempotency_key", "idempotencyKey is required");
     }
-    const requestHash = createHash("sha256").update(signature).digest("hex");
+    const requestHash = sha256Hex(signature);
     return this.#storage.withTransaction(async (tx) => {
       const existing = await tx.idempotency.get(scope, key);
       if (existing) {
