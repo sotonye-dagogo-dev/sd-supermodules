@@ -1,8 +1,8 @@
 # Lessons Learned
 
 > **Metadata**
-> - last-updated-by: cloud-session (execute-feature C1 to C.D)
-> - last-verified-against-code: 2026-12-27
+> - last-updated-by: cloud-session (execute-feature playground directive P1a to P.Final)
+> - last-verified-against-code: 2027-01-02
 > - staleness-policy: each entry has its own staleness - check supersedes links
 
 > **Overview:** Practical knowledge accumulated during development - things that worked well, things that didn't, and patterns worth repeating. Different from `repair-system.md` (tracks errors); this file tracks development process insights and architectural wisdom. Uses supersedes/superseded-by links for evolving practices.
@@ -251,6 +251,48 @@ Run one contract on memory and Postgres adapters, then add gated integration tes
 
 **Apply When:**
 Changing storage transactions, constraints, or concurrency behavior.
+
+**Supersedes:** None
+**Superseded by:** None
+
+## [Check the browser bundle at runtime, not only its module graph]
+
+**Context:**
+Playground P2d made the payments runtime import type aliases for service classes to fix a lint rule. Typecheck passed, but the built browser bundle threw `LedgerService is not defined` because the value import was erased.
+
+**What We Learned:**
+Keep value imports for classes used with `new` or as runtime values. Use `import type` only for type positions. Run the built app in a real browser and watch page errors, because a static module scan can pass while the rendered app fails.
+
+**Apply When:**
+Adding browser entry points, changing imports for lint, or wiring classes into a React or plain browser app.
+
+**Supersedes:** None
+**Superseded by:** None
+
+## [Wait for stylesheets before mounting the app to protect layout shift]
+
+**Context:**
+The mobile layout shift check failed with a shift near 1.0 after the stylesheet load changed slot sizes. The module UI reserves space, but the initial CSS had not applied when the first render laid out the page.
+
+**What We Learned:**
+Wait for stylesheet links to load before the first React render and set default theme tokens before mount. Stress the page with delayed CSS routes and repeated reloads. Keep the layout-shift observer in the app so the browser test can read the running total.
+
+**Apply When:**
+Building static apps with reserved ad slots, strict CSP headers, and performance checks on layout shift.
+
+**Supersedes:** None
+**Superseded by:** None
+
+## [Check strict CSP with the exact production headers]
+
+**Context:**
+The playground uses a strict `style-src 'self'` policy while module UI components set inline style values for reserved height and theme tokens.
+
+**What We Learned:**
+Serving the built apps with the exact `_headers` values and checking browser console errors proves whether the policy works in the target Chromium. CSSOM style updates can be permitted where inline style attributes would fail. Keep the manual check and rerun it when browser or React versions change.
+
+**Apply When:**
+Deploying a static app with a strict CSP and module components that set runtime style values.
 
 **Supersedes:** None
 **Superseded by:** None

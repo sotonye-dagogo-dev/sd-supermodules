@@ -2,7 +2,7 @@
 
 > **Metadata**
 >
-> - last-updated-by: cloud-session (plan-feature playground directive)
+> - last-updated-by: cloud-session (execute-feature playground directive P1a to P.Final)
 > - last-verified-against-code: 2027-01-02
 > - staleness-policy: append-only - never modify past entries
 
@@ -1145,3 +1145,53 @@ Run `execute-feature.md` for P1a, then P1b. Run P2a first for browser safety. Th
 
 **Notes / Blockers:**
 No blockers. Planning only. No code, manifest, lockfile, app, or test file changed. No commit, push, `gh` call, or pull request. Never edit `.github/workflows/`. Run planning checks: writing check and Prettier format check.
+
+## Session 17 - 2027-01-02
+
+### cloud-session.md Handoff
+
+**Attempted:**
+Executed `ai-system/planning/playground-directive.md` tasks P1a through P.Final via `execute-feature.md` on `develop`, then ran mandatory `sync-context.md` and `update-ai-system.md`.
+
+**Completed:**
+- P1a and P1b: Added private `apps/playground-shared` with a typed 26-scenario list, JSON Schema and local validator, Host A and Host B themes with light and dark values and aliases, fake sample data and local SVG images, checklist generator, and instance contract README. Generated `docs/playground-checklist.md`.
+- P2a: Added `modules/payments/src/browser.ts` and `browser-runtime.ts` with pure TypeScript SHA-256 and UUID fallback. Updated browser-facing services to use it. Added known-answer SHA-256 tests and bundle safety tests. Kept `node:crypto` in signature, provider, webhook, and contract code and `pg` in the Postgres adapter. Main `.` entry stays backward compatible. Updated payments PRD and open questions.
+- P3a: Added `modules/ads/scripts/build-cdn.mjs` and package build step. The build writes `modules/ads/dist/cdn/sd-ads-cdn.js` from `createAdCdnScript` with neutral `fillEndpoint: "/api/ads/fill"` and `eventsEndpoint: "/api/ads/events"` defaults. Added artifact test. Updated ads PRD and open questions.
+- P2b to P2d: Built the React playground with Ads, Payments, Theming, and Events and ledger tabs, fake local providers, memory state, consent modes, empty fill, wallet actions, escrow, bank transfer states, reconciliation, double-click idempotency, layout shift meter, theme previews, reset, Cloudflare files, banner, and bundle safety tests. Waited for stylesheets before render to keep layout shift under 0.1.
+- P3b: Built the plain HTML, CSS, and JavaScript CDN playground with blog, feed, and gallery pages, copied built CDN script, same-origin fetch shim, controls, theme switch, event log, reset, Cloudflare files, banner, and README scope note.
+- P4a and P4b: Added Playwright and axe suite in `apps/playground-tests` at 375 x 812 and 1280 x 800 with outside-origin guard, screenshots, honest skip fallback, and root `test:playground`. Staged `ci/ci.yml` with Playwright browser install and `npm run test:playground`. `.github/workflows/` unchanged.
+- P5: Added root playground build scripts with Turbo filters, `docs/playground-deploy.md`, `_headers`, `robots.txt`, React `_redirects`, and banner text. Strict CSP check with exact headers passed in Chromium.
+- P6: Added `docs/playground.md` and linked the playground from ads and payments READMEs as the UI acceptance test.
+- P7: Updated ads and payments PRDs, open questions, `docs/status.md`, task queue, QA profile, and test plan. Set `.changeset/config.json` ignore list for all private apps and updated `scripts/release-dry-run.mjs` to skip private workspaces.
+- P.Final: Ran full QA and a clean copy build with `npm ci`, `npm run build:playground-react`, and `npm run build:playground-cdn`. Live browser suite passed 96 tests. Updated indexes, architecture, project plan, decisions, history, lessons, and test results.
+
+**Stopped:**
+No hard stop condition hit. No `.github/workflows/` edit. No secrets read or printed. No real provider script or backend call used. No commit, push, `gh` call, or pull request. Scope note for owner review: new private `apps/*` workspaces, browser-safe payments entry, and ads CDN build artifact are module and manifest changes.
+
+**Remaining Work:**
+Owner items are tracked in `analysis/open-questions.md`: copy `ci/ci.yml` into `.github/workflows/` and delete `ci/`, create Cloudflare Pages projects `sd-playground-react` and `sd-playground-cdn` with the documented settings, run `docs/playground-checklist.md` on phone and desktop, and decide the later Angular playground and custom subdomains.
+
+**Decisions to Review:**
+- Browser-facing payments services use pure TypeScript SHA-256 and UUID fallback instead of async Web Crypto so the service API stays unchanged.
+- The ads CDN artifact uses neutral same-origin `/api/ads/fill` and `/api/ads/events` defaults.
+- The CDN app answers its fill and event requests with a same-origin local shim because there is no backend.
+- The playground uses a small local scenario validator because no JSON Schema validator dependency is authorized.
+- Only `vite`, `@vitejs/plugin-react`, `@playwright/test`, and `@axe-core/playwright` were added. React stays 19.3.1.
+
+**Gate Results:**
+- `npm ci`, `npm run build`, `npm run typecheck`, `npm run format:check`, `npm run format:python`, `npm run lint` (ESLint, Ruff, writing check for 233 files, client secret check), `npm run test`, `npm run test:contract`, `npm run audit:ci`, `npm run lint:workflows`, and `npm run release:dry` passed.
+- TypeScript unit: 265 passed. Payments Postgres integration: 12 skipped because `DATABASE_URL` is unset. Python: 81 passed. Contract: 8 passed (3 shared, 5 ads).
+- Playwright and axe: 96 passed in real Chromium at 375 x 812 and 1280 x 800. No browser test skipped. `npm run test:playground` passed. Root `npm run test` also ran and passed the 96 browser tests.
+- Clean copy with no `node_modules` or `dist`: `npm ci` and both documented playground builds passed. Outputs include `_headers`, `robots.txt`, test banner, and React `_redirects`. React bundle scan found no `node:crypto`, `node:buffer`, `node:assert`, or `pg`.
+- Strict CSP check with exact `_headers` values passed in Chromium with no console errors and no layout shift.
+- Gitleaks is not installed in this runner, so worktree and history scans did not run. Previous scans passed and the client secret check passed.
+- `.github/workflows/` diff is empty.
+
+**Chain Ledger:**
+- chain: cloud-session.md -> execute-feature.md | ran
+- chain: cloud-session.md -> sync-context.md | ran
+- chain: cloud-session.md -> update-ai-system.md | ran
+- chain: execute-feature.md -> sync-context.md | ran
+- chain: execute-feature.md -> update-ai-system.md | ran
+- chain: sync-context.md -> checkpoints/in-progress.md | ran
+- chain: update-ai-system.md -> None | ran

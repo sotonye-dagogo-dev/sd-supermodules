@@ -1,0 +1,30 @@
+{
+  "name": "@sd-supermodules/playground-shared",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Shared scenarios, fake themes, and sample data for the static playground apps.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "schemas",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint src tests scripts",
+    "test": "vitest run",
+    "generate:checklist": "node scripts/generate-checklist.mjs"
+  },
+  "dependencies": {
+    "@sd-supermodules/shared": "0.1.0"
+  }
+}

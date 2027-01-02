@@ -15,7 +15,11 @@
       "types": "./dist/ui/index.d.ts",
       "import": "./dist/ui/index.js"
     },
-    "./styles/payments.css": "./styles/payments.css"
+    "./styles/payments.css": "./styles/payments.css",
+    "./browser": {
+      "types": "./dist/browser.d.ts",
+      "import": "./dist/browser.js"
+    }
   },
   "files": [
     "dist",

@@ -95,6 +95,10 @@ The checkout and wallet components live in `modules/payments/src/ui/` and styles
 - Moniepoint (Monnify), adapter id `monnify`: test mode adapter implemented. Status: `test mode only`, `unverified`. Live use stays blocked until the owner confirms a real test webhook and a live transaction.
 - Crellab code uses Monnify. Confirm the provider name with the owner.
 
+## Playground
+
+The static React playground is the UI acceptance test for the payments UI and the browser-safe entry. See `docs/playground.md` and `apps/playground-react`. The fake provider flows show `Signature check is covered by the unit tests.`.
+
 ## Tests
 
 ```bash

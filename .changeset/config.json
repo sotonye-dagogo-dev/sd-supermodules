@@ -7,5 +7,10 @@
   "access": "public",
   "baseBranch": "develop",
   "updateInternalDependencies": "patch",
-  "ignore": []
+  "ignore": [
+    "@sd-supermodules/playground-cdn",
+    "@sd-supermodules/playground-react",
+    "@sd-supermodules/playground-shared",
+    "@sd-supermodules/playground-tests"
+  ]
 }

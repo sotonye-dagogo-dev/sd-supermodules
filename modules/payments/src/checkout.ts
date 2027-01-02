@@ -4,7 +4,7 @@
  * posts ledger entries once, and emits payment events.
  */
 
-import { randomUUID } from "node:crypto";
+import { randomUUID } from "./browser-runtime.js";
 import {
   createEvent,
   type EventEnvelope,

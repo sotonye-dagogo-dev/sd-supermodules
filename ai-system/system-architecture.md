@@ -1,8 +1,8 @@
 # System Architecture
 
 > **Metadata**
-> - last-updated-by: cloud-session (execute-feature C1 to C.D, sync-context, and update-ai-system)
-> - last-verified-against-code: 2026-12-27
+> - last-updated-by: cloud-session (execute-feature playground directive P1a to P.Final, sync-context, and update-ai-system)
+> - last-verified-against-code: 2027-01-02
 > - staleness-policy: re-verify before trusting if any architecture-affecting commits have been made since last-verified-against-code
 
 > **Overview:** How the system is structured - layers, modules, data flow, and configuration. Agents designing or changing structure must read this first.
@@ -33,6 +33,7 @@ Host Project (Next.js / Angular / Python / etc.)
 | data-kit | Deterministic file loaders, profiler, pipeline, chart specs, rule-based commentary, CSV, Excel, and HTML exports, CLI, HTTP API with optional bearer auth and opt-in CORS, OpenAPI, and generated TypeScript client. No AI, network call, or owned database in v1. | `modules/data-kit/PRD.md`, `modules/data-kit/core-py/`, `modules/data-kit/src/`, `modules/data-kit/docs/`, `modules/data-kit/samples/` | shared for TypeScript config; optional Polars, DuckDB, pandas engines |
 | payments | Provider-neutral payments, Paystack and test-mode Monnify adapters, webhook pipeline, double-entry ledger, wallets, holds, escrow, fees, reconciliation, checkout, HTTP and Next.js adapters, and React UI | `modules/payments/PRD.md`, `modules/payments/src/`, `modules/payments/migrations/`, `modules/payments/docs/` | shared, React for UI |
 | shared | Config, design tokens, event/ledger contracts, provider interface, storage interfaces, secret rules, contract harness | `modules/shared/README.md`, `modules/shared/src/`, `modules/shared/styles/tailwind-v4.css` | none |
+| playground | Private static browser apps for UI acceptance tests: shared scenarios and fake themes, React app, plain CDN app, Playwright and axe suite | `apps/playground-shared/`, `apps/playground-react/`, `apps/playground-cdn/`, `apps/playground-tests/`, `docs/playground.md` | shared, ads, payments, React, Vite, Playwright, axe |
 
 ---
 
@@ -48,13 +49,17 @@ Host project supplies server settings through the branded server config object. 
 
 The payments core also provides `LedgerService` and wallet operations, holds and escrow, configured fee and commission rules, the `BankTransferService` proof state machine, `reconcilePayments`, and `CheckoutService`. Framework-neutral handlers live in `modules/payments/src/http.ts` and the Next.js `Request` and `Response` adapter lives in `modules/payments/src/adapters/next.ts` with no Next.js package import. Checkout and wallet UI components live in `modules/payments/src/ui/` and read shared token CSS from `modules/payments/styles/payments.css`. Reference payments migrations live in `modules/payments/migrations/` for SQL and Prisma, with a Drizzle note in `modules/payments/docs/migrations.md`. No custody moves into the kit.
 
+The payments package also exposes `@sd-supermodules/payments/browser` for browser apps. It exports money, ledger, wallet, escrow, checkout, bank transfer, reconciliation, UI, and the memory storage adapter. Browser-facing services use `sha256Hex` and `randomUUID` from `browser-runtime.ts`. Signature checks, provider adapters, webhooks, and contract code keep `node:crypto`. The Postgres adapter keeps `pg`. The main `.` entry stays backward compatible.
+
+The playground layer has four private `apps/*` workspaces. `playground-shared` holds scenarios, a JSON Schema and local validator, Host A and B themes, sample data, and the checklist generator. `playground-react` runs ads, payments, and theming with fake local providers, in-memory storage, and module UI components. `playground-cdn` loads the built `modules/ads/dist/cdn/sd-ads-cdn.js` file with a same-origin fetch shim and three static pages. `playground-tests` runs Playwright and axe at 375 x 812 and 1280 x 800, blocks outside-origin requests, and prints an honest skip list when no browser exists. The apps have no backend, no secrets, and no real provider script. Private app packages are ignored by Changesets and skipped by the release dry run.
+
 The ads core provides the slot contract from `modules/ads/schemas/ad-slot.schema.json`, the fill engine in `modules/ads/src/fill.ts`, house, AdSense, Ad Manager, and fake providers under `modules/ads/src/providers/`, the consent gate in `modules/ads/src/consent.ts`, targeting and frequency caps, viewability and click tracking in `modules/ads/src/tracking.ts`, and ad storage in `modules/ads/src/repositories.ts`. It never edits network ad code and checks consent before any third-party script loads. Framework-neutral handlers live in `modules/ads/src/http.ts`, the Next.js `Request` and `Response` adapter lives in `modules/ads/src/adapters/next.ts` with no Next.js package import, and the CDN script is in `modules/ads/src/cdn.ts`. Native renderers live in `modules/ads/src/ui/` and admin pages in `modules/ads/src/admin/ui/` with shared token CSS in `modules/ads/styles/ads.css`. Reference ads migrations live in `modules/ads/migrations/` for SQL and Prisma. The module owns no database and no advertiser flow. The self-serve flow is v2.
 
 The data kit core lives in `modules/data-kit/core-py/src/sd_data_kit/`. `engine.py` is the internal engine boundary. Polars is the default for in-memory work when installed, DuckDB handles large files and SQL, pandas is export only, and the pure Python engine is the fallback. Optional engines load lazily and raise `engine_unavailable` when missing. `loaders.py` streams CSV, JSON, and JSONL, reads Excel with the standard library, and reads Parquet through optional Polars. `profile.py`, `pipeline.py`, `charts.py`, `commentary.py`, and `export.py` provide the deterministic v1 core. Commentary uses JSON data templates in `templates/commentary_en.json` and makes no AI, RAG, or network call. HTML reports use inline SVG charts and host token variables. `api.py` uses the standard-library `ThreadingHTTPServer` with upload limits, file checks, a row scope hook, and an optional bounded memory store that is off by default. OpenAPI is generated from the route table into `modules/data-kit/openapi.json`, and `modules/data-kit/src/generated.ts` is generated from that document. The kit owns no database and writes no API upload to disk.
 
 ### CI and Release Flow
 
-The owner copied the CI and release workflow templates from the old `ci/` folder into `.github/workflows/` and removed `ci/`. CI runs Node and Python jobs, contract tests, secret scan, workflow lint, and the writing check. Release runs Changesets in dry-run mode until the owner enables publish. `scripts/check-writing.mjs` skips folders that do not exist, so the removed `ci/` folder no longer blocks lint.
+The workflows in `.github/workflows/` run Node and Python jobs, contract tests, secret scan, workflow lint, and the writing check. A staged `ci/ci.yml` adds the Postgres 16 integration service, the audit step, Playwright browser install, and `npm run test:playground`. The owner copies it into `.github/workflows/` and removes `ci/` because agents cannot edit `.github/workflows/`. Release runs Changesets in dry-run mode until the owner enables publish. Private `apps/*` packages are ignored and skipped by `scripts/release-dry-run.mjs`. The repository has the Cloudflare Pages build commands and static header files ready; the owner connects the two Pages projects.
 
 ---
 

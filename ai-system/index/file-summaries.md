@@ -1,8 +1,8 @@
 # File Summaries (Index-First Lookup)
 
 > **Metadata**
-> - last-updated-by: cloud-session (execute-feature hardening directive H1 to H.Final, sync-context, and update-ai-system)
-> - last-verified-against-code: 2026-12-30
+> - last-updated-by: cloud-session (execute-feature playground directive P1a to P.Final, sync-context, and update-ai-system)
+> - last-verified-against-code: 2027-01-02
 > - staleness-policy: auto-regenerable
 
 > **Overview:** 1-3 lines per source file.
@@ -1053,3 +1053,128 @@
 - **Purpose:** Smoke test for optional React peer metadata, component render, and built output React import without a bundled copy.
 - **Exports:** n/a (test file)
 - **Last-changed:** 2026-12-30
+
+### modules/payments/src/browser-runtime.ts
+- **Purpose:** Browser-safe synchronous SHA-256 hex helper and UUID helper with a `globalThis.crypto.randomUUID` fallback.
+- **Exports:** `sha256Hex`, `randomUUID`.
+- **Last-changed:** 2027-01-02
+
+### modules/payments/src/browser.ts
+- **Purpose:** Browser-safe payments entry. Exports money, ledger, wallet, escrow, checkout, bank transfer, reconciliation, UI, and the memory storage adapter. Omits signatures, webhook pipeline, provider signature modules, and the Postgres adapter.
+- **Exports:** browser-safe payments services, helpers, UI components, and memory adapter.
+- **Last-changed:** 2027-01-02
+
+### modules/payments/tests/browser-safety.test.ts
+- **Purpose:** Known-answer SHA-256 tests, UUID tests, browser entry export checks, and bundle scan that rejects `node:crypto`, `pg`, and server-only modules.
+- **Exports:** n/a (test file)
+- **Last-changed:** 2027-01-02
+
+### modules/ads/scripts/build-cdn.mjs
+- **Purpose:** Emits the standalone `dist/cdn/sd-ads-cdn.js` artifact from `createAdCdnScript` with neutral same-origin fill and event endpoints.
+- **Exports:** n/a (build script)
+- **Last-changed:** 2027-01-02
+
+### modules/ads/tests/cdn-build.test.ts
+- **Purpose:** Checks the built CDN artifact exists, carries the neutral endpoints and generated-file header, and has no real provider URL.
+- **Exports:** n/a (test file)
+- **Last-changed:** 2027-01-02
+
+### apps/playground-shared/src/scenarios.ts
+- **Purpose:** Typed 26-scenario list for ads, payments, and theming with schema validation and app filtering.
+- **Exports:** `PLAYGROUND_SCENARIOS`, `scenariosByModule`, `scenarioIdsForApp`.
+- **Last-changed:** 2027-01-02
+
+### apps/playground-shared/src/themes.ts
+- **Purpose:** Fake Host A and Host B themes with light and dark values and alias maps to module tokens.
+- **Exports:** `PLAYGROUND_THEMES`, `DEFAULT_PLAYGROUND_THEME`, `getPlaygroundTheme`, `resolvePlaygroundTheme`.
+- **Last-changed:** 2027-01-02
+
+### apps/playground-shared/src/sample-data.ts
+- **Purpose:** Fake house ads, feed posts, comments, gallery items, wallet users, and local SVG image paths.
+- **Exports:** `FAKE_HOUSE_ADS`, `PLAYGROUND_FEED_POSTS`, `PLAYGROUND_COMMENTS`, `PLAYGROUND_WALLET_USERS`, `SAMPLE_IMAGE_PATHS`.
+- **Last-changed:** 2027-01-02
+
+### apps/playground-shared/src/schema.ts
+- **Purpose:** Scenario type and JSON Schema definitions with a local validator because no validator dependency is authorized.
+- **Exports:** `SCENARIO_SCHEMA`, `SCENARIO_MODULES`, `validateScenario`, `validateScenarioList`, `assertValidScenarioList`.
+- **Last-changed:** 2027-01-02
+
+### apps/playground-shared/README.md
+- **Purpose:** Instance contract for a new stack playground: mount, banner, placements, events, reset, theme hooks, and sample data rules.
+- **Exports:** n/a (package README)
+- **Last-changed:** 2027-01-02
+
+### apps/playground-react/src/main.tsx
+- **Purpose:** React entry that waits for stylesheet links before render and sets initial theme tokens to keep layout shift low under strict CSP.
+- **Exports:** application bootstrap
+- **Last-changed:** 2027-01-02
+
+### apps/playground-react/src/App.tsx
+- **Purpose:** Static React playground shell with Ads, Payments, Theming, and Events and ledger tabs, fake providers, event log, layout shift meter, controls, wallet actions, ledger check, and reset.
+- **Exports:** `App`.
+- **Last-changed:** 2027-01-02
+
+### apps/playground-react/src/ads-demo.ts
+- **Purpose:** Local fake ad providers and fill run using ads module components, consent modes, empty house mode, timeout fallback, tracking, frequency caps, and dedupe.
+- **Exports:** `runAdFill`, `createClickEventForAd`, `createAdsRepositorySession`, control types.
+- **Last-changed:** 2027-01-02
+
+### apps/playground-react/src/payments-demo.ts
+- **Purpose:** Local fake Paystack and test-mode-only Monnify providers, in-memory runtime, checkout simulation, and webhook replay using the payments browser entry.
+- **Exports:** `createPlaygroundPaymentsRuntime`, `simulateFakeCheckout`, `replayFakeWebhook`, runtime types.
+- **Last-changed:** 2027-01-02
+
+### apps/playground-react/tests/bundle-safety.test.ts
+- **Purpose:** Checks the built React output for no node-only modules, no Postgres, no real provider URLs, banner text, and Cloudflare files.
+- **Exports:** n/a (test file)
+- **Last-changed:** 2027-01-02
+
+### apps/playground-cdn/scripts/build.mjs
+- **Purpose:** Copies the built ads CDN script, writes theme token CSS and static pages into `dist`, and prepares the CDN app output.
+- **Exports:** n/a (build script)
+- **Last-changed:** 2027-01-02
+
+### apps/playground-cdn/src/playground.js
+- **Purpose:** CDN playground controls, page slot configs, fill trigger, theme switch, event log, reset, and click interception.
+- **Exports:** browser script
+- **Last-changed:** 2027-01-02
+
+### apps/playground-cdn/src/shim.js
+- **Purpose:** Same-origin fetch and sendBeacon shim for `/api/ads/fill` and `/api/ads/events` with local fake fill, consent, ad-block, and outside-origin rejection.
+- **Exports:** browser script
+- **Last-changed:** 2027-01-02
+
+### apps/playground-cdn/tests/cdn-app.test.ts
+- **Purpose:** Checks CDN build output, copied artifact, banner, Cloudflare files, and no node-only or real provider URL content.
+- **Exports:** n/a (test file)
+- **Last-changed:** 2027-01-02
+
+### apps/playground-tests/playwright.config.ts
+- **Purpose:** Playwright config with mobile 375 x 812 and desktop 1280 x 800 projects and static servers for both built apps.
+- **Exports:** default config
+- **Last-changed:** 2027-01-02
+
+### apps/playground-tests/scripts/run-tests.mjs
+- **Purpose:** Finds Chromium, prints an honest skip list when none exists, and runs Playwright with the browser path.
+- **Exports:** n/a (test runner)
+- **Last-changed:** 2027-01-02
+
+### apps/playground-tests/tests/fixtures.ts
+- **Purpose:** Shared Playwright fixtures with outside-origin and browser error guard, axe helper, screenshots, responsive overflow check, and ads fill wait.
+- **Exports:** `test`, `expect`, page helpers.
+- **Last-changed:** 2027-01-02
+
+### docs/playground.md
+- **Purpose:** Playground overview, local run, tests, scenarios, browser safety, deploy link, and new stack instance steps.
+- **Exports:** n/a (document)
+- **Last-changed:** 2027-01-02
+
+### docs/playground-deploy.md
+- **Purpose:** Cloudflare Pages project settings, output files, strict CSP check note, owner steps, and custom subdomain note.
+- **Exports:** n/a (document)
+- **Last-changed:** 2027-01-02
+
+### ci/ci.yml
+- **Purpose:** Staged CI workflow with Postgres 16 integration service, audit step, Playwright browser install, and `npm run test:playground`.
+- **Exports:** n/a (workflow)
+- **Last-changed:** 2027-01-02

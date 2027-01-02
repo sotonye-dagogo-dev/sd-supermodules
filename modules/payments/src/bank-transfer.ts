@@ -4,7 +4,7 @@
  * Verified and rejected states are terminal.
  */
 
-import { randomUUID } from "node:crypto";
+import { randomUUID } from "./browser-runtime.js";
 import type { PaymentMethod } from "./domain.js";
 import { assertMinorUnits, getCurrencyDefinition } from "./money.js";
 import {

@@ -1,0 +1,23 @@
+{
+  "name": "@sd-supermodules/playground-react",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Static React playground for ads and payments UI acceptance checks.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build && node scripts/fix-build-html.mjs",
+    "preview": "vite preview --host 127.0.0.1",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint src",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@sd-supermodules/ads": "0.1.0",
+    "@sd-supermodules/payments": "0.1.0",
+    "@sd-supermodules/playground-shared": "0.1.0",
+    "@sd-supermodules/shared": "0.1.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  }
+}

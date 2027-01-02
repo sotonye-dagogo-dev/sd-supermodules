@@ -1,8 +1,8 @@
 # Test Plan
 
 > **Metadata**
-> - last-updated-by: cloud-session (execute-feature C1 to C.D)
-> - last-verified-against-code: 2026-12-27
+> - last-updated-by: cloud-session (execute-feature playground directive P1a to P.Final)
+> - last-verified-against-code: 2027-01-02
 > - staleness-policy: re-verify if new features are added
 
 > **Overview:** Defines what needs to be tested and at what level across unit, integration, and contract tests.
@@ -35,6 +35,13 @@
 - Data-kit CLI commands, help, output folders, clean exit codes, and error handling.
 - Data-kit HTTP API upload limits, file checks, multipart handling, row scope hook, memory store off by default, report downloads, OpenAPI generation, and error mapping.
 - Data-kit generated TypeScript client multipart, JSON, query, binary download, error, and request option tests with a mock HTTP server.
+
+## Playground Tests
+- Shared scenario schema validation, scenario coverage, Host A and B theme alias resolution, and fake sample data checks.
+- Payments browser entry exports, no node-only or Postgres module in the browser bundle, pure TypeScript SHA-256 known-answer tests, and unchanged main entry.
+- Ads CDN build artifact emits a standalone browser script with neutral default endpoints.
+- React and CDN app builds include the test banner and Cloudflare `_headers`, `robots.txt`, and React `_redirects` files.
+- Playwright and axe browser checks run against the built apps at 375 x 812 and 1280 x 800. They cover all scenarios, the outside-origin request guard, layout shift under 0.1, theme and dark mode token changes, ledger balance after every payment flow, screenshots, and honest skips when no browser exists.
 
 ## Contract Tests
 - Adapter compliance test suites verifying that every stack adapter satisfies the core module contract.

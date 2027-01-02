@@ -318,3 +318,27 @@ In-memory idempotency and balance checks are unsafe with a real database. A row 
 - `DATABASE_URL` enables the 12 Postgres integration tests; without it they skip with a clear message.
 - `ci/ci.yml` is staged for the owner to copy into `.github/workflows/`.
 - One moderate `minimatch` dev-only transitive audit finding is accepted in `docs/security-notes.md`.
+
+### Playground browser-safe payments entry and ads CDN artifact
+
+**Decision:** The playground uses `@sd-supermodules/payments/browser`, which exports money, ledger, wallet, escrow, checkout, bank transfer, reconciliation, UI, and the memory storage adapter. It leaves out signature verification, provider signature modules, the webhook pipeline, and the Postgres adapter. Browser-facing services use a pure TypeScript SHA-256 helper and `globalThis.crypto.randomUUID` with a fallback. Server entries keep `node:crypto` and the Postgres adapter keeps `pg`. The ads build emits `modules/ads/dist/cdn/sd-ads-cdn.js` from `createAdCdnScript` with neutral `fillEndpoint: "/api/ads/fill"` and `eventsEndpoint: "/api/ads/events"` defaults. Both playground apps are private, excluded from Changesets and release dry run, use fake providers and memory storage only, and make no outside-origin request.
+**Date:** 2027-01-02
+**Made by:** cloud-session (execute-feature playground directive P1a to P.Final)
+**Supersedes:** None
+**Superseded by:** None
+
+**Reason:**
+Browser bundles must not include `node:crypto`, `node:buffer`, `node:assert`, or `pg`. A sync pure TypeScript SHA-256 keeps the existing service API shape, and the UUID fallback avoids a crypto import in browser-facing services. The consent and approval rules forbid real AdSense, Ad Manager, Paystack, and Monnify scripts in a public playground, and a real ad click could risk future approval. A built CDN artifact lets the plain HTML app copy the package output without a hand-written source copy.
+
+**Alternatives Considered:**
+- Make ledger and escrow methods async and use Web Crypto `subtle.digest`. Rejected because it changes the public service API and all callers.
+- Keep the root payments entry and rely on tree shaking. Rejected because the root exports pull server-only modules and the bundle guard must be structural.
+- Copy `createAdCdnScript` source into the CDN app. Rejected because the app must use the built module artifact.
+- Add a JSON Schema validator dependency. Rejected because the directive authorizes only Vite, the React Vite plugin, Playwright, and axe. A small local validator is used.
+
+**Implications:**
+- The main payments `.` entry stays backward compatible for server hosts.
+- Known-answer SHA-256 tests and browser bundle checks guard the split.
+- The CDN app build depends on the ads build artifact through the Turbo filter.
+- Angular playground and custom subdomains stay later steps.
+- The owner runs the manual checklist on the Cloudflare preview URLs.
