@@ -44,6 +44,9 @@ jobs:
       - run: npm run test
       - run: npm run test:integration --workspace @sd-supermodules/payments
       - run: npm run test:contract
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+      - run: npm run test:playground
       - name: Install gitleaks
         run: |
           curl -fsSL https://github.com/gitleaks/gitleaks/releases/download/v8.24.3/gitleaks_8.24.3_linux_x64.tar.gz -o /tmp/gitleaks.tar.gz
