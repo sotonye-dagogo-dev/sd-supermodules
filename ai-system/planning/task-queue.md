@@ -1,9 +1,9 @@
 # Development Task Queue
 
 > **Metadata**
-> - last-updated-by: cloud-session (execute-feature hardening directive H1 to H.Final)
-> - last-verified-against-code: 2026-12-30
-> - last-synced: 2026-12-30
+> - last-updated-by: cloud-session (plan-feature playground directive)
+> - last-verified-against-code: 2027-01-02
+> - last-synced: 2027-01-02
 > - staleness-policy: re-verify before each session
 
 > **Overview:** Sprint-level task queue.
@@ -126,6 +126,47 @@ Run H1 and H2 first. H2 may use a separate branch from H1. Run H3 to H6 after H1
 - **H6:** No token on loopback works. No token on a public host refuses. `--insecure` permits it. Wrong token gets 401. Correct token works. No CORS header appears by default. An allowed origin gets the CORS header. Warning docs and the PRD manifest approval are updated. Node and Python gates pass.
 - **H7:** LICENSE holder is Sotonye Dagogo for 2026. Open questions are closed and kept as directed. The myharvesthub repo and website names are corrected. Security notes include the H2 and H5 choices. PRD change logs, status, task queue, and QA profile are updated.
 - **H.Final:** Full local QA and `audit:ci` pass. Postgres tests run when `DATABASE_URL` is set, or the handoff states why not. Final done checks pass. The handoff lists tasks done, gate results, Postgres results, decisions, dependency changes, and open owner items.
+
+---
+
+## Playground Directive Tasks
+
+Plan details, impact analysis, browser safety risks, UI gate mode, and QA plan: `ai-system/planning/playground-plan.md`.
+Run P1a then P1b. Run P2a first for browser safety. Run P2b and P3a/P3b in parallel, then P2c and P2d. Run P4a, P4b, P5, P6, P7, then P.Final. Use one pull request per task. Never edit `.github/workflows/`.
+
+| Id | Size | Task | Depends on | Status |
+| --- | --- | --- | --- | --- |
+| P1a | [M] | Build shared scenarios, JSON Schema, fake Host A and B themes, and sample data in `apps/playground-shared` | none | [ ] |
+| P1b | [S] | Add checklist generator and instance contract README in `apps/playground-shared` | P1a | [ ] |
+| P2a | [L] | Audit package exports and add browser-safe payments `./browser` entry, browser runtime helper, tests, PRD change log, and open questions | P1a | [ ] |
+| P2b | [L] | Build React app shell, Ads tab, Theming tab, event log, layout shift meter, and reset | P1b, P2a | [ ] |
+| P2c | [L] | Build React Payments tab with fake providers, webhook simulation label, escrow, bank transfer states, ledger, and reconciliation | P1b, P2a, P2b | [ ] |
+| P2d | [S] | Verify React bundle safety, 375 and 1280 widths, and UI gate | P2b, P2c | [ ] |
+| P3a | [S] | Add built ads CDN script artifact from `createAdCdnScript`, tests, PRD change log, and open questions | P1a | [ ] |
+| P3b | [M] | Build CDN playground app with blog, feed, and gallery pages, controls, event log, and fake providers | P1b, P3a | [ ] |
+| P4a | [L] | Add Playwright and axe suite, outside-origin guard, screenshots, honest skips, and root `test:playground` | P2d, P3b | [ ] |
+| P4b | [S] | Stage CI job in `ci/ci.yml` to install Playwright browsers and run playground tests | P4a | [ ] |
+| P5 | [M] | Add Cloudflare Pages build scripts, deploy doc, `_headers`, `robots.txt`, `_redirects`, and test banner | P2d, P3b | [ ] |
+| P6 | [S] | Write `docs/playground.md` and link playground from ads and payments READMEs | P5 | [ ] |
+| P7 | [S] | Update PRDs, open questions, status, QA profile, task queue, and release exclusions for `apps/*` | P5, P6 | [ ] |
+| P.Final | [M] | Run full playground QA, verify final done check, and write handoff summary | P1a, P1b, P2a, P2b, P2c, P2d, P3a, P3b, P4a, P4b, P5, P6, P7 | [ ] |
+
+**Done when:**
+
+- **P1a:** The scenario schema validates all ads, payments, and theming scenarios. Host A and Host B themes have light and dark values and alias maps. Sample data uses fake names and no remote images. The package has no framework code.
+- **P1b:** The generator writes `docs/playground-checklist.md` from scenario data. `apps/playground-shared/README.md` lists mount points, event log hook, reset hook, and theme hook for a new stack instance.
+- **P2a:** `modules/payments` exports `./browser` with money, ledger, wallet, escrow, checkout, bank transfer, reconciliation, UI, and memory adapter, and without signature verification or Postgres. Ads exports are audited. Bundle guard and known-answer hash tests pass. Every module change is recorded in the payments PRD change log and open questions.
+- **P2b:** The React app has the top bar, test banner, tabs, five placements in mocks, ad controls, local fake network unit label, event log, layout shift meter, reset, and theme comparison. All ads and theming scenarios run.
+- **P2c:** All payments scenarios run with fake Paystack and test-mode-only fake Monnify. The webhook simulation shows "Signature check is covered by the unit tests." Ledger balance, escrow, bank transfer states, double-click idempotency, and reconciliation mismatch report work. Module UI components are used.
+- **P2d:** Built React output has no `node:crypto`, `pg`, `node:buffer`, `node:assert`, or postgres adapter. The app works at 375 px and 1280 px. UI gate results are recorded with the mode used.
+- **P3a:** The ads build writes a standalone CDN file from `createAdCdnScript`. The artifact test passes. The ads PRD change log and open questions record the build change.
+- **P3b:** The CDN app build copies the real built ads file. Blog, feed, and gallery pages mount slots from config. Consent, ad-block, theme, reset, event log, local fake network, and banner work. No outside request occurs. The README states payments CDN is out of scope.
+- **P4a:** Tests cover every P4 check at 375 and 1280 widths, fail on an outside-origin request, save screenshots, and print a clear skip list when `browser.available` is false. Root `test:playground` exists.
+- **P4b:** `ci/ci.yml` installs Playwright browsers and runs `npm run test:playground`. Workflow lint passes. `.github/workflows/` is unchanged.
+- **P5:** `build:playground-react` and `build:playground-cdn` build dependencies first. Both apps build from a clean clone with documented commands. Headers, robots, redirects, and banner are in output. Any CSP conflict is flagged.
+- **P6:** `docs/playground.md` covers purpose, local run, tests, scenarios, and stack instance steps. Ads and payments READMEs link the playground as UI acceptance test.
+- **P7:** PRDs record the playground acceptance test and module changes. Open questions add Angular later, custom subdomains later, and keep the live browser pass open. Status, task queue, and QA profile are updated. Changesets and release dry run ignore `apps/*`.
+- **P.Final:** Clean clone builds, bundle scans, outside-origin checks, deploy file checks, banner checks, and release exclusion pass. Browser tests pass or skip honestly with details. Handoff lists tasks, gates, browser run and skip details, module changes, dependency changes, and owner items.
 
 ---
 
